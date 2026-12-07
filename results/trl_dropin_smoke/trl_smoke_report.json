@@ -1,0 +1,10 @@
+{
+  "status": "PASSED",
+  "model": "Qwen/Qwen3-1.7B",
+  "loss_type": "dapo",
+  "global_step": 2,
+  "hook_steps": 2,
+  "tracker_observations": 7,
+  "tracked_prompts": 2,
+  "wall_seconds": 22.837797608999608
+}

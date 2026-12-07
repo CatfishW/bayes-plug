@@ -163,10 +163,14 @@ def compute_advantages(
                     l_j = float(grp_lens[local_pos])
                     # Leave-one-out length contrast when k >= 2, else vs frozen prior correct length
                     loo_l = (sum_l - l_j) / (k - 1.0) if k >= 2 else ref_l
-                    len_adv = float(np.clip((loo_l - l_j) / ref_l, -1.0, 1.0))
-                    # Only keep positive consolidation on genuinely concise solutions (<= target_length)
-                    consolidation = advantages[idx] if l_j <= dual.config.target_length else 0.0
-                    advantages[idx] = 0.5 * consolidation + config.all_one_efficiency_weight * len_adv
+                    # Positive-Only Efficiency Consolidation (BayesPlug v7):
+                    # NEVER assign a negative gradient to a verified-correct reasoning trace!
+                    # Shorter-than-sibling correct solutions receive a positive conciseness bonus;
+                    # longer-but-correct solutions retain non-negative CLOO consolidation,
+                    # preventing over-compression regressions on multi-step arithmetic (GSM8K).
+                    len_bonus = float(np.clip((loo_l - l_j) / ref_l, 0.0, 1.0))
+                    base_pos = max(0.0, float(advantages[idx]))
+                    advantages[idx] = base_pos + config.all_one_efficiency_weight * len_bonus
             elif (not is_all_zero) and (not is_all_one) and config.mixed_group_boost != 1.0:
                 for idx in idxs:
                     advantages[idx] *= config.mixed_group_boost
