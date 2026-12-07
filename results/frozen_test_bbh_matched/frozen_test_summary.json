@@ -1,0 +1,134 @@
+{
+  "model": "Qwen/Qwen3-1.7B",
+  "suite": "bbh",
+  "arms": {
+    "bbh_dapo_standalone": {
+      "bbh_seen": {
+        "n": 500,
+        "correct": 231,
+        "accuracy": 0.462,
+        "mean_tokens": 12.964,
+        "wall_seconds": 27.447095836992958
+      },
+      "bbh_unseen": {
+        "n": 500,
+        "correct": 165,
+        "accuracy": 0.33,
+        "mean_tokens": 15.006,
+        "wall_seconds": 22.447784971001965
+      },
+      "combined": {
+        "n": 1000,
+        "correct": 396,
+        "accuracy": 0.396,
+        "mean_tokens": 13.985
+      }
+    },
+    "bbh_dapo_bayesplug_25k": {
+      "bbh_seen": {
+        "n": 500,
+        "correct": 214,
+        "accuracy": 0.428,
+        "mean_tokens": 13.16,
+        "wall_seconds": 19.13537932300096
+      },
+      "bbh_unseen": {
+        "n": 500,
+        "correct": 180,
+        "accuracy": 0.36,
+        "mean_tokens": 14.46,
+        "wall_seconds": 22.009344076999696
+      },
+      "combined": {
+        "n": 1000,
+        "correct": 394,
+        "accuracy": 0.394,
+        "mean_tokens": 13.81
+      }
+    }
+  },
+  "paired_stats": {
+    "bbh_dapo_bayesplug_25k_vs_bbh_dapo_standalone": {
+      "bbh_seen": {
+        "n": 500,
+        "baseline_acc": 0.462,
+        "method_acc": 0.428,
+        "delta_pp": -3.400000000000003,
+        "wins": 10,
+        "losses": 27,
+        "net_wins": -17,
+        "mcnemar_p": 0.007632078602910086,
+        "mean_delta_pp": -3.4000000000000004,
+        "ci_low_pp": -5.800000000000001,
+        "ci_high_pp": -1.0
+      },
+      "bbh_unseen": {
+        "n": 500,
+        "baseline_acc": 0.33,
+        "method_acc": 0.36,
+        "delta_pp": 2.9999999999999973,
+        "wins": 29,
+        "losses": 14,
+        "net_wins": 15,
+        "mcnemar_p": 0.031539497353151334,
+        "mean_delta_pp": 3.0,
+        "ci_low_pp": 0.6,
+        "ci_high_pp": 5.6000000000000005
+      },
+      "combined": {
+        "n": 1000,
+        "baseline_acc": 0.396,
+        "method_acc": 0.394,
+        "delta_pp": -0.20000000000000018,
+        "wins": 39,
+        "losses": 41,
+        "net_wins": -2,
+        "mcnemar_p": 0.9110721212260775,
+        "mean_delta_pp": -0.2,
+        "ci_low_pp": -2.0,
+        "ci_high_pp": 1.5
+      }
+    },
+    "bbh_dapo_standalone_vs_bbh_dapo_bayesplug_25k": {
+      "bbh_seen": {
+        "n": 500,
+        "baseline_acc": 0.428,
+        "method_acc": 0.462,
+        "delta_pp": 3.400000000000003,
+        "wins": 27,
+        "losses": 10,
+        "net_wins": 17,
+        "mcnemar_p": 0.007632078602910086,
+        "mean_delta_pp": 3.4000000000000004,
+        "ci_low_pp": 1.0,
+        "ci_high_pp": 5.800000000000001
+      },
+      "bbh_unseen": {
+        "n": 500,
+        "baseline_acc": 0.36,
+        "method_acc": 0.33,
+        "delta_pp": -2.9999999999999973,
+        "wins": 14,
+        "losses": 29,
+        "net_wins": -15,
+        "mcnemar_p": 0.031539497353151334,
+        "mean_delta_pp": -3.0,
+        "ci_low_pp": -5.6000000000000005,
+        "ci_high_pp": -0.6
+      },
+      "combined": {
+        "n": 1000,
+        "baseline_acc": 0.394,
+        "method_acc": 0.396,
+        "delta_pp": 0.20000000000000018,
+        "wins": 41,
+        "losses": 39,
+        "net_wins": 2,
+        "mcnemar_p": 0.9110721212260775,
+        "mean_delta_pp": 0.2,
+        "ci_low_pp": -1.5,
+        "ci_high_pp": 2.0
+      }
+    }
+  }
+}

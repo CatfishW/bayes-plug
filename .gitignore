@@ -14,3 +14,4 @@ runs/
 checkpoints/
 .colab_configs/
 .DS_Store
+*_preds.jsonl
