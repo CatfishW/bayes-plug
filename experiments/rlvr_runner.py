@@ -583,13 +583,14 @@ def build_preset_config(
         return host_loss, cfg
 
     if preset == "bayes_plug":
-        # Full multi-scale BayesPlug v2: CLOO + RMS Scale + Frontier Allocation + Feature-EB + CDEC + VFC!
+        # Full multi-scale BayesPlug v4: CLOO + All-Zero Trust Damping + RMS Scale + Frontier Allocation + Feature-EB + CDEC + VFC-Anchor + Grace-Length Dual!
         cfg = BayesPlugConfig.for_host_loss(
             host_loss,
             baseline_mode=args.baseline_mode,
             allocator_mode=args.allocator_mode,
             frontier_revisit_frac=args.frontier_revisit_frac,
             global_adv_norm=args.rms_adv_norm,
+            all_zero_scale=args.all_zero_scale,
             use_token_credit=True,
             contrastive_strength=args.contrastive_strength,
             shared_prefix_discount=args.shared_prefix_discount,
@@ -1443,7 +1444,8 @@ def parse_args() -> argparse.Namespace:
     # BayesPlug tunable knobs for iterative re-optimization
     p.add_argument("--baseline-mode", choices=["cloo", "lw_cloo"], default="cloo")
     p.add_argument("--allocator-mode", choices=["bayes_frontier", "bayes_two_wave", "bayes_single", "uniform"], default="bayes_frontier")
-    p.add_argument("--frontier-revisit-frac", type=float, default=0.40)
+    p.add_argument("--frontier-revisit-frac", type=float, default=0.20)
+    p.add_argument("--all-zero-scale", type=float, default=0.50)
     p.add_argument("--rms-adv-norm", action="store_true", default=True)
     p.add_argument("--no-rms-adv-norm", dest="rms_adv_norm", action="store_false")
     p.add_argument("--prior-strength", type=float, default=2.0)

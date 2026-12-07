@@ -41,11 +41,12 @@ HostLossMode = Literal[
 
 @dataclass
 class LengthDualConfig:
-    """Success-conditioned Lagrangian length controller."""
+    """Success-conditioned Lagrangian length controller with grace length."""
     enabled: bool = False
-    target_length: float = 256.0
-    max_length: float = 512.0
-    initial_multiplier: float = 0.0
+    target_length: float = 220.0
+    grace_length: float = 96.0         # Never penalize crisp correct solutions shorter than grace_length
+    max_length: float = 384.0
+    initial_multiplier: float = 0.20   # Immediate gentle conciseness preference on verbose correct answers
     max_multiplier: float = 0.35
     step_size: float = 0.04
 
@@ -84,11 +85,12 @@ class BayesPlugConfig:
 
     # --- Optional batch RMS scale calibration (zero mean shift -> preserves Theorem 1 unbiasedness!) ---
     global_adv_norm: bool = True
+    all_zero_scale: float = 0.50         # Asymmetric trust damping on all-0 groups (prevents negative drift!)
     adv_clip: float = 5.0
 
     # --- Allocation ---
     allocator_mode: AllocatorMode = "bayes_frontier"
-    frontier_revisit_frac: float = 0.40  # Fraction of candidate pool drawn from highest-uncertainty seen frontier prompts
+    frontier_revisit_frac: float = 0.20  # Balanced 20% frontier revisit (prevents memorization while keeping tracker & VFC live)
     length_cost_exponent: float = 0.25   # 0.0 token-level (VOLT), 0.5 sequence-level (DUET/GSPO)
     wave1_fraction: float = 0.45       # Fraction of rollout budget spent in Wave 1 probes
     wave1_k_default: int = 2           # Default probe count per prompt in Wave 1 (1 or 2)

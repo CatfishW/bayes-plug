@@ -49,13 +49,17 @@ class LengthDualController:
         r = float(reward)
         if not self.config.enabled or self.multiplier <= 0.0 or r <= 0.0:
             return r
-        frac = min(1.0, float(completion_length) / max(1.0, self.config.max_length))
+        excess = max(0.0, float(completion_length) - self.config.grace_length)
+        span = max(1.0, self.config.max_length - self.config.grace_length)
+        frac = min(1.0, excess / span)
         return r * (1.0 - self.multiplier * frac)
 
     def shaped_baseline(self, baseline: float, mean_correct_length: float) -> float:
         if not self.config.enabled or self.multiplier <= 0.0:
             return baseline
-        frac = min(1.0, float(mean_correct_length) / max(1.0, self.config.max_length))
+        excess = max(0.0, float(mean_correct_length) - self.config.grace_length)
+        span = max(1.0, self.config.max_length - self.config.grace_length)
+        frac = min(1.0, excess / span)
         return baseline * (1.0 - self.multiplier * frac)
 
     def update(self, correct_lengths: Sequence[int]) -> float:
@@ -141,6 +145,10 @@ def compute_advantages(
                     b = (alpha0 + (sum_r - r_arr[idx])) / (m0 + k - 1.0)
                     baselines[idx] = b
                     advantages[idx] = r_arr[idx] - b
+            # Asymmetric trust damping on all-0 hard groups (prevents negative-gradient drift on tight-clip losses like GSPO)
+            if sum_r <= 1e-6 and config.all_zero_scale < 1.0:
+                for idx in idxs:
+                    advantages[idx] *= config.all_zero_scale
 
     elif mode == "lw_cloo":
         if snapshot is None:
