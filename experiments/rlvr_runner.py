@@ -703,7 +703,16 @@ def run_experiment(args: argparse.Namespace) -> dict[str, Any]:
     if args.grad_checkpointing:
         model.gradient_checkpointing_enable()
 
-    lora_targets = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+    base_targets = {"q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"}
+    matched_linear_names = [
+        name
+        for name, mod in model.named_modules()
+        if isinstance(mod, torch.nn.Linear)
+        and name.split(".")[-1] in base_targets
+        and ("vision_tower" not in name)
+        and ("audio_tower" not in name)
+    ]
+    lora_targets = matched_linear_names if matched_linear_names else sorted(base_targets)
     lora_cfg = LoraConfig(
         r=args.lora_r,
         lora_alpha=args.lora_alpha,
