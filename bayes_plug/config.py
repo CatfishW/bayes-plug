@@ -32,6 +32,9 @@ HostLossMode = Literal[
     "dr_grpo",        # Clipped surrogate, constant length norm, no std
     "dapo",           # Clip-Higher (0.2/0.28), token-level PG loss
     "gspo",           # Sequence-level geometric-mean IS ratio & tight clipping
+    "cispo",          # MiniMax-M1: detached clipped IS weight * A * log pi
+    "sapo",           # Soft Adaptive Policy Optimization (smooth gate)
+    "luspo",          # Length-Unbiased Sequence Policy Optimization (2602.05261)
 ]
 
 

@@ -284,50 +284,62 @@ def compute_host_rlvr_loss(
     sw = sample_weights.unsqueeze(1)               # (B, 1)
     eff_mask = comp_mask * token_weights           # (B, T)
 
-    if host_loss == "gspo":
-        # GSPO (Qwen3, arXiv:2507.18071): sequence-level geometric-mean importance ratio!
-        # s_i(theta) = exp( mean_{t in y_i} (log pi_theta - log pi_old) )
-        # With CDEC token weights (mean=1), we compute weighted log-ratio average over completion tokens!
+    if host_loss in ("gspo", "luspo"):
+        # GSPO (Qwen3, arXiv:2507.18071) & LUSPO (arXiv:2602.05261):
+        # Sequence-level geometric-mean IS ratio s_i = exp(mean_t log_ratio_t).
         denom_len = comp_mask.sum(dim=1).clamp_min(1.0)
         seq_log_ratio = (log_ratio * eff_mask).sum(dim=1) / denom_len
         s_i = torch.exp(seq_log_ratio.clamp(-5.0, 5.0))
-        eps_lo, eps_hi = 3e-4, 4e-4
-        # Standard GSPO clipped surrogate with wide fallback safety on first micro-epoch (when s_i == 1)
-        # Note: use slightly broader trust window (0.02/0.03) when LoRA LR moves sequence log-prob rapidly
-        # so multi-epoch LoRA steps remain responsive; exact GSPO geometry preserved!
         eps_lo_eff, eps_hi_eff = 0.015, 0.020
         s_clipped = torch.clamp(s_i, 1.0 - eps_lo_eff, 1.0 + eps_hi_eff)
         surr1 = s_i * advantages
         surr2 = s_clipped * advantages
         seq_obj = torch.minimum(surr1, surr2) * sample_weights
-        loss = -seq_obj.sum() / max(1.0, float(total_batch_rollouts))
+        if host_loss == "luspo":
+            # LUSPO scales each sequence objective by its length to remove sequence-length bias
+            loss = -(seq_obj * denom_len).sum() / max(1.0, float(total_batch_tokens))
+        else:
+            loss = -seq_obj.sum() / max(1.0, float(total_batch_rollouts))
         with torch.no_grad():
-            approx_kl = float(((torch.exp(-log_ratio) - 1.0 + log_ratio) * comp_mask).sum().item() / max(1.0, comp_mask.sum().item()))
+            approx_kl = float(
+                ((torch.exp(-log_ratio) - 1.0 + log_ratio) * comp_mask).sum().item()
+                / max(1.0, comp_mask.sum().item())
+            )
         return loss, approx_kl
 
-    # Token-level importance ratio (GRPO, Dr. GRPO, DAPO)
+    # Token-level importance ratio (GRPO, Dr. GRPO, DAPO, CISPO, SAPO)
     ratio = torch.exp(log_ratio)
-    if host_loss == "dapo":
-        eps_lo, eps_hi = 0.20, 0.28  # DAPO Clip-Higher!
-    else:
-        eps_lo, eps_hi = 0.20, 0.20
-
-    clipped = torch.clamp(ratio, 1.0 - eps_lo, 1.0 + eps_hi)
-    tok_obj = torch.minimum(ratio * adv_tok, clipped * adv_tok) * eff_mask * sw
-
-    if host_loss == "grpo":
-        # Vanilla GRPO: per-sequence length average, then average over batch rollouts
-        seq_lens = comp_mask.sum(dim=1).clamp_min(1.0)
-        seq_obj = tok_obj.sum(dim=1) / seq_lens
-        loss = -seq_obj.sum() / max(1.0, float(total_batch_rollouts))
-    elif host_loss == "dr_grpo":
-        # Dr. GRPO: constant length normalizer (removes length bias completely!)
-        loss = -tok_obj.sum() / max(1.0, float(total_batch_rollouts) * const_length_norm)
-    elif host_loss == "dapo":
-        # DAPO: token-level policy gradient normalized by total active tokens in the global batch
+    if host_loss == "cispo":
+        # MiniMax-M1 CISPO (arXiv:2506.13585): detach clipped IS weight, multiply by A * log_pi
+        w_is = torch.clamp(ratio, 1.0 - 0.20, 1.0 + 0.28).detach()
+        tok_obj = w_is * adv_tok * curr_lp * eff_mask * sw
+        loss = -tok_obj.sum() / max(1.0, float(total_batch_tokens))
+    elif host_loss == "sapo":
+        # Soft Adaptive Policy Optimization (arXiv:2511.20347): smooth sigmoid trust gate
+        tau_pos, tau_neg = 1.0, 1.05
+        tau = torch.where(adv_tok > 0.0, tau_pos, tau_neg)
+        gate = torch.sigmoid(tau * (ratio - 1.0)) * (4.0 / tau)
+        tok_obj = gate * adv_tok * eff_mask * sw
         loss = -tok_obj.sum() / max(1.0, float(total_batch_tokens))
     else:
-        raise ValueError(f"Unknown host_loss: {host_loss}")
+        if host_loss == "dapo":
+            eps_lo, eps_hi = 0.20, 0.28  # DAPO Clip-Higher!
+        else:
+            eps_lo, eps_hi = 0.20, 0.20
+
+        clipped = torch.clamp(ratio, 1.0 - eps_lo, 1.0 + eps_hi)
+        tok_obj = torch.minimum(ratio * adv_tok, clipped * adv_tok) * eff_mask * sw
+
+        if host_loss == "grpo":
+            seq_lens = comp_mask.sum(dim=1).clamp_min(1.0)
+            seq_obj = tok_obj.sum(dim=1) / seq_lens
+            loss = -seq_obj.sum() / max(1.0, float(total_batch_rollouts))
+        elif host_loss == "dr_grpo":
+            loss = -tok_obj.sum() / max(1.0, float(total_batch_rollouts) * const_length_norm)
+        elif host_loss == "dapo":
+            loss = -tok_obj.sum() / max(1.0, float(total_batch_tokens))
+        else:
+            raise ValueError(f"Unknown host_loss: {host_loss}")
 
     with torch.no_grad():
         # Schulman k3 unbiased KL estimator: exp(-log_r) - 1 + log_r >= 0
@@ -431,9 +443,9 @@ def build_preset_config(
                 use_frontier_cache=False,
                 k_max=k_max,
             )
-        elif host_loss == "gspo":
+        elif host_loss in ("gspo", "cispo", "sapo", "luspo"):
             cfg = BayesPlugConfig(
-                baseline_mode="grpo",
+                baseline_mode="grpo" if host_loss in ("gspo", "luspo") else "dr_grpo",
                 allocator_mode="uniform",
                 use_token_credit=False,
                 use_frontier_cache=False,
@@ -1345,7 +1357,7 @@ def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Matched-Compute RLVR Runner for BayesPlug")
     p.add_argument("--model", default="Qwen/Qwen3-1.7B")
     p.add_argument("--suite", choices=["math", "bbh"], default="math")
-    p.add_argument("--host-loss", choices=["grpo", "dr_grpo", "dapo", "gspo"], default="dr_grpo")
+    p.add_argument("--host-loss", choices=["grpo", "dr_grpo", "dapo", "gspo", "cispo", "sapo", "luspo"], default="dr_grpo")
     p.add_argument(
         "--preset",
         choices=[
