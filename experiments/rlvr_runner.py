@@ -1137,11 +1137,6 @@ def run_experiment(args: argparse.Namespace) -> dict[str, Any]:
             for rec, cw in zip(train_records, c_weights):
                 rec.contrastive_weights = cw
 
-        # Apply adaptive KL-targeted advantage gain (auto-calibrates timid Dr.GRPO/DAPO vs sharp GSPO!)
-        if args.preset == "bayes_plug" and bp_cfg.kl_target > 0.0 and kl_gain != 1.0:
-            for r in train_records:
-                r.advantage = float(np.clip(r.advantage * kl_gain, -bp_cfg.adv_clip, bp_cfg.adv_clip))
-
         # ------------------------------------------------------------------
         # STAGE C: Multi-Epoch Clipped Policy Gradient Update (mu_epochs >= 2)
         # ------------------------------------------------------------------
@@ -1180,7 +1175,9 @@ def run_experiment(args: argparse.Namespace) -> dict[str, Any]:
         if informative:
             total_rollouts_norm = len(train_records)
             total_tokens_norm = sum(len(r.completion_token_ids) for r in informative)
-            lr_now = args.lr * min(1.0, step / max(1, args.warmup_steps))
+            # True AdamW-aware KL-targeted LR controller (unlike advantage scaling, which AdamW cancels!)
+            lr_mult = kl_gain if (args.preset == "bayes_plug" and bp_cfg.kl_target > 0.0) else 1.0
+            lr_now = args.lr * min(1.0, step / max(1, args.warmup_steps)) * lr_mult
             for pg in optimizer.param_groups:
                 pg["lr"] = lr_now
 
@@ -1286,6 +1283,7 @@ def run_experiment(args: argparse.Namespace) -> dict[str, Any]:
             "loss": loss_val,
             "grad_norm": grad_norm_val,
             "approx_kl": last_kl,
+            "kl_lr_mult": kl_gain,
             "token_entropy": mean_entropy_val,
             "vfc_rescued": rescued_n,
             "vfc_size": len(vfc),

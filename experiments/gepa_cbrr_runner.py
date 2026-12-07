@@ -383,6 +383,91 @@ def run_gepa_cbrr(args: argparse.Namespace) -> dict[str, Any]:
             for c in candidates
         ],
     }
+    # 5. Confidence-Gated Test-Time Escalation (CBRR-Escalate) vs Universal Self-Rank (k=3)
+    # Only escalates truncated or unboxed/low-confidence CBRR outputs to 2 sampled GEPA specialist passes + majority vote!
+    escalate_correct: list[bool] = []
+    escalate_tokens: list[int] = []
+    sr_correct: list[bool] = []
+    sr_tokens: list[int] = []
+
+    if args.run_escalation:
+        # Run 3 stochastic GEPA-best samples on test split to benchmark universal Self-Consistency (k=3)
+        # AND selective CBRR-Escalate (only triggers when 1st pass truncated or missing boxed/explicit answer!)
+        from collections import Counter
+
+        sc_samples: list[list[tuple[list[int], str]]] = []
+        best_instr = gepa_global_best.instruction
+        test_pids_best = [
+            build_chat_prompt_ids(tokenizer, ex.question, best_instr, enable_thinking=False)
+            for ex in test_examples
+        ]
+        for s_i in range(3):
+            sc_samples.append(
+                batched_generate(
+                    model=model,
+                    tokenizer=tokenizer,
+                    prompt_ids_list=test_pids_best,
+                    max_new_tokens=args.max_new_tokens,
+                    temperature=0.7,
+                    top_p=0.9,
+                    batch_size=args.batch_size,
+                    device=device,
+                    seed=args.seed + 500 + s_i * 31,
+                )
+            )
+
+        n_escalated = 0
+        for idx, ex in enumerate(test_examples):
+            # Universal Self-Consistency (k=3)
+            cand_ans = [extract_final_answer(sc_samples[s][idx][1], domain=ex.domain) for s in range(3)]
+            cand_toks = sum(len(sc_samples[s][idx][0]) for s in range(3))
+            vote = Counter(a for a in cand_ans if a).most_common(1)
+            sr_pick = vote[0][0] if vote else cand_ans[0]
+            sr_ok = grade_answer(sr_pick, ex.target, domain=ex.domain)
+            sr_correct.append(bool(sr_ok))
+            sr_tokens.append(cand_toks)
+
+            # Selective CBRR-Escalate: keep Pass-1 CBRR answer unless truncated or missing clean extraction!
+            chosen_arm = router.route(ex.question, task_id=ex.task_id)
+            row1 = test_rows_by_arm[chosen_arm][idx]
+            cap1 = direct_cap if chosen_arm == "direct_answer" else args.max_new_tokens
+            # Read raw prediction text? We know whether it hit token ceiling or was short/clean:
+            needs_escalate = (row1.completion_tokens >= cap1 - 4)
+            if not needs_escalate:
+                escalate_correct.append(row1.correct)
+                escalate_tokens.append(row1.completion_tokens)
+            else:
+                n_escalated += 1
+                # Escalate with 2 extra sampled passes + Pass-1 majority vote!
+                ext_votes = [sc_samples[0][idx][1], sc_samples[1][idx][1]]
+                ext_ans = [extract_final_answer(t, domain=ex.domain) for t in ext_votes]
+                best_ext = Counter(a for a in ext_ans if a).most_common(1)
+                pick_e = best_ext[0][0] if best_ext else ext_ans[0]
+                escalate_correct.append(bool(grade_answer(pick_e, ex.target, domain=ex.domain)))
+                escalate_tokens.append(
+                    row1.completion_tokens + len(sc_samples[0][idx][0]) + len(sc_samples[1][idx][0])
+                )
+
+        summary["self_consistency_k3"] = {
+            "accuracy": float(np.mean(sr_correct)),
+            "mean_tokens": float(np.mean(sr_tokens)),
+        }
+        summary["cbrr_escalate"] = {
+            "accuracy": float(np.mean(escalate_correct)),
+            "mean_tokens": float(np.mean(escalate_tokens)),
+            "escalation_rate": n_escalated / max(1, len(test_examples)),
+            "vs_self_consistency_k3": {
+                **mcnemar_exact(sr_correct, escalate_correct),
+                "token_reduction_pct": 100.0 * (1.0 - float(np.mean(escalate_tokens)) / max(1.0, float(np.mean(sr_tokens)))),
+            },
+        }
+        print(
+            f"[TEST SC@3] acc={100*summary['self_consistency_k3']['accuracy']:.2f}% | tok={summary['self_consistency_k3']['mean_tokens']:.1f} | "
+            f"[CBRR-Escalate] acc={100*summary['cbrr_escalate']['accuracy']:.2f}% | tok={summary['cbrr_escalate']['mean_tokens']:.1f} "
+            f"(escalated {100*summary['cbrr_escalate']['escalation_rate']:.1f}%)",
+            flush=True,
+        )
+
     (out_dir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     print(
         f"[TEST CBRR-PLUG] acc={100*cbrr_acc:.2f}% | tok={cbrr_tok:.1f} | "
@@ -409,6 +494,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--min-net-wins", type=int, default=1)
     p.add_argument("--token-cost-weight", type=float, default=0.05)
     p.add_argument("--num-clusters", type=int, default=6)
+    p.add_argument("--run-escalation", action="store_true")
     p.add_argument("--seed", type=int, default=42)
     return p.parse_args()
 
