@@ -149,9 +149,24 @@ class BayesPlugGRPOTrainer(_BaseGRPOTrainer):  # type: ignore
         self.bp_config = bayes_plug_config or BayesPlugConfig()
         self.bp_hook = BayesPlugAdvantageHook(self.bp_config)
         self._last_kl: float | None = None
+        self._cached_raw_rewards: Any = None
         super().__init__(*args, **kwargs)
 
+    def _calculate_rewards(self, inputs, prompts, completions, completion_ids_list):
+        rewards_per_func = super()._calculate_rewards(inputs, prompts, completions, completion_ids_list)
+        if self.use_bayes_plug:
+            import torch
+
+            w = getattr(self, "reward_weights", None)
+            if w is not None:
+                raw = (rewards_per_func * w.to(rewards_per_func.device).unsqueeze(0)).nansum(dim=1)
+            else:
+                raw = rewards_per_func.nansum(dim=1)
+            self._cached_raw_rewards = raw.detach().clone()
+        return rewards_per_func
+
     def _generate_and_score_completions(self, inputs: list[dict[str, Any]]) -> dict[str, Any]:
+        self._cached_raw_rewards = None
         outputs = super()._generate_and_score_completions(inputs)
         if not self.use_bayes_plug:
             return outputs
@@ -163,8 +178,8 @@ class BayesPlugGRPOTrainer(_BaseGRPOTrainer):  # type: ignore
         if completion_ids is None or completion_mask is None:
             return outputs
 
-        # Extract per-sample raw rewards (TRL stores rewards or advantages; fall back cleanly)
-        rewards_tensor = outputs.get("rewards")
+        # Prefer raw rewards captured from _calculate_rewards (TRL >= 0.16 / 1.19)
+        rewards_tensor = self._cached_raw_rewards if self._cached_raw_rewards is not None else outputs.get("rewards")
         if rewards_tensor is None:
             return outputs
 
@@ -174,13 +189,18 @@ class BayesPlugGRPOTrainer(_BaseGRPOTrainer):  # type: ignore
         mask_cpu = completion_mask.detach().cpu()
         ids_cpu = completion_ids.detach().cpu()
 
+        # Align lengths in distributed/sliced setups
+        n_local = ids_cpu.shape[0]
+        if len(rewards_list) != n_local:
+            rewards_list = rewards_list[:n_local]
+
         comp_tok_lists: list[list[int]] = []
-        for row in range(ids_cpu.shape[0]):
+        for row in range(n_local):
             valid = mask_cpu[row].bool()
             comp_tok_lists.append(ids_cpu[row][valid].tolist())
 
-        prompts = [inp.get("prompt", f"row_{i}") for i, inp in enumerate(inputs)]
-        task_ids = [str(inp.get("task_id", "default")) for inp in inputs]
+        prompts = [inp.get("prompt", f"row_{i}") for i, inp in enumerate(inputs[:n_local])]
+        task_ids = [str(inp.get("task_id", "default")) for inp in inputs[:n_local]]
 
         res = self.bp_hook.compute_batch_advantages_and_weights(
             prompts=prompts,

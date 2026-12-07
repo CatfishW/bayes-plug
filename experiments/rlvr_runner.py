@@ -179,22 +179,39 @@ def forward_logprobs_and_entropy(
     attention_mask: torch.Tensor,
     completion_mask: torch.Tensor,
     need_entropy: bool = True,
+    chunk_size: int = 128,
 ) -> tuple[torch.Tensor, torch.Tensor | None]:
-    """Compute per-token completion log-probs (and detached token entropies) in ONE forward pass."""
+    """Memory-efficient per-token completion log-probs and detached entropies in ONE forward pass.
+
+    Chunks log_softmax along sequence length so 150k-vocab models (Qwen3/Gemma 4) never spike VRAM!
+    """
     out = model(input_ids=input_ids, attention_mask=attention_mask, use_cache=False)
-    logits = out.logits[:, :-1, :].float()  # (B, S-1, V)
+    logits = out.logits[:, :-1, :]          # (B, S-1, V) in bf16
     targets = input_ids[:, 1:]              # (B, S-1)
     comp_m = completion_mask[:, 1:].float() # (B, S-1)
 
-    log_probs_vocab = F.log_softmax(logits, dim=-1)
-    tok_log_probs = log_probs_vocab.gather(-1, targets.unsqueeze(-1)).squeeze(-1) * comp_m
+    B, T, _ = logits.shape
+    lp_chunks: list[torch.Tensor] = []
+    ent_chunks: list[torch.Tensor] = []
 
-    entropies = None
-    if need_entropy:
-        with torch.no_grad():
-            probs_vocab = torch.exp(log_probs_vocab)
-            entropies = -(probs_vocab * log_probs_vocab).sum(dim=-1) * comp_m
+    for start in range(0, T, chunk_size):
+        end = min(T, start + chunk_size)
+        c_logits = logits[:, start:end, :].float()
+        c_targets = targets[:, start:end]
+        c_mask = comp_m[:, start:end]
+        c_lse = torch.logsumexp(c_logits, dim=-1)
+        c_tgt_logit = c_logits.gather(-1, c_targets.unsqueeze(-1)).squeeze(-1)
+        c_lp = (c_tgt_logit - c_lse) * c_mask
+        lp_chunks.append(c_lp)
 
+        if need_entropy:
+            with torch.no_grad():
+                c_logp = c_logits - c_lse.unsqueeze(-1)
+                c_ent = -(torch.exp(c_logp) * c_logp).sum(dim=-1) * c_mask
+                ent_chunks.append(c_ent)
+
+    tok_log_probs = torch.cat(lp_chunks, dim=1)
+    entropies = torch.cat(ent_chunks, dim=1) if need_entropy else None
     return tok_log_probs, entropies
 
 
