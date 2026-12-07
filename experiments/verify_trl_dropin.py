@@ -91,7 +91,8 @@ def main() -> None:
         "loss_type": args.loss_type,
         "global_step": int(train_out.global_step),
         "hook_steps": int(trainer.bp_hook.step),
-        "tracker_observations": int(trainer.bp_hook.tracker.total_observations),
+        "tracker_observations": int(trainer.bp_hook.tracker.global_reward_count),
+        "tracked_prompts": len(trainer.bp_hook.tracker.states),
         "wall_seconds": wall,
     }
     out_path = Path(args.output_dir) / "trl_smoke_report.json"
