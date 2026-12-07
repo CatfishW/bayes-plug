@@ -31,6 +31,7 @@ def main() -> None:
     p.add_argument("--batch-size", type=int, default=64)
     p.add_argument("--gsm8k-limit", type=int, default=500)
     p.add_argument("--bbh-limit", type=int, default=500)
+    p.add_argument("--prompt-template", default="")
     p.add_argument("--seed", type=int, default=42)
     args = p.parse_args()
 
@@ -51,14 +52,14 @@ def main() -> None:
         }
         if splits["test_aime24"]:
             test_suites["aime24"] = splits["test_aime24"]
-        prompt_template = "concise_cot"
+        prompt_template = args.prompt_template or "concise_cot"
     else:
         splits = load_suite2_bbh()
         test_suites = {
             "bbh_seen": splits["test_seen"][: args.bbh_limit] if args.bbh_limit > 0 else splits["test_seen"],
             "bbh_unseen": splits["test_unseen"][: args.bbh_limit] if args.bbh_limit > 0 else splits["test_unseen"],
         }
-        prompt_template = "bbh_concise_cot"
+        prompt_template = args.prompt_template or "bbh_concise_cot"
 
     tokenizer = AutoTokenizer.from_pretrained(args.model, trust_remote_code=True)
     if tokenizer.pad_token_id is None:
