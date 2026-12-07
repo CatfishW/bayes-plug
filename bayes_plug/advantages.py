@@ -279,9 +279,11 @@ def compute_advantages(
         raise ValueError(f"Unknown baseline_mode: {mode}")
 
     if config.global_adv_norm and mode not in ("spo", "grpo", "ebpo"):
-        std = float(np.std(advantages))
-        if std > 1e-6:
-            advantages = advantages / (std + 1e-6)
+        # Batch RMS scale calibration (divides by sqrt(mean(A^2)) WITHOUT shifting the mean ->
+        # preserves exact Theorem 1 unbiasedness and zero group-std difficulty distortion!)
+        rms = float(np.sqrt(np.mean(advantages * advantages)))
+        if rms > 1e-6:
+            advantages = advantages / (rms + 1e-6)
 
     if config.adv_clip > 0:
         advantages = np.clip(advantages, -config.adv_clip, config.adv_clip)

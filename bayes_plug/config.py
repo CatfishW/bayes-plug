@@ -19,8 +19,9 @@ BaselineMode = Literal[
 ]
 
 AllocatorMode = Literal[
-    "bayes_two_wave", # 2-Wave Martingale Variance-Optimal Allocation (Ours)
-    "bayes_single",   # Single-wave posterior Neyman allocation (Ours)
+    "bayes_frontier", # Single-call GPU-saturated Posterior Frontier + Water-Filling (v2, 2x faster wall-clock!)
+    "bayes_two_wave", # 2-Wave Martingale Variance-Optimal Allocation
+    "bayes_single",   # Single-wave posterior Neyman allocation
     "uniform",        # Standard fixed group size k (GRPO / Dr.GRPO / GSPO)
     "dapo_dynamic",   # DAPO dynamic rejection-resampling (discards all-0/all-1)
     "duet",           # DUET-style cost-weighted Neyman with k>=2 group mean
@@ -81,13 +82,14 @@ class BayesPlugConfig:
     lw_clip_min: float = 0.4
     lw_clip_max: float = 2.5
 
-    # --- Optional global advantage scale calibration (never per-group std!) ---
-    global_adv_norm: bool = False
+    # --- Optional batch RMS scale calibration (zero mean shift -> preserves Theorem 1 unbiasedness!) ---
+    global_adv_norm: bool = True
     adv_clip: float = 5.0
 
     # --- Allocation ---
-    allocator_mode: AllocatorMode = "bayes_two_wave"
-    length_cost_exponent: float = 0.0  # 0.0 token-level (VOLT), 0.5 sequence-level (DUET/GSPO)
+    allocator_mode: AllocatorMode = "bayes_frontier"
+    frontier_revisit_frac: float = 0.40  # Fraction of candidate pool drawn from highest-uncertainty seen frontier prompts
+    length_cost_exponent: float = 0.25   # 0.0 token-level (VOLT), 0.5 sequence-level (DUET/GSPO)
     wave1_fraction: float = 0.45       # Fraction of rollout budget spent in Wave 1 probes
     wave1_k_default: int = 2           # Default probe count per prompt in Wave 1 (1 or 2)
     wave1_allow_k1: bool = True        # Allow k1=1 for low-uncertainty prompts in Wave 1

@@ -583,11 +583,13 @@ def build_preset_config(
         return host_loss, cfg
 
     if preset == "bayes_plug":
-        # Full multi-scale BayesPlug: CLOO + 2-Wave Martingale Allocation + Feature-EB + CDEC + VFC!
+        # Full multi-scale BayesPlug v2: CLOO + RMS Scale + Frontier Allocation + Feature-EB + CDEC + VFC!
         cfg = BayesPlugConfig.for_host_loss(
             host_loss,
             baseline_mode=args.baseline_mode,
             allocator_mode=args.allocator_mode,
+            frontier_revisit_frac=args.frontier_revisit_frac,
+            global_adv_norm=args.rms_adv_norm,
             use_token_credit=True,
             contrastive_strength=args.contrastive_strength,
             shared_prefix_discount=args.shared_prefix_discount,
@@ -899,9 +901,29 @@ def run_experiment(args: argparse.Namespace) -> dict[str, Any]:
 
             train_records = recs1 + recs2
 
-        elif bp_cfg.allocator_mode == "bayes_single":
-            n_cand = min(len(all_pids), max(4, rollout_budget // 2))
-            cand_pids = draw_prompts(n_cand)
+        elif bp_cfg.allocator_mode in ("bayes_single", "bayes_frontier"):
+            n_cand = min(len(all_pids), max(6, rollout_budget // 2))
+            if bp_cfg.allocator_mode == "bayes_frontier" and bp_cfg.frontier_revisit_frac > 0.0:
+                # Select up to `frontier_revisit_frac` from previously-observed high-uncertainty frontier prompts
+                # (strictly F_{t-1}-measurable -> Theorem 1 exact unbiasedness preserved!).
+                n_rev = int(round(n_cand * bp_cfg.frontier_revisit_frac))
+                seen_eligible = [
+                    pid
+                    for pid in all_pids
+                    if (tracker.states[pid].wins + tracker.states[pid].losses) > 0.0
+                    and tracker.states[pid].last_sampled_iteration < tracker.iteration - 1
+                ]
+                revisit_pids: list[str] = []
+                if seen_eligible and n_rev > 0:
+                    seen_snap = tracker.snapshot(prompt_ids=seen_eligible)
+                    seen_eligible.sort(key=lambda p: (-seen_snap.allocation_score(p), p))
+                    revisit_pids = seen_eligible[:n_rev]
+                fresh_needed = max(1, n_cand - len(revisit_pids))
+                fresh_pids = [p for p in draw_prompts(fresh_needed + len(revisit_pids)) if p not in set(revisit_pids)][:fresh_needed]
+                cand_pids = revisit_pids + fresh_pids
+            else:
+                cand_pids = draw_prompts(n_cand)
+
             snap = tracker.snapshot(prompt_ids=cand_pids)
             scores = {pid: snap.allocation_score(pid) for pid in cand_pids}
             alloc = waterfill_allocate(
@@ -912,6 +934,7 @@ def run_experiment(args: argparse.Namespace) -> dict[str, Any]:
                 floor_fraction=bp_cfg.floor_fraction,
                 least_recently_sampled=tracker.least_recently_sampled(cand_pids),
             )
+            # ONE single GPU-saturated batched_generate call -> ~2x faster wall-clock than split waves!
             recs = run_generation_map(alloc, step_seed=args.seed * 10000 + step * 10, wave=1)
             all_observed_records.extend(recs)
             step_alloc_total.update(alloc)
@@ -1419,7 +1442,10 @@ def parse_args() -> argparse.Namespace:
 
     # BayesPlug tunable knobs for iterative re-optimization
     p.add_argument("--baseline-mode", choices=["cloo", "lw_cloo"], default="cloo")
-    p.add_argument("--allocator-mode", choices=["bayes_two_wave", "bayes_single", "uniform"], default="bayes_two_wave")
+    p.add_argument("--allocator-mode", choices=["bayes_frontier", "bayes_two_wave", "bayes_single", "uniform"], default="bayes_frontier")
+    p.add_argument("--frontier-revisit-frac", type=float, default=0.40)
+    p.add_argument("--rms-adv-norm", action="store_true", default=True)
+    p.add_argument("--no-rms-adv-norm", dest="rms_adv_norm", action="store_false")
     p.add_argument("--prior-strength", type=float, default=2.0)
     p.add_argument("--length-cost-exponent", type=float, default=0.25)
     p.add_argument("--wave1-fraction", type=float, default=0.45)

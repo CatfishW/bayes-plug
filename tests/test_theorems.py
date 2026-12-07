@@ -20,7 +20,7 @@ def test_theorem1_cloo_unbiasedness_single_and_multi_rollout():
     g_true = p_true * (1.0 - p_true)
 
     for k in (1, 2, 4, 8):
-        tracker = HierarchicalBayesTracker(BayesPlugConfig(baseline_mode="cloo", auto_empirical_bayes_m0=False, prior_strength=3.0))
+        tracker = HierarchicalBayesTracker(BayesPlugConfig(baseline_mode="cloo", auto_empirical_bayes_m0=False, prior_strength=3.0, global_adv_norm=False))
         tracker.register_prompt("p0", "Solve 2x + 3 = 7", task_id="alg")
         # Deliberately misspecified prior (b_prior ~ 0.72 != 0.35) to verify ZERO bias even under misspecification!
         tracker.states["p0"].wins = 5.0
@@ -58,6 +58,7 @@ def test_theorem1_two_wave_martingale_unbiasedness():
         allocator_mode="bayes_two_wave",
         auto_empirical_bayes_m0=False,
         prior_strength=2.0,
+        global_adv_norm=False,
     )
     tracker = HierarchicalBayesTracker(cfg)
     tracker.register_prompt("p0", "Hard math problem", task_id="math")
@@ -124,15 +125,15 @@ def test_theorem2_cloo_strictly_dominates_rloo_and_spo_in_bayes_mse():
 
 def test_theorem3_self_damping_degenerate_groups():
     """Verify CLOO gives non-zero, self-damping signal on all-0 and all-1 groups where GRPO/RLOO die."""
-    cfg = BayesPlugConfig(baseline_mode="cloo", auto_empirical_bayes_m0=False, prior_strength=2.0)
+    cfg = BayesPlugConfig(baseline_mode="cloo", auto_empirical_bayes_m0=False, prior_strength=2.0, global_adv_norm=False)
     tracker = HierarchicalBayesTracker(cfg)
     tracker.register_prompt("hard", "Prove Riemann hypothesis", task_id="math")
     snap = tracker.snapshot(["hard"])  # prior mean = 0.5, m = 2.0
 
     # All-0 group of k=4
     res_cloo = compute_advantages(["hard"] * 4, [0, 0, 0, 0], [120] * 4, snap, cfg)
-    res_grpo = compute_advantages(["hard"] * 4, [0, 0, 0, 0], [120] * 4, snap, BayesPlugConfig(baseline_mode="grpo"))
-    res_volt = compute_advantages(["hard"] * 4, [0, 0, 0, 0], [120] * 4, snap, BayesPlugConfig(baseline_mode="volt_v1"))
+    res_grpo = compute_advantages(["hard"] * 4, [0, 0, 0, 0], [120] * 4, snap, BayesPlugConfig(baseline_mode="grpo", global_adv_norm=False))
+    res_volt = compute_advantages(["hard"] * 4, [0, 0, 0, 0], [120] * 4, snap, BayesPlugConfig(baseline_mode="volt_v1", global_adv_norm=False))
 
     # GRPO collapses to 0
     assert np.allclose(res_grpo.advantages, 0.0)
