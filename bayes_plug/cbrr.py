@@ -174,9 +174,15 @@ class CBRRRouter:
         has_tasks = all(anchor_rows[eid].task_id is not None for eid in common_ids)
         unique_tasks = {anchor_rows[eid].task_id for eid in common_ids if anchor_rows[eid].task_id is not None}
 
-        # Decide context representation: known task_id if multiple tasks exist, else unsupervised clusters
+        # Decide context representation: known task_id if multiple tasks exist AND have sufficient
+        # per-task support (median >= 10), else unsupervised spherical k-means feature clusters
         context_of: dict[str, str] = {}
-        if has_tasks and len(unique_tasks) > 1:
+        task_counts = defaultdict(int)
+        for eid in common_ids:
+            if anchor_rows[eid].task_id is not None:
+                task_counts[str(anchor_rows[eid].task_id)] += 1
+        median_task_n = float(np.median(list(task_counts.values()))) if task_counts else 0.0
+        if has_tasks and len(unique_tasks) > 1 and median_task_n >= 10.0:
             self.use_task_ids = True
             self.clusterer = None
             for eid in common_ids:
