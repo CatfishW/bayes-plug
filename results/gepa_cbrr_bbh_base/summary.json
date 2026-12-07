@@ -1,0 +1,158 @@
+{
+  "model": "Qwen/Qwen3-1.7B",
+  "adapter_dir": "",
+  "suite": "bbh",
+  "n_test": 600,
+  "gepa_global_best": "direct_answer",
+  "gepa_global_best_instruction": "{question}\n\nGive only the final answer with no explanation. End with: The final answer is: <answer>",
+  "frontier_names": [
+    "direct_answer",
+    "concise_cot",
+    "eliminate_and_verify",
+    "canonical_short",
+    "gepa_r1_direct_a",
+    "gepa_r2_eliminat",
+    "gepa_r3_gepa_r2_",
+    "gepa_r4_direct_a"
+  ],
+  "arms": {
+    "concise_cot": {
+      "accuracy": 0.021666666666666667,
+      "mean_tokens": 84.885,
+      "wall_seconds": 101.52496512499783
+    },
+    "direct_answer": {
+      "accuracy": 0.25,
+      "mean_tokens": 15.19,
+      "wall_seconds": 26.28446118300053
+    },
+    "gepa_r1_direct_a": {
+      "accuracy": 0.31166666666666665,
+      "mean_tokens": 47.041666666666664,
+      "wall_seconds": 94.92469594200156
+    },
+    "gepa_r3_gepa_r2_": {
+      "accuracy": 0.03,
+      "mean_tokens": 254.89333333333335,
+      "wall_seconds": 132.8009600430014
+    }
+  },
+  "cbrr_plug": {
+    "accuracy": 0.33666666666666667,
+    "mean_tokens": 46.71333333333333,
+    "arm_usage": {
+      "direct_answer": 400,
+      "gepa_r1_direct_a": 200
+    },
+    "vs_direct": {
+      "n": 600,
+      "baseline_acc": 0.25,
+      "method_acc": 0.33666666666666667,
+      "delta_pp": 8.666666666666668,
+      "wins": 56,
+      "losses": 4,
+      "net_wins": 52,
+      "mcnemar_p": 9.084503982404066e-13,
+      "mean_delta_pp": 8.666666666666668,
+      "ci_low_pp": 6.166666666666667,
+      "ci_high_pp": 11.166666666666666
+    },
+    "vs_concise_cot": {
+      "n": 600,
+      "baseline_acc": 0.021666666666666667,
+      "method_acc": 0.33666666666666667,
+      "delta_pp": 31.5,
+      "wins": 195,
+      "losses": 6,
+      "net_wins": 189,
+      "mcnemar_p": 5.452105860271936e-50,
+      "mean_delta_pp": 31.5,
+      "ci_low_pp": 27.500000000000004,
+      "ci_high_pp": 35.333333333333336
+    },
+    "vs_gepa_global": {
+      "n": 600,
+      "baseline_acc": 0.25,
+      "method_acc": 0.33666666666666667,
+      "delta_pp": 8.666666666666668,
+      "wins": 56,
+      "losses": 4,
+      "net_wins": 52,
+      "mcnemar_p": 9.084503982404066e-13,
+      "mean_delta_pp": 8.666666666666668,
+      "ci_low_pp": 6.166666666666667,
+      "ci_high_pp": 11.166666666666666,
+      "token_reduction_pct": -207.5268817204301
+    }
+  },
+  "candidates": [
+    {
+      "name": "direct_answer",
+      "instruction": "{question}\n\nGive only the final answer with no explanation. End with: The final answer is: <answer>",
+      "val_score": 0.33,
+      "mean_tokens": 18.294
+    },
+    {
+      "name": "concise_cot",
+      "instruction": "{question}\n\nThink briefly and solve the problem concisely. End with: The final answer is: <answer>",
+      "val_score": 0.008,
+      "mean_tokens": 114.714
+    },
+    {
+      "name": "eliminate_and_verify",
+      "instruction": "{question}\n\nAnalyze constraints carefully, eliminate wrong options or edge cases briefly, and end with: The final answer is: <answer>",
+      "val_score": 0.016,
+      "mean_tokens": 237.554
+    },
+    {
+      "name": "canonical_short",
+      "instruction": "{question}\n\nMatch the exact answer format expected by the question (e.g. Yes/No, (A), number, or word) after 2-3 brief verification steps. End with: The final answer is: <answer>",
+      "val_score": 0.064,
+      "mean_tokens": 199.228
+    },
+    {
+      "name": "gepa_r1_direct_a",
+      "instruction": "{question}\n\nGive only the final answer with no explanation. End with: The final answer is: <answer>  \nQuestion: Identify the correct answer from the options provided.  \nExtracted: <answer> | Expected: (X)  \nDiagnostic feedback: Logic or calculation error produced '<answer>' instead of '(X)'; add quick self-check.  \n\nThe final answer is: <answer>",
+      "val_score": 0.298,
+      "mean_tokens": 63.28
+    },
+    {
+      "name": "gepa_r2_eliminat",
+      "instruction": "{question}\n\nAnalyze the constraints and eliminate irrelevant information to determine the correct answer. The final answer is: <answer>",
+      "val_score": 0.048,
+      "mean_tokens": 245.202
+    },
+    {
+      "name": "gepa_r3_gepa_r2_",
+      "instruction": "{question}  \nAnalyze the given information and determine the correct answer based on logical constraints. The final answer is: <answer>",
+      "val_score": 0.084,
+      "mean_tokens": 245.25
+    },
+    {
+      "name": "gepa_r4_direct_a",
+      "instruction": "{question}\n\nGive only the final answer with no explanation. End with: The final answer is: <answer>\n\nQuestion: In the following sentences, explain the antecedent of the pronoun (which thing the pronoun refers to), or state that it is ambiguous.\nOptions:\n(A) The lawyer needed\n(B) The cashier\n(C) The case\n(D) The accusations\n(E) The position\n(F) The match\n\nThe final answer is: <answer>A",
+      "val_score": 0.046,
+      "mean_tokens": 9.0
+    }
+  ],
+  "self_consistency_k3": {
+    "accuracy": 0.24666666666666667,
+    "mean_tokens": 65.71833333333333
+  },
+  "cbrr_escalate": {
+    "accuracy": 0.33666666666666667,
+    "mean_tokens": 62.471666666666664,
+    "escalation_rate": 0.056666666666666664,
+    "vs_self_consistency_k3": {
+      "n": 600,
+      "baseline_acc": 0.24666666666666667,
+      "method_acc": 0.33666666666666667,
+      "delta_pp": 9.0,
+      "wins": 60,
+      "losses": 6,
+      "net_wins": 54,
+      "mcnemar_p": 2.7258031986068447e-12,
+      "token_reduction_pct": 4.940275417818474
+    }
+  }
+}

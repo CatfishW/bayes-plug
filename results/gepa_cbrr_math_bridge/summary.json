@@ -1,0 +1,150 @@
+{
+  "model": "Qwen/Qwen3-1.7B",
+  "adapter_dir": "/content/runs/r5_dapo_bayesplug_v6/best_adapter",
+  "suite": "math",
+  "n_test": 500,
+  "gepa_global_best": "concise_cot",
+  "gepa_global_best_instruction": "{question}\n\nSolve step by step concisely. Put your final answer inside \\boxed{{...}}.",
+  "frontier_names": [
+    "direct_answer",
+    "concise_cot",
+    "structured_verify",
+    "equation_first",
+    "gepa_r1_direct_a"
+  ],
+  "arms": {
+    "concise_cot": {
+      "accuracy": 0.53,
+      "mean_tokens": 325.936,
+      "wall_seconds": 244.82518243699815
+    },
+    "direct_answer": {
+      "accuracy": 0.406,
+      "mean_tokens": 154.426,
+      "wall_seconds": 76.97672713700013
+    },
+    "structured_verify": {
+      "accuracy": 0.518,
+      "mean_tokens": 387.676,
+      "wall_seconds": 248.03615078899747
+    }
+  },
+  "cbrr_plug": {
+    "accuracy": 0.536,
+    "mean_tokens": 331.598,
+    "arm_usage": {
+      "concise_cot": 453,
+      "structured_verify": 47
+    },
+    "vs_direct": {
+      "n": 500,
+      "baseline_acc": 0.406,
+      "method_acc": 0.536,
+      "delta_pp": 13.0,
+      "wins": 89,
+      "losses": 24,
+      "net_wins": 65,
+      "mcnemar_p": 5.68394137241168e-10,
+      "mean_delta_pp": 13.0,
+      "ci_low_pp": 9.0,
+      "ci_high_pp": 17.0
+    },
+    "vs_concise_cot": {
+      "n": 500,
+      "baseline_acc": 0.53,
+      "method_acc": 0.536,
+      "delta_pp": 0.6000000000000005,
+      "wins": 5,
+      "losses": 2,
+      "net_wins": 3,
+      "mcnemar_p": 0.4531249999999999,
+      "mean_delta_pp": 0.6,
+      "ci_low_pp": -0.4,
+      "ci_high_pp": 1.6
+    },
+    "vs_gepa_global": {
+      "n": 500,
+      "baseline_acc": 0.53,
+      "method_acc": 0.536,
+      "delta_pp": 0.6000000000000005,
+      "wins": 5,
+      "losses": 2,
+      "net_wins": 3,
+      "mcnemar_p": 0.4531249999999999,
+      "mean_delta_pp": 0.6,
+      "ci_low_pp": -0.4,
+      "ci_high_pp": 1.6,
+      "token_reduction_pct": -1.7371508517009637
+    }
+  },
+  "candidates": [
+    {
+      "name": "direct_answer",
+      "instruction": "{question}\n\nSolve briefly in 2-3 concise lines and immediately put the final answer inside \\boxed{{...}}.",
+      "val_score": 0.4375,
+      "mean_tokens": 144.86875
+    },
+    {
+      "name": "concise_cot",
+      "instruction": "{question}\n\nSolve step by step concisely. Put your final answer inside \\boxed{{...}}.",
+      "val_score": 0.6,
+      "mean_tokens": 305.79375
+    },
+    {
+      "name": "structured_verify",
+      "instruction": "{question}\n\nIdentify the key quantities, compute carefully step by step, quickly verify your result, and put only the final answer inside \\boxed{{...}}.",
+      "val_score": 0.55,
+      "mean_tokens": 371.4
+    },
+    {
+      "name": "equation_first",
+      "instruction": "{question}\n\nTranslate the problem into clean algebraic equations first, solve systematically, and put the final answer in \\boxed{{...}}.",
+      "val_score": 0.55625,
+      "mean_tokens": 374.4125
+    },
+    {
+      "name": "gepa_r1_direct_a",
+      "instruction": "{question}\n\nSolve briefly in 2-3 concise lines and immediately put the final answer inside \\boxed{{...}}.\n\nHere are recent failure traces with diagnostic feedback:\nExample 1:\nQuestion: A function $f$ is defined by $f(z) = i\\overline{z}$, where $i^2 = -1$ and $\\overline{z}$ is the complex conjugate of $z$. How many values of $z$ satisfy both $|z| = 5$ and $f(z) = z$?\nModel output: We are given $ f(z) = i\\overline{z} $, and we want to find how many values of $ z $ satisfy both $ |z| = 5 $ and $ f(z)",
+      "val_score": 0.5375,
+      "mean_tokens": 219.15
+    },
+    {
+      "name": "gepa_r2_equation",
+      "instruction": "{question}\n\nTranslate the problem into clean algebraic equations first, solve systematically, and put the final answer in \\boxed{{...}}.",
+      "val_score": 0.55625,
+      "mean_tokens": 374.4125
+    },
+    {
+      "name": "gepa_r3_equation",
+      "instruction": "{question}\n\nTranslate the problem into clean algebraic equations first, solve systematically, and put the final answer in \\boxed{{...}}.",
+      "val_score": 0.55625,
+      "mean_tokens": 374.4125
+    },
+    {
+      "name": "gepa_r4_equation",
+      "instruction": "{question}\n\nTranslate the problem into clean algebraic equations first, solve systematically, and put the final answer in \\boxed{{...}}.",
+      "val_score": 0.55625,
+      "mean_tokens": 374.4125
+    }
+  ],
+  "self_consistency_k3": {
+    "accuracy": 0.454,
+    "mean_tokens": 981.746
+  },
+  "cbrr_escalate": {
+    "accuracy": 0.556,
+    "mean_tokens": 770.186,
+    "escalation_rate": 0.298,
+    "vs_self_consistency_k3": {
+      "n": 500,
+      "baseline_acc": 0.454,
+      "method_acc": 0.556,
+      "delta_pp": 10.200000000000003,
+      "wins": 70,
+      "losses": 19,
+      "net_wins": 51,
+      "mcnemar_p": 4.957489567762127e-08,
+      "token_reduction_pct": 21.54936205495107
+    }
+  }
+}

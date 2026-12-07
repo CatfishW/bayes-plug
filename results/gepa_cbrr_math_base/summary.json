@@ -1,0 +1,156 @@
+{
+  "model": "Qwen/Qwen3-1.7B",
+  "adapter_dir": "",
+  "suite": "math",
+  "n_test": 500,
+  "gepa_global_best": "concise_cot",
+  "gepa_global_best_instruction": "{question}\n\nSolve step by step concisely. Put your final answer inside \\boxed{{...}}.",
+  "frontier_names": [
+    "direct_answer",
+    "concise_cot",
+    "gepa_r1_structur",
+    "gepa_r3_concise_",
+    "gepa_r4_direct_a"
+  ],
+  "arms": {
+    "concise_cot": {
+      "accuracy": 0.472,
+      "mean_tokens": 400.33,
+      "wall_seconds": 243.74983694500042
+    },
+    "direct_answer": {
+      "accuracy": 0.31,
+      "mean_tokens": 170.9,
+      "wall_seconds": 76.73037195900179
+    },
+    "gepa_r3_concise_": {
+      "accuracy": 0.464,
+      "mean_tokens": 406.558,
+      "wall_seconds": 244.992585005999
+    },
+    "gepa_r4_direct_a": {
+      "accuracy": 0.536,
+      "mean_tokens": 310.898,
+      "wall_seconds": 245.30849216000206
+    }
+  },
+  "cbrr_plug": {
+    "accuracy": 0.504,
+    "mean_tokens": 386.618,
+    "arm_usage": {
+      "gepa_r4_direct_a": 165,
+      "concise_cot": 288,
+      "gepa_r3_concise_": 47
+    },
+    "vs_direct": {
+      "n": 500,
+      "baseline_acc": 0.31,
+      "method_acc": 0.504,
+      "delta_pp": 19.400000000000002,
+      "wins": 104,
+      "losses": 7,
+      "net_wins": 97,
+      "mcnemar_p": 2.8012475593514945e-23,
+      "mean_delta_pp": 19.400000000000002,
+      "ci_low_pp": 15.6,
+      "ci_high_pp": 23.200000000000003
+    },
+    "vs_concise_cot": {
+      "n": 500,
+      "baseline_acc": 0.472,
+      "method_acc": 0.504,
+      "delta_pp": 3.200000000000003,
+      "wins": 21,
+      "losses": 5,
+      "net_wins": 16,
+      "mcnemar_p": 0.0024939179420471447,
+      "mean_delta_pp": 3.2,
+      "ci_low_pp": 1.2,
+      "ci_high_pp": 5.2
+    },
+    "vs_gepa_global": {
+      "n": 500,
+      "baseline_acc": 0.472,
+      "method_acc": 0.504,
+      "delta_pp": 3.200000000000003,
+      "wins": 21,
+      "losses": 5,
+      "net_wins": 16,
+      "mcnemar_p": 0.0024939179420471447,
+      "mean_delta_pp": 3.2,
+      "ci_low_pp": 1.2,
+      "ci_high_pp": 5.2,
+      "token_reduction_pct": 3.4251742312592093
+    }
+  },
+  "candidates": [
+    {
+      "name": "direct_answer",
+      "instruction": "{question}\n\nSolve briefly in 2-3 concise lines and immediately put the final answer inside \\boxed{{...}}.",
+      "val_score": 0.36875,
+      "mean_tokens": 160.08125
+    },
+    {
+      "name": "concise_cot",
+      "instruction": "{question}\n\nSolve step by step concisely. Put your final answer inside \\boxed{{...}}.",
+      "val_score": 0.5625,
+      "mean_tokens": 379.4
+    },
+    {
+      "name": "structured_verify",
+      "instruction": "{question}\n\nIdentify the key quantities, compute carefully step by step, quickly verify your result, and put only the final answer inside \\boxed{{...}}.",
+      "val_score": 0.45625,
+      "mean_tokens": 412.3125
+    },
+    {
+      "name": "equation_first",
+      "instruction": "{question}\n\nTranslate the problem into clean algebraic equations first, solve systematically, and put the final answer in \\boxed{{...}}.",
+      "val_score": 0.475,
+      "mean_tokens": 416.19375
+    },
+    {
+      "name": "gepa_r1_structur",
+      "instruction": "{question}\n\nIdentify the key quantities, compute carefully step by step, quickly verify your result, and put only the final answer inside \\boxed{{...}}.  \nHere are recent failure traces with diagnostic feedback:  \nExample 1:  \nQuestion: Compute the product of $0.\\overline{123}$ and $9$, and write your result as a fraction in simplified form.  \nModel output: We are given the repeating decimal:  \n$$\n0.\\overline{123}\n$$  \nThis is a repeating decimal with a period of 3 digits: **123**.  \n\n### Step 1: Express the repeating decimal as a fraction  \nLet:  \n$$\nx = 0.\\overline{123}\n$$  \nMultiply both sides",
+      "val_score": 0.475,
+      "mean_tokens": 412.81875
+    },
+    {
+      "name": "gepa_r2_structur",
+      "instruction": "{question}\n\nIdentify the key quantities, compute carefully step by step, quickly verify your result, and put only the final answer inside \\boxed{{...}}.  \nHere are recent failure traces with diagnostic feedback:  \nExample 1:  \nQuestion: Evaluate the infinite geometric series: $$\\frac{3}{2}-\\frac{2}{3}+\\frac{8}{27}-\\frac{32}{243}+\\dots$$  \nModel output: We are given the infinite geometric series:  \n$$\n\\frac{3}{2} - \\frac{2}{3} + \\frac{8}{27} - \\frac{32}{243} + \\dots\n$$  \n### **Step 1: Identify the first term and",
+      "val_score": 0.46875,
+      "mean_tokens": 419.5125
+    },
+    {
+      "name": "gepa_r3_concise_",
+      "instruction": "{question}  \nSolve step by step concisely. Put your final answer inside \\boxed{{...}}.",
+      "val_score": 0.55625,
+      "mean_tokens": 382.84375
+    },
+    {
+      "name": "gepa_r4_direct_a",
+      "instruction": "{question} Solve briefly in 2-3 concise lines and immediately put the final answer inside \\boxed{{...}}.",
+      "val_score": 0.51875,
+      "mean_tokens": 279.89375
+    }
+  ],
+  "self_consistency_k3": {
+    "accuracy": 0.388,
+    "mean_tokens": 1208.488
+  },
+  "cbrr_escalate": {
+    "accuracy": 0.526,
+    "mean_tokens": 989.71,
+    "escalation_rate": 0.4,
+    "vs_self_consistency_k3": {
+      "n": 500,
+      "baseline_acc": 0.388,
+      "method_acc": 0.526,
+      "delta_pp": 13.8,
+      "wins": 74,
+      "losses": 5,
+      "net_wins": 69,
+      "mcnemar_p": 7.98138499769621e-17,
+      "token_reduction_pct": 18.103448275862068
+    }
+  }
+}
