@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bayes-plug"
+version = "0.1.0"
+description = "Loss-Agnostic Bayesian Compute Allocation & Risk-Controlled Routing Plug-In for RLVR (TRL/verl) and Prompt Evolution (DSPy/GEPA)"
+readme = "README.md"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+]
+
+[project.optional-dependencies]
+torch = ["torch>=2.2"]
+trl = ["torch>=2.2", "transformers>=4.48", "trl>=0.16", "peft>=0.14", "accelerate>=1.0", "datasets>=3.0"]
+gepa = ["dspy>=2.6", "gepa>=0.0.1"]
+eval = ["datasets>=3.0", "sympy>=1.12", "scipy>=1.11", "matplotlib>=3.8"]
+dev = ["pytest>=8.0", "scipy>=1.11", "torch>=2.2"]
+
+[tool.setuptools.packages.find]
+include = ["bayes_plug*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
