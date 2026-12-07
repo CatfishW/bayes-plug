@@ -229,11 +229,13 @@ def run_gepa_cbrr(args: argparse.Namespace) -> dict[str, Any]:
     tokenizer.padding_side = "left"
 
     dtype = torch.bfloat16 if torch.cuda.is_available() else torch.float32
+    use_eager = ("gemma-4" in args.model.lower()) or ("gemma4" in args.model.lower())
+    attn_impl = "eager" if (use_eager or not torch.cuda.is_available()) else "sdpa"
     model = AutoModelForCausalLM.from_pretrained(
         args.model,
         torch_dtype=dtype,
         device_map=device,
-        attn_implementation="sdpa" if torch.cuda.is_available() else "eager",
+        attn_implementation=attn_impl,
         trust_remote_code=True,
     )
     if args.adapter_dir:
