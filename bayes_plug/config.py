@@ -83,12 +83,12 @@ class BayesPlugConfig:
     lw_clip_min: float = 0.4
     lw_clip_max: float = 2.5
 
-    # --- Advantage calibration & multi-regime shaping (BayesPlug v5) ---
+    # --- Advantage calibration & multi-regime shaping (BayesPlug v6 SOTA) ---
     global_adv_norm: bool = True
-    all_zero_scale: float = 0.45         # Asymmetric trust damping on all-0 groups (prevents negative drift)
-    mixed_group_boost: float = 1.35      # Amplify highest-SNR same-prompt mixed counterfactual groups
-    all_one_efficiency_weight: float = 0.55  # Turn all-1 easy groups into automatic conciseness compression!
-    kl_target: float = 0.0025            # Adaptive KL-targeted advantage gain (0 disables; auto-tunes Dr.GRPO/DAPO/GSPO!)
+    all_zero_scale: float = 0.65         # Asymmetric trust damping on all-0 groups (prevents negative drift)
+    mixed_group_boost: float = 1.50      # Amplify highest-SNR same-prompt mixed counterfactual groups
+    all_one_efficiency_weight: float = 0.40  # Turn all-1 easy groups into automatic conciseness compression!
+    kl_target: float = 0.0025            # Adaptive KL-targeted LR/step controller (auto-tunes Dr.GRPO/DAPO/GSPO/GRPO!)
     kl_gain_min: float = 0.50
     kl_gain_max: float = 2.50
     adv_clip: float = 5.0

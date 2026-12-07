@@ -653,7 +653,19 @@ def run_experiment(args: argparse.Namespace) -> dict[str, Any]:
     elif args.suite == "bbh":
         splits = load_suite2_bbh()
         train_examples = splits["train"]
-        dev_examples = splits["val_seen"] + splits["val_unseen"]
+        val_all = splits["val_seen"] + splits["val_unseen"]
+        if args.max_dev > 0 and len(val_all) > args.max_dev:
+            # Stratified deterministic subsample across all 27 BBH tasks (seen + unseen)
+            by_t: dict[str, list[BenchmarkExample]] = defaultdict(list)
+            for ex in val_all:
+                by_t[ex.task_id].append(ex)
+            per_t = max(1, args.max_dev // max(1, len(by_t)))
+            dev_examples = []
+            for tid in sorted(by_t):
+                dev_examples.extend(by_t[tid][:per_t])
+            dev_examples = dev_examples[: args.max_dev]
+        else:
+            dev_examples = val_all
         test_suites = {
             "bbh_seen": splits["test_seen"],
             "bbh_unseen": splits["test_unseen"],
@@ -661,6 +673,9 @@ def run_experiment(args: argparse.Namespace) -> dict[str, Any]:
         prompt_template = args.prompt_template or "bbh_concise_cot"
     else:
         raise ValueError(f"Unknown suite: {args.suite}")
+
+    if args.prompt_file:
+        prompt_template = Path(args.prompt_file).read_text(encoding="utf-8").strip()
 
     print(
         f"[BayesPlug] Suite={args.suite} | Model={args.model} | Host={args.host_loss} | "
@@ -1427,6 +1442,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--output-dir", required=True)
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--prompt-template", default="")
+    p.add_argument("--prompt-file", default="", help="Optional path to custom prompt template file (e.g., GEPA evolved prompt)")
     p.add_argument("--enable-thinking", action="store_true")
 
     # Compute budget (matched identically across methods!)
@@ -1466,9 +1482,9 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--allocator-mode", choices=["bayes_frontier", "bayes_two_wave", "bayes_single", "uniform"], default="bayes_frontier")
     p.add_argument("--frontier-revisit-frac", type=float, default=0.15)
     p.add_argument("--frontier-cooldown", type=int, default=4)
-    p.add_argument("--all-zero-scale", type=float, default=0.45)
-    p.add_argument("--mixed-group-boost", type=float, default=1.35)
-    p.add_argument("--all-one-eff-weight", type=float, default=0.55)
+    p.add_argument("--all-zero-scale", type=float, default=0.65)
+    p.add_argument("--mixed-group-boost", type=float, default=1.50)
+    p.add_argument("--all-one-eff-weight", type=float, default=0.40)
     p.add_argument("--kl-target", type=float, default=0.0025)
     p.add_argument("--rms-adv-norm", action="store_true", default=True)
     p.add_argument("--no-rms-adv-norm", dest="rms_adv_norm", action="store_false")

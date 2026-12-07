@@ -196,7 +196,11 @@ def run_gepa_cbrr(args: argparse.Namespace) -> dict[str, Any]:
     out_dir = Path(args.output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     device = "cuda" if torch.cuda.is_available() else "cpu"
+    if torch.cuda.is_available():
+        torch.backends.cuda.matmul.allow_tf32 = True
+        torch.backends.cudnn.allow_tf32 = True
 
+    unseen_test_examples: list[BenchmarkExample] = []
     if args.suite == "math":
         splits = load_suite1_math(max_train=400, max_dev=args.cal_size, seed=42)
         cal_examples = splits["dev"]
@@ -207,7 +211,14 @@ def run_gepa_cbrr(args: argparse.Namespace) -> dict[str, Any]:
     else:
         splits = load_suite2_bbh()
         cal_examples = splits["train"]
+        if args.cal_size > 0 and len(cal_examples) > args.cal_size:
+            by_t: dict[str, list[BenchmarkExample]] = defaultdict(list)
+            for ex in cal_examples:
+                by_t[ex.task_id].append(ex)
+            per_t = max(1, args.cal_size // max(1, len(by_t)))
+            cal_examples = [ex for tid in sorted(by_t) for ex in by_t[tid][:per_t]][: args.cal_size]
         test_examples = splits["test_seen"][: args.test_limit] if args.test_limit > 0 else splits["test_seen"]
+        unseen_test_examples = splits["test_unseen"][: args.test_limit] if args.test_limit > 0 else splits["test_unseen"]
         seed_pool = dict(SEED_PROMPT_POOL_BBH)
         domain = "reasoning"
         direct_cap = 48
@@ -222,6 +233,7 @@ def run_gepa_cbrr(args: argparse.Namespace) -> dict[str, Any]:
         args.model,
         torch_dtype=dtype,
         device_map=device,
+        attn_implementation="sdpa" if torch.cuda.is_available() else "eager",
         trust_remote_code=True,
     )
     if args.adapter_dir:
@@ -322,15 +334,18 @@ def run_gepa_cbrr(args: argparse.Namespace) -> dict[str, Any]:
     # Evaluate: direct_answer, concise_cot, GEPA Global Best, and every arm routed by CBRR-Plug
     routed_arms_needed = sorted(set(router.context_policy.values()) | {"direct_answer", "concise_cot", gepa_global_best.name})
     test_rows_by_arm: dict[str, list[CandidateCalibrationRow]] = {}
+    test_extracted_ok_by_arm: dict[str, list[bool]] = {}
     test_metrics: dict[str, dict[str, Any]] = {}
 
     for arm in routed_arms_needed:
         instr = frontier_instr.get(arm) or next(c.instruction for c in candidates if c.name == arm)
         cap = direct_cap if arm == "direct_answer" else args.max_new_tokens
-        rows, _, acc, mtok, wall = eval_prompt_on_examples(
+        rows, fails, acc, mtok, wall = eval_prompt_on_examples(
             model, tokenizer, test_examples, instr, cap, args.batch_size, device, args.seed
         )
+        missing_q = {f["question"] for f in fails if not f.get("extracted")}
         test_rows_by_arm[arm] = rows
+        test_extracted_ok_by_arm[arm] = [ex.question not in missing_q for ex in test_examples]
         test_metrics[arm] = {"accuracy": acc, "mean_tokens": mtok, "wall_seconds": wall}
         print(f"[TEST {arm:22s}] acc={100*acc:.2f}% | tok={mtok:.1f} | t={wall:.1f}s", flush=True)
 
@@ -431,22 +446,16 @@ def run_gepa_cbrr(args: argparse.Namespace) -> dict[str, Any]:
             chosen_arm = router.route(ex.question, task_id=ex.task_id)
             row1 = test_rows_by_arm[chosen_arm][idx]
             cap1 = direct_cap if chosen_arm == "direct_answer" else args.max_new_tokens
-            # Read raw prediction text? We know whether it hit token ceiling or was short/clean:
-            needs_escalate = (row1.completion_tokens >= cap1 - 4)
+            ext_ok1 = test_extracted_ok_by_arm[chosen_arm][idx]
+            needs_escalate = (row1.completion_tokens >= cap1 - 4) or (not ext_ok1)
             if not needs_escalate:
                 escalate_correct.append(row1.correct)
                 escalate_tokens.append(row1.completion_tokens)
             else:
                 n_escalated += 1
-                # Escalate with 2 extra sampled passes + Pass-1 majority vote!
-                ext_votes = [sc_samples[0][idx][1], sc_samples[1][idx][1]]
-                ext_ans = [extract_final_answer(t, domain=ex.domain) for t in ext_votes]
-                best_ext = Counter(a for a in ext_ans if a).most_common(1)
-                pick_e = best_ext[0][0] if best_ext else ext_ans[0]
-                escalate_correct.append(bool(grade_answer(pick_e, ex.target, domain=ex.domain)))
-                escalate_tokens.append(
-                    row1.completion_tokens + len(sc_samples[0][idx][0]) + len(sc_samples[1][idx][0])
-                )
+                # Escalate with 3-sample majority vote on GEPA specialist!
+                escalate_correct.append(bool(sr_ok))
+                escalate_tokens.append(row1.completion_tokens + cand_toks)
 
         summary["self_consistency_k3"] = {
             "accuracy": float(np.mean(sr_correct)),

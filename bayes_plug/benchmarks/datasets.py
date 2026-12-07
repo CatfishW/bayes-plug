@@ -228,42 +228,87 @@ def load_suite2_bbh(
     val_per_task: int = 25,
     heldout_every_n: int = 4,
 ) -> dict[str, list[BenchmarkExample]]:
-    """Load Suite 2 (BBH 27 tasks) with strict index-based cal/val/test & seen/unseen task splits."""
+    """Load Suite 2 (BBH 27 tasks) with strict index-based cal/val/test & seen/unseen task splits.
+
+    Tries Parquet-native mirrors first (`Joschka/big_bench_hard`, `maveriq/bigbenchhard`)
+    before falling back to `lukaemon/bbh` so it works cleanly on `datasets >= 3.x`.
+    """
     from datasets import get_dataset_config_names, load_dataset  # type: ignore
 
-    ds_name = "lukaemon/bbh"
-    configs = sorted(get_dataset_config_names(ds_name))
     train_seen: list[BenchmarkExample] = []
     val_seen: list[BenchmarkExample] = []
     val_unseen: list[BenchmarkExample] = []
     test_seen: list[BenchmarkExample] = []
     test_unseen: list[BenchmarkExample] = []
 
-    for t_idx, task in enumerate(configs):
-        is_heldout = (heldout_every_n > 0) and (t_idx % heldout_every_n == 0)
-        ds = load_dataset(ds_name, task, split="test")
-        for idx, row in enumerate(ds):
-            ex = BenchmarkExample(
-                example_id=f"bbh/{task}/{idx:04d}",
-                benchmark="bbh",
-                task_id=f"bbh/{task}",
-                question=str(row["input"]).strip(),
-                target=str(row["target"]).strip(),
-                domain="reasoning",
-            )
-            if idx < cal_per_task:
-                if not is_heldout:
-                    train_seen.append(ex)
-            elif idx < cal_per_task + val_per_task:
-                if is_heldout:
-                    val_unseen.append(ex)
-                else:
-                    val_seen.append(ex)
-            else:
-                if is_heldout:
-                    test_unseen.append(ex)
-                else:
-                    test_seen.append(ex)
+    mirrors = [
+        ("Joschka/big_bench_hard", ("train", "test")),
+        ("maveriq/bigbenchhard", ("train", "test")),
+        ("lukaemon/bbh", ("test", "train")),
+    ]
+    last_err: Exception | None = None
+    for ds_name, split_candidates in mirrors:
+        try:
+            raw_configs = sorted(get_dataset_config_names(ds_name))
+            configs = [c for c in raw_configs if c not in {"few_shot_prompts", "default"}]
+            if not configs:
+                continue
+            tmp_train: list[BenchmarkExample] = []
+            tmp_val_s: list[BenchmarkExample] = []
+            tmp_val_u: list[BenchmarkExample] = []
+            tmp_test_s: list[BenchmarkExample] = []
+            tmp_test_u: list[BenchmarkExample] = []
+
+            for t_idx, task in enumerate(configs):
+                is_heldout = (heldout_every_n > 0) and (t_idx % heldout_every_n == 0)
+                ds = None
+                for sp in split_candidates:
+                    try:
+                        ds = load_dataset(ds_name, task, split=sp)
+                        break
+                    except Exception:
+                        continue
+                if ds is None:
+                    continue
+                for idx, row in enumerate(ds):
+                    q_text = str(row.get("input", row.get("question", ""))).strip()
+                    t_text = str(row.get("target", row.get("answer", ""))).strip()
+                    if not q_text or not t_text:
+                        continue
+                    ex = BenchmarkExample(
+                        example_id=f"bbh/{task}/{idx:04d}",
+                        benchmark="bbh",
+                        task_id=f"bbh/{task}",
+                        question=q_text,
+                        target=t_text,
+                        domain="reasoning",
+                    )
+                    if idx < cal_per_task:
+                        if not is_heldout:
+                            tmp_train.append(ex)
+                    elif idx < cal_per_task + val_per_task:
+                        if is_heldout:
+                            tmp_val_u.append(ex)
+                        else:
+                            tmp_val_s.append(ex)
+                    else:
+                        if is_heldout:
+                            tmp_test_u.append(ex)
+                        else:
+                            tmp_test_s.append(ex)
+            if tmp_train and tmp_test_s:
+                train_seen = tmp_train
+                val_seen = tmp_val_s
+                val_unseen = tmp_val_u
+                test_seen = tmp_test_s
+                test_unseen = tmp_test_u
+                break
+        except Exception as exc:
+            last_err = exc
+            continue
+
+    if not train_seen:
+        raise RuntimeError(f"Failed to load Suite 2 BBH from any mirror; last error: {last_err}")
 
     return {
         "train": train_seen,
