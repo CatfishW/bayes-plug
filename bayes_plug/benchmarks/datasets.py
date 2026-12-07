@@ -21,7 +21,7 @@ class BenchmarkExample:
 PROMPT_TEMPLATES: dict[str, str] = {
     "direct_answer": (
         "{question}\n\n"
-        "Return only the final answer. Put the final answer inside \\boxed{{...}}."
+        "Solve briefly in 2-3 concise lines and immediately put the final answer inside \\boxed{{...}}."
     ),
     "concise_cot": (
         "{question}\n\n"
@@ -34,7 +34,7 @@ PROMPT_TEMPLATES: dict[str, str] = {
     ),
     "bbh_direct": (
         "{question}\n\n"
-        "Return only the final answer. Do not include explanation."
+        "Give only the final answer with no explanation. End with: The final answer is: <answer>"
     ),
     "bbh_concise_cot": (
         "{question}\n\n"
@@ -48,7 +48,7 @@ def format_prompt(question: str, template_or_instruction: str = "concise_cot") -
     if template_or_instruction in PROMPT_TEMPLATES:
         return PROMPT_TEMPLATES[template_or_instruction].format(question=question)
     if "{question}" in template_or_instruction:
-        return template_or_instruction.format(question=question)
+        return template_or_instruction.replace("{question}", question)
     return f"{question}\n\n{template_or_instruction}"
 
 

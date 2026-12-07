@@ -207,7 +207,7 @@ def run_gepa_cbrr(args: argparse.Namespace) -> dict[str, Any]:
         test_examples = splits["test_math500"][: args.test_limit] if args.test_limit > 0 else splits["test_math500"]
         seed_pool = dict(SEED_PROMPT_POOL_MATH)
         domain = "math"
-        direct_cap = 64
+        direct_cap = 192
     else:
         splits = load_suite2_bbh()
         cal_examples = splits["train"]
@@ -221,7 +221,7 @@ def run_gepa_cbrr(args: argparse.Namespace) -> dict[str, Any]:
         unseen_test_examples = splits["test_unseen"][: args.test_limit] if args.test_limit > 0 else splits["test_unseen"]
         seed_pool = dict(SEED_PROMPT_POOL_BBH)
         domain = "reasoning"
-        direct_cap = 48
+        direct_cap = 64
 
     tokenizer = AutoTokenizer.from_pretrained(args.model, trust_remote_code=True)
     if tokenizer.pad_token_id is None:
