@@ -157,20 +157,29 @@ def compute_advantages(
                     advantages[idx] *= config.all_zero_scale
             elif is_all_one and config.all_one_efficiency_weight > 0.0:
                 grp_lens = l_arr[idxs]
-                ref_l = max(64.0, post.mean_correct_length)
-                sum_l = float(np.sum(grp_lens))
-                for local_pos, idx in enumerate(idxs):
-                    l_j = float(grp_lens[local_pos])
-                    # Leave-one-out length contrast when k >= 2, else vs frozen prior correct length
-                    loo_l = (sum_l - l_j) / (k - 1.0) if k >= 2 else ref_l
-                    # Positive-Only Efficiency Consolidation (BayesPlug v7):
-                    # NEVER assign a negative gradient to a verified-correct reasoning trace!
-                    # Shorter-than-sibling correct solutions receive a positive conciseness bonus;
-                    # longer-but-correct solutions retain non-negative CLOO consolidation,
-                    # preventing over-compression regressions on multi-step arithmetic (GSM8K).
-                    len_bonus = float(np.clip((loo_l - l_j) / ref_l, 0.0, 1.0))
-                    base_pos = max(0.0, float(advantages[idx]))
-                    advantages[idx] = base_pos + config.all_one_efficiency_weight * len_bonus
+                mean_l = float(np.mean(grp_lens))
+                # Grace-Gated Zero-Sum Efficiency Contrast (BayesPlug v8):
+                # 1) Preserve exact zero-sum LOO length contrast (keeps healthy policy entropy
+                #    and prevents KL explosions observed with unbalanced positive-only shifts).
+                # 2) Smoothly gate activation on group verbosity (`mean_l > 200`, full at `280`):
+                #    crisp arithmetic traces (e.g. GSM8K <= 200 tok) stay pure unbiased CLOO
+                #    with ZERO over-compression, while verbose bloat (MATH > 280 tok) gets
+                #    full zero-sum compression!
+                grace_ramp = float(np.clip((mean_l - 200.0) / 80.0, 0.0, 1.0))
+                if grace_ramp > 0.0:
+                    ref_l = max(64.0, post.mean_correct_length)
+                    sum_l = float(np.sum(grp_lens))
+                    eff_w = config.all_one_efficiency_weight * grace_ramp
+                    for local_pos, idx in enumerate(idxs):
+                        l_j = float(grp_lens[local_pos])
+                        loo_l = (sum_l - l_j) / (k - 1.0) if k >= 2 else ref_l
+                        len_adv = float(np.clip((loo_l - l_j) / ref_l, -1.0, 1.0))
+                        consolidation = advantages[idx] if l_j <= dual.config.target_length else 0.0
+                        advantages[idx] = (
+                            (1.0 - 0.5 * grace_ramp) * advantages[idx]
+                            + 0.5 * grace_ramp * consolidation
+                            + eff_w * len_adv
+                        )
             elif (not is_all_zero) and (not is_all_one) and config.mixed_group_boost != 1.0:
                 for idx in idxs:
                     advantages[idx] *= config.mixed_group_boost
