@@ -48,7 +48,11 @@ def format_prompt(question: str, template_or_instruction: str = "concise_cot") -
     if template_or_instruction in PROMPT_TEMPLATES:
         return PROMPT_TEMPLATES[template_or_instruction].format(question=question)
     if "{question}" in template_or_instruction:
-        return template_or_instruction.replace("{question}", question)
+        return (
+            template_or_instruction.replace("{{", "{")
+            .replace("}}", "}")
+            .replace("{question}", question)
+        )
     return f"{question}\n\n{template_or_instruction}"
 
 
