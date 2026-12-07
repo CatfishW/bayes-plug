@@ -618,6 +618,9 @@ def run_experiment(args: argparse.Namespace) -> dict[str, Any]:
     out_dir = Path(args.output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     device = "cuda" if torch.cuda.is_available() else "cpu"
+    if torch.cuda.is_available():
+        torch.backends.cuda.matmul.allow_tf32 = True
+        torch.backends.cudnn.allow_tf32 = True
 
     random.seed(args.seed)
     np.random.seed(args.seed)
@@ -668,6 +671,7 @@ def run_experiment(args: argparse.Namespace) -> dict[str, Any]:
         args.model,
         torch_dtype=dtype,
         device_map=device,
+        attn_implementation="sdpa" if torch.cuda.is_available() else "eager",
         trust_remote_code=True,
     )
     model.config.use_cache = True
