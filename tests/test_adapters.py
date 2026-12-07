@@ -112,7 +112,7 @@ def test_two_wave_allocator_focuses_budget_on_frontier():
 
 
 def test_vfc_records_and_rescues_all_zero():
-    cfg = BayesPlugConfig(use_frontier_cache=True, vfc_max_age_steps=10)
+    cfg = BayesPlugConfig(use_frontier_cache=True, vfc_max_age_steps=10, vfc_max_replays_per_step=4)
     vfc = VerifiedFrontierCache(cfg)
     vfc.record("p1", [1, 2, 3, 4], "short ok", step=2)
     vfc.record("p1", [1, 2, 3, 4, 5, 6], "longer ok", step=3)

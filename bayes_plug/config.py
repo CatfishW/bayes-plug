@@ -110,11 +110,14 @@ class BayesPlugConfig:
     token_weight_min: float = 0.25         # Stability floor for normalized per-token weights
     token_weight_max: float = 2.50         # Stability ceiling for normalized per-token weights
 
-    # --- Experience-Level Rescue (VFC: Trust-Region Verified Frontier Cache) ---
+    # --- Experience-Level Rescue (VFC: Verified Frontier Cache) ---
+    # Default: pure on-policy VFC-Anchor (vfc_max_replays_per_step=0) uses cached verified
+    # trajectories strictly as zero-cost positive contrastive anchors for CDEC on all-0 regressions
+    # (zero off-policy KL spikes; 100% Theorem 1 on-policy unbiasedness!).
     use_frontier_cache: bool = True
     vfc_max_age_steps: int = 25            # Evict stale verified trajectories after N steps
-    vfc_replay_weight: float = 0.65        # Mild weight scaling on injected verified anchor
-    vfc_max_replays_per_step: int = 4      # Cap rescued all-0 prompts per step (zero extra generation cost!)
+    vfc_replay_weight: float = 0.50        # Weight scaling if off-policy replay is explicitly enabled
+    vfc_max_replays_per_step: int = 0      # 0 = pure on-policy contrastive anchor (BayesPlug v3!)
 
     @classmethod
     def for_host_loss(cls, host_loss: HostLossMode, **overrides) -> "BayesPlugConfig":
