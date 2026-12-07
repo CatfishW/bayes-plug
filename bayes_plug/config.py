@@ -83,14 +83,20 @@ class BayesPlugConfig:
     lw_clip_min: float = 0.4
     lw_clip_max: float = 2.5
 
-    # --- Optional batch RMS scale calibration (zero mean shift -> preserves Theorem 1 unbiasedness!) ---
+    # --- Advantage calibration & multi-regime shaping (BayesPlug v5) ---
     global_adv_norm: bool = True
-    all_zero_scale: float = 0.50         # Asymmetric trust damping on all-0 groups (prevents negative drift!)
+    all_zero_scale: float = 0.45         # Asymmetric trust damping on all-0 groups (prevents negative drift)
+    mixed_group_boost: float = 1.35      # Amplify highest-SNR same-prompt mixed counterfactual groups
+    all_one_efficiency_weight: float = 0.55  # Turn all-1 easy groups into automatic conciseness compression!
+    kl_target: float = 0.0025            # Adaptive KL-targeted advantage gain (0 disables; auto-tunes Dr.GRPO/DAPO/GSPO!)
+    kl_gain_min: float = 0.50
+    kl_gain_max: float = 2.50
     adv_clip: float = 5.0
 
     # --- Allocation ---
     allocator_mode: AllocatorMode = "bayes_frontier"
-    frontier_revisit_frac: float = 0.20  # Balanced 20% frontier revisit (prevents memorization while keeping tracker & VFC live)
+    frontier_revisit_frac: float = 0.15  # Anti-memorization: at most 15% revisit, strictly cooldown-gated & unsolved-only
+    frontier_cooldown_steps: int = 4     # Minimum steps before a frontier prompt can be revisited
     length_cost_exponent: float = 0.25   # 0.0 token-level (VOLT), 0.5 sequence-level (DUET/GSPO)
     wave1_fraction: float = 0.45       # Fraction of rollout budget spent in Wave 1 probes
     wave1_k_default: int = 2           # Default probe count per prompt in Wave 1 (1 or 2)

@@ -583,14 +583,19 @@ def build_preset_config(
         return host_loss, cfg
 
     if preset == "bayes_plug":
-        # Full multi-scale BayesPlug v4: CLOO + All-Zero Trust Damping + RMS Scale + Frontier Allocation + Feature-EB + CDEC + VFC-Anchor + Grace-Length Dual!
+        # Full multi-scale BayesPlug v5: CLOO + Efficiency-Contrastive All-1 + Mixed Frontier Boost +
+        # All-Zero Trust Damping + KL-Targeted Gain + Anti-Memorization Frontier Allocation + CDEC + VFC-Anchor!
         cfg = BayesPlugConfig.for_host_loss(
             host_loss,
             baseline_mode=args.baseline_mode,
             allocator_mode=args.allocator_mode,
             frontier_revisit_frac=args.frontier_revisit_frac,
+            frontier_cooldown_steps=args.frontier_cooldown,
             global_adv_norm=args.rms_adv_norm,
             all_zero_scale=args.all_zero_scale,
+            mixed_group_boost=args.mixed_group_boost,
+            all_one_efficiency_weight=args.all_one_eff_weight,
+            kl_target=args.kl_target,
             use_token_credit=True,
             contrastive_strength=args.contrastive_strength,
             shared_prefix_discount=args.shared_prefix_discount,
@@ -812,6 +817,7 @@ def run_experiment(args: argparse.Namespace) -> dict[str, Any]:
     cum_discarded_tokens = 0
     t_train_start = time.perf_counter()
     last_kl: float | None = None
+    kl_gain: float = 1.0
     step = 0
 
     while step < args.max_steps and cum_gen_tokens < args.max_train_tokens:
@@ -912,7 +918,13 @@ def run_experiment(args: argparse.Namespace) -> dict[str, Any]:
                     pid
                     for pid in all_pids
                     if (tracker.states[pid].wins + tracker.states[pid].losses) > 0.0
-                    and tracker.states[pid].last_sampled_iteration < tracker.iteration - 1
+                    and tracker.states[pid].last_sampled_iteration <= tracker.iteration - bp_cfg.frontier_cooldown_steps
+                    # Anti-memorization: never revisit already-mastered (>=75% empirical) prompts!
+                    and (
+                        tracker.states[pid].wins
+                        / max(1e-6, tracker.states[pid].wins + tracker.states[pid].losses)
+                    )
+                    < 0.75
                 ]
                 revisit_pids: list[str] = []
                 if seen_eligible and n_rev > 0:
@@ -1125,6 +1137,11 @@ def run_experiment(args: argparse.Namespace) -> dict[str, Any]:
             for rec, cw in zip(train_records, c_weights):
                 rec.contrastive_weights = cw
 
+        # Apply adaptive KL-targeted advantage gain (auto-calibrates timid Dr.GRPO/DAPO vs sharp GSPO!)
+        if args.preset == "bayes_plug" and bp_cfg.kl_target > 0.0 and kl_gain != 1.0:
+            for r in train_records:
+                r.advantage = float(np.clip(r.advantage * kl_gain, -bp_cfg.adv_clip, bp_cfg.adv_clip))
+
         # ------------------------------------------------------------------
         # STAGE C: Multi-Epoch Clipped Policy Gradient Update (mu_epochs >= 2)
         # ------------------------------------------------------------------
@@ -1222,6 +1239,11 @@ def run_experiment(args: argparse.Namespace) -> dict[str, Any]:
                     mean_entropy_val = float(np.mean(ent_acc))
 
         last_kl = float(np.mean(kl_vals)) if kl_vals else 0.0
+        if args.preset == "bayes_plug" and bp_cfg.kl_target > 0.0 and last_kl > 0.0:
+            if last_kl < 0.5 * bp_cfg.kl_target:
+                kl_gain = min(bp_cfg.kl_gain_max, kl_gain * 1.25)
+            elif last_kl > 2.0 * bp_cfg.kl_target:
+                kl_gain = max(bp_cfg.kl_gain_min, kl_gain * 0.65)
 
         # ------------------------------------------------------------------
         # STAGE D: Update Posterior Tracker, Dual Controller, and VFC AFTER Step!
@@ -1444,8 +1466,12 @@ def parse_args() -> argparse.Namespace:
     # BayesPlug tunable knobs for iterative re-optimization
     p.add_argument("--baseline-mode", choices=["cloo", "lw_cloo"], default="cloo")
     p.add_argument("--allocator-mode", choices=["bayes_frontier", "bayes_two_wave", "bayes_single", "uniform"], default="bayes_frontier")
-    p.add_argument("--frontier-revisit-frac", type=float, default=0.20)
-    p.add_argument("--all-zero-scale", type=float, default=0.50)
+    p.add_argument("--frontier-revisit-frac", type=float, default=0.15)
+    p.add_argument("--frontier-cooldown", type=int, default=4)
+    p.add_argument("--all-zero-scale", type=float, default=0.45)
+    p.add_argument("--mixed-group-boost", type=float, default=1.35)
+    p.add_argument("--all-one-eff-weight", type=float, default=0.55)
+    p.add_argument("--kl-target", type=float, default=0.0025)
     p.add_argument("--rms-adv-norm", action="store_true", default=True)
     p.add_argument("--no-rms-adv-norm", dest="rms_adv_norm", action="store_false")
     p.add_argument("--prior-strength", type=float, default=2.0)

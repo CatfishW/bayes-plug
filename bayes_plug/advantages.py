@@ -145,10 +145,31 @@ def compute_advantages(
                     b = (alpha0 + (sum_r - r_arr[idx])) / (m0 + k - 1.0)
                     baselines[idx] = b
                     advantages[idx] = r_arr[idx] - b
-            # Asymmetric trust damping on all-0 hard groups (prevents negative-gradient drift on tight-clip losses like GSPO)
-            if sum_r <= 1e-6 and config.all_zero_scale < 1.0:
+            # Multi-regime credit shaping (BayesPlug v5):
+            # 1) Mixed frontier groups (both r=1 and r=0): highest-SNR counterfactual signal -> optional boost!
+            # 2) All-1 easy groups: convert into automatic length compression (reward crisp solutions,
+            #    discourage verbose bloat that causes truncation on harder questions!).
+            # 3) All-0 hard groups: asymmetric trust damping + CDEC overconfident-error targeting.
+            is_all_zero = sum_r <= 1e-6
+            is_all_one = sum_r >= (k - 1e-6)
+            if is_all_zero and config.all_zero_scale < 1.0:
                 for idx in idxs:
                     advantages[idx] *= config.all_zero_scale
+            elif is_all_one and config.all_one_efficiency_weight > 0.0:
+                grp_lens = l_arr[idxs]
+                ref_l = max(64.0, post.mean_correct_length)
+                sum_l = float(np.sum(grp_lens))
+                for local_pos, idx in enumerate(idxs):
+                    l_j = float(grp_lens[local_pos])
+                    # Leave-one-out length contrast when k >= 2, else vs frozen prior correct length
+                    loo_l = (sum_l - l_j) / (k - 1.0) if k >= 2 else ref_l
+                    len_adv = float(np.clip((loo_l - l_j) / ref_l, -1.0, 1.0))
+                    # Only keep positive consolidation on genuinely concise solutions (<= target_length)
+                    consolidation = advantages[idx] if l_j <= dual.config.target_length else 0.0
+                    advantages[idx] = 0.5 * consolidation + config.all_one_efficiency_weight * len_adv
+            elif (not is_all_zero) and (not is_all_one) and config.mixed_group_boost != 1.0:
+                for idx in idxs:
+                    advantages[idx] *= config.mixed_group_boost
 
     elif mode == "lw_cloo":
         if snapshot is None:
