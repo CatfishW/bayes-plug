@@ -740,7 +740,7 @@ def run_experiment(args: argparse.Namespace) -> dict[str, Any]:
     if args.grad_checkpointing:
         model.gradient_checkpointing_enable()
 
-    base_targets = {"q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"}
+    base_targets = {"q_proj", "k_proj", "v_proj", "o_proj", "qkv_proj", "gate_proj", "up_proj", "gate_up_proj", "down_proj"}
     matched_linear_names = [
         name
         for name, mod in model.named_modules()
