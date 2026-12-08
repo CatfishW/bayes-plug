@@ -61,7 +61,7 @@ def main() -> None:
         }
         prompt_template = args.prompt_template or "bbh_concise_cot"
 
-    tokenizer = AutoTokenizer.from_pretrained(args.model, trust_remote_code=True)
+    tokenizer = AutoTokenizer.from_pretrained(args.model, trust_remote_code=False)
     if tokenizer.pad_token_id is None:
         tokenizer.pad_token = tokenizer.eos_token
     tokenizer.padding_side = "left"
@@ -79,7 +79,7 @@ def main() -> None:
             torch_dtype=torch.bfloat16 if torch.cuda.is_available() else torch.float32,
             device_map=device,
             attn_implementation=attn_impl,
-            trust_remote_code=True,
+            trust_remote_code=False,
         )
         if path_str != "BASE":
             model = PeftModel.from_pretrained(model, path_str)

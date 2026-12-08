@@ -721,7 +721,8 @@ def run_experiment(args: argparse.Namespace) -> dict[str, Any]:
     )
 
     # 2. Load model + tokenizer + LoRA
-    tokenizer = AutoTokenizer.from_pretrained(args.model, trust_remote_code=True)
+    use_remote = False
+    tokenizer = AutoTokenizer.from_pretrained(args.model, trust_remote_code=use_remote)
     if tokenizer.pad_token_id is None:
         tokenizer.pad_token = tokenizer.eos_token
     tokenizer.padding_side = "left"
@@ -734,7 +735,7 @@ def run_experiment(args: argparse.Namespace) -> dict[str, Any]:
         torch_dtype=dtype,
         device_map=device,
         attn_implementation=attn_impl,
-        trust_remote_code=True,
+        trust_remote_code=use_remote,
     )
     model.config.use_cache = True
     if args.grad_checkpointing:
