@@ -511,6 +511,43 @@ def build_preset_config(
         )
         return host_loss, cfg
 
+    if preset in ("fork8020", "clip_cov"):
+        # Wang et al. (NeurIPS 2025) 80/20 Forking Tokens / Cui et al. (2025) Clip-Cov
+        cfg = BayesPlugConfig(
+            baseline_mode="dr_grpo",
+            allocator_mode="uniform",
+            use_token_credit=False,
+            use_frontier_cache=False,
+            k_max=k_max,
+        )
+        return host_loss, cfg
+
+    if preset == "duet_bayesplug":
+        # Plug BayesPlug (CLOO + Grace-Gated v8 + CDEC + VFC-Anchor + KL-LR) directly into DUET's allocator
+        cfg = BayesPlugConfig.for_host_loss(
+            host_loss,
+            baseline_mode=args.baseline_mode,
+            allocator_mode="duet",
+            length_cost_exponent=0.5,
+            k_min=2,
+            global_adv_norm=args.rms_adv_norm,
+            all_zero_scale=args.all_zero_scale,
+            mixed_group_boost=args.mixed_group_boost,
+            all_one_efficiency_weight=args.all_one_eff_weight,
+            kl_target=args.kl_target,
+            use_token_credit=True,
+            contrastive_strength=args.contrastive_strength,
+            shared_prefix_discount=args.shared_prefix_discount,
+            entropy_pos_strength=args.entropy_pos,
+            entropy_neg_strength=args.entropy_neg,
+            use_frontier_cache=args.use_vfc,
+            vfc_replay_weight=args.vfc_weight,
+            vfc_max_replays_per_step=args.vfc_max_replays,
+            prior_strength=args.prior_strength,
+            k_max=k_max,
+        )
+        return host_loss, cfg
+
     if preset == "volt_v1":
         cfg = BayesPlugConfig(
             baseline_mode="volt_v1",
@@ -1201,8 +1238,9 @@ def run_experiment(args: argparse.Namespace) -> dict[str, Any]:
         if informative:
             total_rollouts_norm = len(train_records)
             total_tokens_norm = sum(len(r.completion_token_ids) for r in informative)
+            batch_mean_adv = float(np.mean([r.advantage for r in informative]))
             # True AdamW-aware KL-targeted LR controller (unlike advantage scaling, which AdamW cancels!)
-            lr_mult = kl_gain if (args.preset == "bayes_plug" and bp_cfg.kl_target > 0.0) else 1.0
+            lr_mult = kl_gain if (args.preset in ("bayes_plug", "duet_bayesplug") and bp_cfg.kl_target > 0.0) else 1.0
             lr_now = args.lr * min(1.0, step / max(1, args.warmup_steps)) * lr_mult
             for pg in optimizer.param_groups:
                 pg["lr"] = lr_now
@@ -1227,13 +1265,51 @@ def run_experiment(args: argparse.Namespace) -> dict[str, Any]:
                         ent_acc.append(
                             float((tok_ent * comp_m_shift).sum().item() / max(1.0, comp_m_shift.sum().item()))
                         )
-                    tok_w = combine_with_asymmetric_entropy_torch(
-                        token_entropies=tok_ent if tok_ent is not None else torch.zeros_like(curr_lp),
-                        completion_mask=comp_m_shift,
-                        advantages=pack["advantages"],
-                        contrastive_weights=pack["contrastive_w"],
-                        config=bp_cfg,
-                    )
+                    if args.preset == "fork8020":
+                        # Wang et al. (NeurIPS 2025) Beyond the 80/20 Rule: top-20% high-entropy forking tokens
+                        with torch.no_grad():
+                            ent_ref = tok_ent.detach() if tok_ent is not None else torch.zeros_like(curr_lp)
+                            tok_w = torch.zeros_like(curr_lp)
+                            for r_idx in range(curr_lp.size(0)):
+                                valid = comp_m_shift[r_idx] > 0.5
+                                nv = int(valid.sum().item())
+                                if nv <= 0:
+                                    continue
+                                k_top = max(1, int(math.ceil(0.20 * nv)))
+                                thresh = torch.topk(ent_ref[r_idx, valid], k_top).values[-1]
+                                keep = valid & (ent_ref[r_idx] >= thresh)
+                                n_keep = max(1.0, float(keep.sum().item()))
+                                tok_w[r_idx, keep] = float(nv) / n_keep
+                    elif args.preset == "clip_cov":
+                        # Cui et al. (2025) Entropy Mechanism Clip-Cov: mask top-2% positive covariance tokens
+                        with torch.no_grad():
+                            valid_all = comp_m_shift > 0.5
+                            nv_all = int(valid_all.sum().item())
+                            tok_w = torch.ones_like(curr_lp) * comp_m_shift
+                            if nv_all >= 10:
+                                lp_v = curr_lp.detach()[valid_all]
+                                adv_v = pack["advantages"].unsqueeze(1).expand_as(curr_lp).detach()[valid_all]
+                                cov = (lp_v - lp_v.mean()) * (adv_v - batch_mean_adv)
+                                pos_idx = torch.nonzero(cov > 0.0, as_tuple=False).squeeze(-1)
+                                k_clip = max(1, int(math.ceil(0.02 * nv_all)))
+                                if pos_idx.numel() > 0:
+                                    k_eff = min(k_clip, int(pos_idx.numel()))
+                                    top_local = torch.topk(cov[pos_idx], k_eff).indices
+                                    clip_rc = torch.nonzero(valid_all, as_tuple=False)[pos_idx[top_local]]
+                                    tok_w[clip_rc[:, 0], clip_rc[:, 1]] = 0.0
+                                for r_idx in range(curr_lp.size(0)):
+                                    v_r = comp_m_shift[r_idx] > 0.5
+                                    s_r = float(tok_w[r_idx, v_r].sum().item())
+                                    if s_r > 0.0:
+                                        tok_w[r_idx, v_r] *= float(v_r.sum().item()) / s_r
+                    else:
+                        tok_w = combine_with_asymmetric_entropy_torch(
+                            token_entropies=tok_ent if tok_ent is not None else torch.zeros_like(curr_lp),
+                            completion_mask=comp_m_shift,
+                            advantages=pack["advantages"],
+                            contrastive_weights=pack["contrastive_w"],
+                            config=bp_cfg,
+                        )
                     mb_loss, mb_kl = compute_host_rlvr_loss(
                         host_loss=host_loss,
                         curr_lp=curr_lp,
@@ -1262,7 +1338,7 @@ def run_experiment(args: argparse.Namespace) -> dict[str, Any]:
                     mean_entropy_val = float(np.mean(ent_acc))
 
         last_kl = float(np.mean(kl_vals)) if kl_vals else 0.0
-        if args.preset == "bayes_plug" and bp_cfg.kl_target > 0.0 and last_kl > 0.0:
+        if args.preset in ("bayes_plug", "duet_bayesplug") and bp_cfg.kl_target > 0.0 and last_kl > 0.0:
             if last_kl < 0.5 * bp_cfg.kl_target:
                 kl_gain = min(bp_cfg.kl_gain_max, kl_gain * 1.25)
             elif last_kl > 2.0 * bp_cfg.kl_target:
@@ -1441,6 +1517,9 @@ def parse_args() -> argparse.Namespace:
             "james_stein",
             "duet",
             "vigor",
+            "fork8020",
+            "clip_cov",
+            "duet_bayesplug",
             "volt_v1",
             "eapo",
             "cloo_only",
