@@ -1,0 +1,174 @@
+{
+  "model": "Qwen/Qwen3-4B",
+  "suite": "math",
+  "arms": {
+    "qwen4b_drgrpo_bayesplug": {
+      "math500": {
+        "n": 500,
+        "correct": 297,
+        "accuracy": 0.594,
+        "mean_tokens": 345.856,
+        "wall_seconds": 688.5636138669997
+      },
+      "gsm8k": {
+        "n": 300,
+        "correct": 273,
+        "accuracy": 0.91,
+        "mean_tokens": 158.67,
+        "wall_seconds": 229.84832406500027
+      },
+      "aime24": {
+        "n": 30,
+        "correct": 1,
+        "accuracy": 0.03333333333333333,
+        "mean_tokens": 482.1666666666667,
+        "wall_seconds": 65.29594595599883
+      },
+      "combined": {
+        "n": 830,
+        "correct": 571,
+        "accuracy": 0.6879518072289157,
+        "mean_tokens": 283.12530120481927
+      }
+    },
+    "qwen4b_gspo_bayesplug": {
+      "math500": {
+        "n": 500,
+        "correct": 277,
+        "accuracy": 0.554,
+        "mean_tokens": 376.516,
+        "wall_seconds": 700.5854350830014
+      },
+      "gsm8k": {
+        "n": 300,
+        "correct": 284,
+        "accuracy": 0.9466666666666667,
+        "mean_tokens": 197.81666666666666,
+        "wall_seconds": 300.5309913079982
+      },
+      "aime24": {
+        "n": 30,
+        "correct": 1,
+        "accuracy": 0.03333333333333333,
+        "mean_tokens": 504.1666666666667,
+        "wall_seconds": 65.22014866899917
+      },
+      "combined": {
+        "n": 830,
+        "correct": 562,
+        "accuracy": 0.6771084337349398,
+        "mean_tokens": 316.5397590361446
+      }
+    }
+  },
+  "paired_stats": {
+    "qwen4b_gspo_bayesplug_vs_qwen4b_drgrpo_bayesplug": {
+      "math500": {
+        "n": 500,
+        "baseline_acc": 0.594,
+        "method_acc": 0.554,
+        "delta_pp": -3.9999999999999925,
+        "wins": 15,
+        "losses": 35,
+        "net_wins": -20,
+        "mcnemar_p": 0.006600447966810997,
+        "mean_delta_pp": -4.0,
+        "ci_low_pp": -6.800000000000001,
+        "ci_high_pp": -1.4000000000000001
+      },
+      "gsm8k": {
+        "n": 300,
+        "baseline_acc": 0.91,
+        "method_acc": 0.9466666666666667,
+        "delta_pp": 3.6666666666666625,
+        "wins": 17,
+        "losses": 6,
+        "net_wins": 11,
+        "mcnemar_p": 0.03468966484069837,
+        "mean_delta_pp": 3.6666666666666665,
+        "ci_low_pp": 0.6666666666666667,
+        "ci_high_pp": 7.000000000000001
+      },
+      "aime24": {
+        "n": 30,
+        "baseline_acc": 0.03333333333333333,
+        "method_acc": 0.03333333333333333,
+        "delta_pp": 0.0,
+        "wins": 0,
+        "losses": 0,
+        "net_wins": 0,
+        "mcnemar_p": 1.0,
+        "mean_delta_pp": 0.0,
+        "ci_low_pp": 0.0,
+        "ci_high_pp": 0.0
+      },
+      "combined": {
+        "n": 830,
+        "baseline_acc": 0.6879518072289157,
+        "method_acc": 0.6771084337349398,
+        "delta_pp": -1.0843373493975905,
+        "wins": 32,
+        "losses": 41,
+        "net_wins": -9,
+        "mcnemar_p": 0.34918183817060877,
+        "mean_delta_pp": -1.0843373493975903,
+        "ci_low_pp": -3.132530120481928,
+        "ci_high_pp": 0.9638554216867471
+      }
+    },
+    "qwen4b_drgrpo_bayesplug_vs_qwen4b_gspo_bayesplug": {
+      "math500": {
+        "n": 500,
+        "baseline_acc": 0.554,
+        "method_acc": 0.594,
+        "delta_pp": 3.9999999999999925,
+        "wins": 35,
+        "losses": 15,
+        "net_wins": 20,
+        "mcnemar_p": 0.006600447966810997,
+        "mean_delta_pp": 4.0,
+        "ci_low_pp": 1.4000000000000001,
+        "ci_high_pp": 6.800000000000001
+      },
+      "gsm8k": {
+        "n": 300,
+        "baseline_acc": 0.9466666666666667,
+        "method_acc": 0.91,
+        "delta_pp": -3.6666666666666625,
+        "wins": 6,
+        "losses": 17,
+        "net_wins": -11,
+        "mcnemar_p": 0.03468966484069837,
+        "mean_delta_pp": -3.6666666666666665,
+        "ci_low_pp": -7.000000000000001,
+        "ci_high_pp": -0.6666666666666667
+      },
+      "aime24": {
+        "n": 30,
+        "baseline_acc": 0.03333333333333333,
+        "method_acc": 0.03333333333333333,
+        "delta_pp": 0.0,
+        "wins": 0,
+        "losses": 0,
+        "net_wins": 0,
+        "mcnemar_p": 1.0,
+        "mean_delta_pp": 0.0,
+        "ci_low_pp": 0.0,
+        "ci_high_pp": 0.0
+      },
+      "combined": {
+        "n": 830,
+        "baseline_acc": 0.6771084337349398,
+        "method_acc": 0.6879518072289157,
+        "delta_pp": 1.0843373493975905,
+        "wins": 41,
+        "losses": 32,
+        "net_wins": 9,
+        "mcnemar_p": 0.34918183817060877,
+        "mean_delta_pp": 1.0843373493975903,
+        "ci_low_pp": -0.9638554216867471,
+        "ci_high_pp": 3.132530120481928
+      }
+    }
+  }
+}

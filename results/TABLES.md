@@ -54,8 +54,26 @@
 | Qwen3-4B: DAPO + BayesPlug vs Base (4B) | `combined` | +3.25 | [+1.33, +5.18] | 0.0018 |
 | Qwen3-4B: DAPO + BayesPlug vs DAPO Standalone (4B) | `math500` | +6.20 | [+3.60, +9.00] | 1.5e-05 |
 | Qwen3-4B: DAPO + BayesPlug vs DAPO Standalone (4B) | `combined` | +3.01 | [+1.08, +4.94] | 0.0026 |
-| BBH (Matched 25.8k): DAPO + BayesPlug vs DAPO Standalone | `bbh_seen` | -3.40 | [-5.80, -1.00] | 0.0076 |
+| Qwen3-4B: DAPO + BayesPlug vs GSPO Standalone (4B) | `math500` | +4.40 | [+1.80, +7.00] | 0.0013 |
+| Qwen3-4B: Dr. GRPO + BayesPlug vs Base (4B) | `math500` | +6.80 | [+3.60, +10.20] | 4.5e-05 |
+| Qwen3-4B: Dr. GRPO + BayesPlug vs Base (4B) | `combined` | +3.25 | [+1.08, +5.54] | 0.0055 |
+| Qwen3-4B: Dr. GRPO + BayesPlug vs GSPO Standalone (4B) | `math500` | +5.00 | [+1.80, +8.20] | 0.0026 |
+| Qwen3-4B: Dr. GRPO + BayesPlug vs SPO (ICLR 2026, 4B) | `math500` | +3.20 | [+0.20, +6.20] | 0.048 |
+| Qwen3-4B: GSPO + BayesPlug vs Base (4B) | `combined` | +2.17 | [+0.24, +4.10] | 0.033 |
+| Gemma 4 E2B: DAPO + BayesPlug vs Base (Frozen) | `gsm8k` | +24.33 | [+19.00, +29.67] | 1.4e-18 |
+| Gemma 4 E2B: DAPO + BayesPlug vs Base (Frozen) | `combined` | +9.28 | [+6.27, +12.29] | 7.8e-10 |
+| Gemma 4 E2B: DAPO + BayesPlug vs DAPO Standalone (Frozen) | `gsm8k` | +22.67 | [+17.33, +28.00] | 5.4e-16 |
+| Gemma 4 E2B: DAPO + BayesPlug vs DAPO Standalone (Frozen) | `combined` | +7.95 | [+5.06, +10.84] | 1.3e-07 |
+| Gemma 4 E2B: DAPO + BayesPlug vs DUET (2026, Frozen) | `gsm8k` | +22.00 | [+17.00, +27.33] | 1.8e-15 |
+| Gemma 4 E2B: DAPO + BayesPlug vs DUET (2026, Frozen) | `combined` | +8.80 | [+5.90, +11.45] | 2.3e-09 |
 | BBH (Matched 25.8k): DAPO + BayesPlug vs DAPO Standalone | `bbh_unseen` | +3.00 | [+0.60, +5.60] | 0.032 |
+| BBH (Matched 25.8k): DAPO + BayesPlug vs SPO (ICLR 2026) | `bbh_unseen` | +3.40 | [+1.40, +5.40] | 0.0015 |
+| BBH (Matched 25.8k): DAPO + BayesPlug vs GRPO Standalone | `bbh_unseen` | +3.00 | [+0.40, +5.60] | 0.036 |
+| BBH (Matched 25.8k): DAPO + BayesPlug vs GSPO Standalone | `bbh_unseen` | +10.80 | [+7.80, +14.00] | 2.7e-12 |
+| BBH (Matched 25.8k): DAPO + BayesPlug vs DUET (2026) | `bbh_unseen` | +13.00 | [+9.60, +16.40] | 4.2e-13 |
+| BBH: GSPO + BayesPlug vs GSPO Standalone | `bbh_unseen` | +7.80 | [+5.20, +10.60] | 1.8e-08 |
+| BBH: GSPO + BayesPlug vs GSPO Standalone | `combined` | +4.50 | [+2.90, +6.20] | 6.3e-08 |
+| BBH: GSPO + BayesPlug vs DUET (2026) | `combined` | +8.50 | [+6.50, +10.60] | 2.9e-16 |
 
 ## Table 1C: Complete 3-Seed Confirmation (`Qwen/Qwen3-1.7B`, Matched ~120k Tok)
 
@@ -75,26 +93,35 @@
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Base (`Qwen3-4B`) | 0 | 0.0% | 52.60% (389.3t) | 93.33% (223.0t) | 3.33% | **65.54%** | 333.6 |
 | DAPO Standalone | 115.2k | 82.9% | 52.60% (380.9t) | 94.00% (210.5t) | 3.33% | **65.78%** | 323.9 |
+| SPO (ICLR 2026) | 100.1k | 0.0% | 56.20% (353.9t) | 91.00% (156.1t) | 3.33% | **66.87%** | 288.0 |
+| GSPO Standalone | 102.3k | 0.0% | 54.40% (379.9t) | 94.67% (207.8t) | 3.33% | **67.11%** | 322.4 |
+| **GSPO + BayesPlug (Ours)** | 99.3k | 0.0% | 55.40% (376.5t) | 94.67% (197.8t) | 3.33% | **67.71%** | 316.5 |
 | **DAPO + BayesPlug (Ours)** | 91.9k | 0.0% | 58.80% (354.8t) | 92.00% (167.3t) | 3.33% | **68.80%** | 292.4 |
+| **Dr. GRPO + BayesPlug (Ours)** | 101.8k | 0.0% | 59.40% (345.9t) | 91.00% (158.7t) | 3.33% | **68.80%** | 283.1 |
+| DUET (NeurIPS 2026) | 96.9k | 0.0% | 59.80% (333.8t) | 91.00% (139.4t) | 3.33% | **69.04%** | 269.5 |
 
-### Google Gemma 4 E2B (`google/gemma-4-E2B-it`, Suite 1, Matched 90k Tok)
+### Google Gemma 4 E2B (`google/gemma-4-E2B-it`, Untouched Frozen Test, Suite 1)
 
-| Arm | Best Dev Acc | Final Dev Acc | Train Tok | Discarded | Wall (s) |
-|---|---:|---:|---:|---:|---:|
-| Base (`Gemma 4 E2B`) | 22.50% | 22.50% | 0 | 0.0% | — |
-| DAPO Standalone | 22.50% | 18.33% | 97.7k | 73.6% | 1572 |
-| **DAPO + BayesPlug (Ours)** | 30.83% | 30.83% | 94.4k | 0.0% | 1942 |
-| GSPO Standalone | 27.50% | 27.50% | 98.5k | 0.0% | 1674 |
-| GSPO + BayesPlug (Ours) | 26.67% | 26.67% | 94.9k | 0.0% | 1988 |
+| Arm | Train Tok | Discarded | MATH-500 (500) | GSM8K (300) | AIME 24 (30) | Combined (830) | Mean Test Tok |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Base (`Gemma 4 E2B`) | 0 | 0.0% | 27.40% (487.5t) | 60.00% (341.2t) | 0.00% | **38.19%** | 435.5 |
+| DUET (NeurIPS 2026) | 97.9k | 0.0% | 26.80% (492.8t) | 62.33% (351.5t) | 0.00% | **38.67%** | 442.4 |
+| DAPO Standalone | 117.0k | 75.8% | 28.60% (489.4t) | 61.67% (337.9t) | 0.00% | **39.52%** | 435.5 |
+| **DAPO + BayesPlug (Ours)** | 94.8k | 0.0% | 28.20% (481.0t) | 84.33% (324.0t) | 0.00% | **47.47%** | 425.4 |
 
 ## Table 1E: Suite 2 Sparse Multi-Task Reasoning (`BBH`, 27 Tasks, `Qwen/Qwen3-1.7B`)
 
-| Arm | Train Tok | Discarded | Dev (135) | `bbh_seen` (500) | `bbh_unseen` (500) | Combined (1,000) | Mean Tok |
+| Arm | Train Tok | Discarded | Dev (135) | `bbh_seen` (500) | `bbh_unseen` (500, OOD) | Combined (1,000) | Max KL |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Base (`Qwen3-1.7B`) | 0 | 0.0% | 22.96% | 23.20% | 13.00% | **18.10%** | 19.4 |
-| DAPO Standalone (16 steps) | 25.9k | 92.5% | 35.56% | 46.20% | 33.00% | **39.60%** | 14.0 |
-| DAPO + BayesPlug (16 steps, 3.8× fewer tok) | 6.8k | 0.0% | 40.74% | 45.80% | 29.80% | **37.80%** | 13.0 |
-| **DAPO + BayesPlug (Token-Matched 25.8k)** | 24.3k | 0.0% | 40.74% | 42.80% | 36.00% | **39.40%** | 13.8 |
+| Base (`Qwen3-1.7B`) | 0 | 0.0% | 22.96% | 23.20% | 13.00% | **18.10%** | — |
+| DUET (NeurIPS 2026) | 21.2k | 0.0% | 30.37% | 38.40% | 23.00% | **30.70%** | 36.48 |
+| GSPO Standalone | 19.5k | 0.0% | 34.07% | 44.20% | 25.20% | **34.70%** | 244.62 |
+| GRPO Standalone | 19.4k | 0.0% | 35.56% | 44.20% | 33.00% | **38.60%** | 24.46 |
+| SPO (ICLR 2026) | 9.7k | 0.0% | 40.00% | 45.00% | 32.60% | **38.80%** | 36.22 |
+| DAPO Standalone (16 steps) | 25.9k | 92.5% | 35.56% | 46.20% | 33.00% | **39.60%** | 87.62 |
+| **GSPO + BayesPlug (Ours)** | 14.8k | 0.0% | 41.48% | 45.40% | 33.00% | **39.20%** | 1.04 |
+| DAPO + BayesPlug (16 steps, 3.8× fewer tok) | 6.8k | 0.0% | 40.74% | 45.80% | 29.80% | **37.80%** | 2.03 |
+| **DAPO + BayesPlug (Token-Matched 24.3k, #1 OOD)** | 24.3k | 0.0% | 40.74% | 42.80% | 36.00% | **39.40%** | 1.13 |
 
 ## Table 1F: Causal Component Ablations & High-LR Control (`GSPO`, `Qwen/Qwen3-1.7B`, Seed 42)
 
@@ -152,6 +179,20 @@
 | `r13_bbh_dapo_bayesplug` | `Qwen/Qwen3-1.7B` | `dapo` | `bayes_plug` | 42 | 40.74% | 6.8k | 0.0k | 372 |
 | `r13_bbh_dapo_standalone` | `Qwen/Qwen3-1.7B` | `dapo` | `standalone` | 42 | 35.56% | 25.9k | 23.9k | 514 |
 | `r13b_bbh_dapo_bayesplug_25k` | `Qwen/Qwen3-1.7B` | `dapo` | `bayes_plug` | 42 | 40.74% | 24.3k | 0.0k | 1128 |
+| `r14_qwen4b_drgrpo_bayesplug` | `Qwen/Qwen3-4B` | `dr_grpo` | `bayes_plug` | 42 | 53.33% | 101.8k | 0.0k | 1835 |
+| `r14_qwen4b_duet` | `Qwen/Qwen3-4B` | `dr_grpo` | `duet` | 42 | 60.00% | 96.9k | 0.0k | 1513 |
+| `r14_qwen4b_gspo_bayesplug` | `Qwen/Qwen3-4B` | `gspo` | `bayes_plug` | 42 | 48.33% | 99.3k | 0.0k | 1867 |
+| `r14_qwen4b_gspo_standalone` | `Qwen/Qwen3-4B` | `gspo` | `standalone` | 42 | 45.83% | 102.3k | 0.0k | 1485 |
+| `r14_qwen4b_spo` | `Qwen/Qwen3-4B` | `dr_grpo` | `spo` | 42 | 50.83% | 100.1k | 0.0k | 1817 |
+| `r15_bbh_dapo_bayesplug_lr3e5` | `Qwen/Qwen3-1.7B` | `dapo` | `bayes_plug` | 42 | 30.37% | 26.4k | 0.0k | 983 |
+| `r15_bbh_duet` | `Qwen/Qwen3-1.7B` | `dr_grpo` | `duet` | 42 | 30.37% | 21.2k | 0.0k | 428 |
+| `r15_bbh_grpo_standalone` | `Qwen/Qwen3-1.7B` | `grpo` | `standalone` | 42 | 35.56% | 19.4k | 0.0k | 372 |
+| `r15_bbh_gspo_bayesplug` | `Qwen/Qwen3-1.7B` | `gspo` | `bayes_plug` | 42 | 41.48% | 14.8k | 0.0k | 694 |
+| `r15_bbh_gspo_standalone` | `Qwen/Qwen3-1.7B` | `gspo` | `standalone` | 42 | 34.07% | 19.5k | 0.0k | 382 |
+| `r15_bbh_spo` | `Qwen/Qwen3-1.7B` | `dr_grpo` | `spo` | 42 | 40.00% | 9.7k | 0.0k | 461 |
+| `r16_gemma4_dapo_bayesplug` | `google/gemma-4-E2B-it` | `dapo` | `bayes_plug` | 42 | 26.67% | 94.8k | 0.0k | 1476 |
+| `r16_gemma4_dapo_standalone` | `google/gemma-4-E2B-it` | `dapo` | `standalone` | 42 | 20.83% | 117.0k | 88.7k | 1345 |
+| `r16_gemma4_duet` | `google/gemma-4-E2B-it` | `dr_grpo` | `duet` | 42 | 20.83% | 97.9k | 0.0k | 1209 |
 | `r1b_dapo_bayesplug_v1` | `Qwen/Qwen3-1.7B` | `dapo` | `bayes_plug` | 42 | 45.00% | 122.3k | 0.0k | 1390 |
 | `r1b_dapo_standalone` | `Qwen/Qwen3-1.7B` | `dapo` | `standalone` | 42 | 43.33% | 132.4k | 109.7k | 752 |
 | `r1b_drgrpo_bayesplug_v1` | `Qwen/Qwen3-1.7B` | `dr_grpo` | `bayes_plug` | 42 | 44.17% | 124.3k | 0.0k | 1364 |

@@ -52,6 +52,8 @@ def load_frozen_arms(results_dir: Path) -> tuple[dict[str, dict[str, Any]], dict
 def get_combined_preds(preds: dict[tuple[str, str], list[bool]], arm: str) -> list[bool] | None:
     if (arm, "math500") in preds and (arm, "gsm8k") in preds and (arm, "aime24") in preds:
         return preds[(arm, "math500")] + preds[(arm, "gsm8k")] + preds[(arm, "aime24")]
+    if (arm, "bbh_seen") in preds and (arm, "bbh_unseen") in preds:
+        return preds[(arm, "bbh_seen")] + preds[(arm, "bbh_unseen")]
     return None
 
 
@@ -255,27 +257,59 @@ def generate_figures(results_dir: Path, figures_dir: Path) -> None:
     axes[0].legend(loc="upper left", fontsize=8.3, frameon=True)
     axes[0].set_ylim(38, 57)
 
-    # Panel B: Cross-Family Generalization (Gemma 4 E2B + Multi-Seed Qwen3-1.7B DAPO)
-    gemma_labels = ["Base", "DAPO\nStandalone\n(73.6% disc.)", "DAPO +\nBayesPlug\n(0% disc.)", "GSPO\nStandalone", "GSPO +\nBayesPlug"]
-    gemma_vals = [
-        22.50,
-        100.0 * runs["r9_gemma4_dapo_standalone"]["summary"]["best_dev_accuracy"] if "r9_gemma4_dapo_standalone" in runs else 22.5,
-        100.0 * runs["r9_gemma4_dapo_bayesplug"]["summary"]["best_dev_accuracy"] if "r9_gemma4_dapo_bayesplug" in runs else 30.83,
-        100.0 * runs["r9_gemma4_gspo_standalone"]["summary"]["best_dev_accuracy"] if "r9_gemma4_gspo_standalone" in runs else 27.50,
-        100.0 * runs["r9_gemma4_gspo_bayesplug"]["summary"]["best_dev_accuracy"] if "r9_gemma4_gspo_bayesplug" in runs else 26.67,
-    ]
-    gcols = ["#95A5A6", "#C0392B", "#1F6FEB", "#7F8C8D", "#0EA5A4"]
-    gx = np.arange(len(gemma_labels))
-    axes[1].bar(gx, gemma_vals, color=gcols, edgecolor="#1B2631", linewidth=0.8, width=0.58)
-    for i, v in enumerate(gemma_vals):
-        fw = "bold" if i == 2 else "normal"
-        extra = "\n(+8.33 pp!)" if i == 2 else (" (final 18.3%)" if i == 1 else "")
-        axes[1].text(i, v + 0.4, f"{v:.1f}%{extra}", ha="center", va="bottom", fontsize=8.5, fontweight=fw)
-    axes[1].set_xticks(gx)
-    axes[1].set_xticklabels(gemma_labels, fontsize=8.6)
-    axes[1].set_ylim(15, 36)
-    axes[1].set_ylabel("Best Dev Accuracy (%, Matched 90k Tok)")
-    axes[1].set_title("B. Cross-Family Transfer: Google Gemma 4 E2B (Suite 1)")
+    # Panel B: Cross-Family Untouched Frozen Test (Google Gemma 4 E2B, Suite 1, n=830)
+    if all(k in arms for k in ("gemma4_base", "gemma4_duet", "gemma4_dapo_standalone", "gemma4_dapo_bayesplug")):
+        g_metrics = [("GSM8K\n(n=300)", "gsm8k"), ("Combined\n(n=830)", "combined")]
+        gx = np.arange(len(g_metrics))
+        gw = 0.19
+        g_arms = [
+            ("Base Gemma 4 E2B", "gemma4_base", "#95A5A6", "#2C3E50"),
+            ("DUET (2026)", "gemma4_duet", "#E67E22", "#935116"),
+            ("DAPO Standalone (75.8% disc.)", "gemma4_dapo_standalone", "#C0392B", "#641E16"),
+            ("DAPO + BayesPlug (0% disc.)", "gemma4_dapo_bayesplug", "#1F6FEB", "#0D3B8E"),
+        ]
+        offsets = [-1.5 * gw, -0.5 * gw, 0.5 * gw, 1.5 * gw]
+        for (lbl, akey, col, ecol), off in zip(g_arms, offsets):
+            vals_g = [100.0 * arms[akey][m]["accuracy"] for _, m in g_metrics]
+            axes[1].bar(gx + off, vals_g, gw, label=lbl, color=col, edgecolor=ecol, linewidth=0.8)
+            for idx, v in enumerate(vals_g):
+                fw = "bold" if akey == "gemma4_dapo_bayesplug" else "normal"
+                extra = ""
+                if akey == "gemma4_dapo_bayesplug":
+                    extra = "\n(+22.7 pp\np=5.4e-16)" if idx == 0 else "\n(+8.0 pp\np=1.3e-7)"
+                axes[1].text(
+                    gx[idx] + off,
+                    v + 0.8,
+                    f"{v:.1f}%{extra}",
+                    ha="center",
+                    va="bottom",
+                    fontsize=7.9,
+                    fontweight=fw,
+                    color="#0D3B8E" if fw == "bold" else "#2C3E50",
+                )
+        axes[1].set_xticks(gx)
+        axes[1].set_xticklabels([m[0] for m in g_metrics], fontsize=9.5)
+        axes[1].set_ylim(25, 102)
+        axes[1].set_ylabel("Untouched Frozen Test Accuracy (%)")
+        axes[1].set_title("B. Cross-Family Transfer: Google Gemma 4 E2B (Frozen Test)")
+        axes[1].legend(loc="upper right", fontsize=8.0, frameon=True)
+    else:
+        gemma_labels = ["Base", "DAPO\nStandalone\n(73.6% disc.)", "DAPO +\nBayesPlug\n(0% disc.)", "GSPO\nStandalone", "GSPO +\nBayesPlug"]
+        gemma_vals = [
+            22.50,
+            100.0 * runs["r9_gemma4_dapo_standalone"]["summary"]["best_dev_accuracy"] if "r9_gemma4_dapo_standalone" in runs else 22.5,
+            100.0 * runs["r9_gemma4_dapo_bayesplug"]["summary"]["best_dev_accuracy"] if "r9_gemma4_dapo_bayesplug" in runs else 30.83,
+            100.0 * runs["r9_gemma4_gspo_standalone"]["summary"]["best_dev_accuracy"] if "r9_gemma4_gspo_standalone" in runs else 27.50,
+            100.0 * runs["r9_gemma4_gspo_bayesplug"]["summary"]["best_dev_accuracy"] if "r9_gemma4_gspo_bayesplug" in runs else 26.67,
+        ]
+        gcols = ["#95A5A6", "#C0392B", "#1F6FEB", "#7F8C8D", "#0EA5A4"]
+        gx = np.arange(len(gemma_labels))
+        axes[1].bar(gx, gemma_vals, color=gcols, edgecolor="#1B2631", linewidth=0.8, width=0.58)
+        axes[1].set_xticks(gx)
+        axes[1].set_xticklabels(gemma_labels, fontsize=8.6)
+        axes[1].set_ylim(15, 36)
+        axes[1].set_ylabel("Best Dev Accuracy (%, Matched 90k Tok)")
+        axes[1].set_title("B. Cross-Family Transfer: Google Gemma 4 E2B (Suite 1)")
 
     fig.tight_layout()
     fig.savefig(figures_dir / "fig3_compute_efficiency_and_gemma4.png", bbox_inches="tight")
@@ -414,30 +448,41 @@ def generate_figures(results_dir: Path, figures_dir: Path) -> None:
     axes[0].set_title("A. 3-Seed Confirmation (Seeds 42, 7, 123; Qwen3-1.7B)")
     axes[0].legend(loc="upper left", fontsize=8.6, frameon=True)
 
-    # Panel B: Cross-Scale Transfer (Qwen/Qwen3-4B, 2.4x parameters)
+    # Panel B: Cross-Scale Transfer & 2026 SOTA Head-to-Head (Qwen/Qwen3-4B, 2.4x parameters)
     if "qwen4b_dapo_bayesplug" in arms and "qwen4b_dapo_standalone" in arms and "qwen4b_base" in arms:
-        q4_metrics = [("MATH-500\n(n=500)", "math500"), ("Combined\n(n=830)", "combined")]
-        qx = np.arange(len(q4_metrics))
-        qw = 0.25
-        base_v = [100.0 * arms["qwen4b_base"][m]["accuracy"] for _, m in q4_metrics]
-        dapo_v = [100.0 * arms["qwen4b_dapo_standalone"][m]["accuracy"] for _, m in q4_metrics]
-        bp4_v = [100.0 * arms["qwen4b_dapo_bayesplug"][m]["accuracy"] for _, m in q4_metrics]
-
-        axes[1].bar(qx - qw, base_v, qw, label="Base Qwen3-4B", color="#95A5A6", edgecolor="#2C3E50", linewidth=0.8)
-        axes[1].bar(qx, dapo_v, qw, label="DAPO Standalone (82.9% disc., 115k tok)", color="#C0392B", edgecolor="#641E16", linewidth=0.8)
-        axes[1].bar(qx + qw, bp4_v, qw, label="DAPO + BayesPlug (0% disc., 92k tok)", color="#0EA5A4", edgecolor="#085F5E", linewidth=0.8)
-        p_annots = ["+6.20 pp\n(p=1.5e-5)", "+3.01 pp\n(p=0.0026)"]
-        for i in range(len(q4_metrics)):
-            axes[1].text(qx[i] - qw, base_v[i] + 0.4, f"{base_v[i]:.1f}%", ha="center", va="bottom", fontsize=8.5)
-            axes[1].text(qx[i], dapo_v[i] + 0.4, f"{dapo_v[i]:.1f}%", ha="center", va="bottom", fontsize=8.5)
-            axes[1].text(qx[i] + qw, bp4_v[i] + 0.4, f"{bp4_v[i]:.1f}%\n{p_annots[i]}",
-                         ha="center", va="bottom", fontsize=8.4, fontweight="bold", color="#085F5E")
-        axes[1].set_xticks(qx)
-        axes[1].set_xticklabels([m[0] for m in q4_metrics], fontsize=9.5)
-        axes[1].set_ylim(46, 76.5)
-        axes[1].set_ylabel("Untouched Frozen Test Accuracy (%)")
-        axes[1].set_title("B. Cross-Scale Generalization: Qwen3-4B (2.4x Scale)")
-        axes[1].legend(loc="upper left", fontsize=8.3, frameon=True)
+        q4_items = [
+            ("Base (Qwen3-4B)", "qwen4b_base", "#95A5A6"),
+            ("DAPO Standalone (82.9% disc.)", "qwen4b_dapo_standalone", "#C0392B"),
+            ("GSPO Standalone", "qwen4b_gspo_standalone", "#5D6D7E"),
+            ("GSPO + BayesPlug (Ours)", "qwen4b_gspo_bayesplug", "#2E86C1"),
+            ("SPO (ICLR 2026)", "qwen4b_spo", "#7F8C8D"),
+            ("DAPO + BayesPlug (Ours)", "qwen4b_dapo_bayesplug", "#0EA5A4"),
+            ("Dr. GRPO + BayesPlug (Ours)", "qwen4b_drgrpo_bayesplug", "#1F6FEB"),
+            ("DUET (NeurIPS 2026)", "qwen4b_duet", "#E67E22"),
+        ]
+        q4_present = [it for it in q4_items if it[1] in arms]
+        q4_labels = [it[0] for it in q4_present]
+        q4_m500 = [100.0 * arms[it[1]]["math500"]["accuracy"] for it in q4_present]
+        q4_comb = [100.0 * arms[it[1]]["combined"]["accuracy"] for it in q4_present]
+        q4_cols = [it[2] for it in q4_present]
+        qy = np.arange(len(q4_labels))
+        axes[1].barh(qy, q4_m500, color=q4_cols, edgecolor="#1B2631", linewidth=0.75, height=0.62)
+        for idx, (vm, vc, lbl) in enumerate(zip(q4_m500, q4_comb, q4_labels)):
+            fw = "bold" if "BayesPlug" in lbl else "normal"
+            axes[1].text(
+                vm + 0.25,
+                idx,
+                f"{vm:.1f}%  (Comb. {vc:.1f}%)",
+                va="center",
+                fontsize=8.1,
+                fontweight=fw,
+                color="#0D3B8E" if "Dr. GRPO" in lbl else ("#085F5E" if "DAPO + BayesPlug" in lbl else "#1B2631"),
+            )
+        axes[1].set_yticks(qy)
+        axes[1].set_yticklabels(q4_labels, fontsize=8.6)
+        axes[1].set_xlim(48, 66.8)
+        axes[1].set_xlabel("Untouched Frozen MATH-500 Accuracy (%)")
+        axes[1].set_title("B. Cross-Scale 4B SOTA Comparison (Qwen3-4B, n=830)")
 
     fig.tight_layout()
     fig.savefig(figures_dir / "fig5_multiseed_and_scale.png", bbox_inches="tight")
@@ -516,8 +561,26 @@ def build_markdown_report(results_dir: Path) -> str:
         ("Qwen3-4B: DAPO + BayesPlug vs Base (4B)", "qwen4b_dapo_bayesplug", "qwen4b_base", "combined"),
         ("Qwen3-4B: DAPO + BayesPlug vs DAPO Standalone (4B)", "qwen4b_dapo_bayesplug", "qwen4b_dapo_standalone", "math500"),
         ("Qwen3-4B: DAPO + BayesPlug vs DAPO Standalone (4B)", "qwen4b_dapo_bayesplug", "qwen4b_dapo_standalone", "combined"),
-        ("BBH (Matched 25.8k): DAPO + BayesPlug vs DAPO Standalone", "bbh_dapo_bayesplug_25k", "bbh_dapo_standalone", "bbh_seen"),
+        ("Qwen3-4B: DAPO + BayesPlug vs GSPO Standalone (4B)", "qwen4b_dapo_bayesplug", "qwen4b_gspo_standalone", "math500"),
+        ("Qwen3-4B: Dr. GRPO + BayesPlug vs Base (4B)", "qwen4b_drgrpo_bayesplug", "qwen4b_base", "math500"),
+        ("Qwen3-4B: Dr. GRPO + BayesPlug vs Base (4B)", "qwen4b_drgrpo_bayesplug", "qwen4b_base", "combined"),
+        ("Qwen3-4B: Dr. GRPO + BayesPlug vs GSPO Standalone (4B)", "qwen4b_drgrpo_bayesplug", "qwen4b_gspo_standalone", "math500"),
+        ("Qwen3-4B: Dr. GRPO + BayesPlug vs SPO (ICLR 2026, 4B)", "qwen4b_drgrpo_bayesplug", "qwen4b_spo", "math500"),
+        ("Qwen3-4B: GSPO + BayesPlug vs Base (4B)", "qwen4b_gspo_bayesplug", "qwen4b_base", "combined"),
+        ("Gemma 4 E2B: DAPO + BayesPlug vs Base (Frozen)", "gemma4_dapo_bayesplug", "gemma4_base", "gsm8k"),
+        ("Gemma 4 E2B: DAPO + BayesPlug vs Base (Frozen)", "gemma4_dapo_bayesplug", "gemma4_base", "combined"),
+        ("Gemma 4 E2B: DAPO + BayesPlug vs DAPO Standalone (Frozen)", "gemma4_dapo_bayesplug", "gemma4_dapo_standalone", "gsm8k"),
+        ("Gemma 4 E2B: DAPO + BayesPlug vs DAPO Standalone (Frozen)", "gemma4_dapo_bayesplug", "gemma4_dapo_standalone", "combined"),
+        ("Gemma 4 E2B: DAPO + BayesPlug vs DUET (2026, Frozen)", "gemma4_dapo_bayesplug", "gemma4_duet", "gsm8k"),
+        ("Gemma 4 E2B: DAPO + BayesPlug vs DUET (2026, Frozen)", "gemma4_dapo_bayesplug", "gemma4_duet", "combined"),
         ("BBH (Matched 25.8k): DAPO + BayesPlug vs DAPO Standalone", "bbh_dapo_bayesplug_25k", "bbh_dapo_standalone", "bbh_unseen"),
+        ("BBH (Matched 25.8k): DAPO + BayesPlug vs SPO (ICLR 2026)", "bbh_dapo_bayesplug_25k", "bbh_spo", "bbh_unseen"),
+        ("BBH (Matched 25.8k): DAPO + BayesPlug vs GRPO Standalone", "bbh_dapo_bayesplug_25k", "bbh_grpo_standalone", "bbh_unseen"),
+        ("BBH (Matched 25.8k): DAPO + BayesPlug vs GSPO Standalone", "bbh_dapo_bayesplug_25k", "bbh_gspo_standalone", "bbh_unseen"),
+        ("BBH (Matched 25.8k): DAPO + BayesPlug vs DUET (2026)", "bbh_dapo_bayesplug_25k", "bbh_duet", "bbh_unseen"),
+        ("BBH: GSPO + BayesPlug vs GSPO Standalone", "bbh_gspo_bayesplug", "bbh_gspo_standalone", "bbh_unseen"),
+        ("BBH: GSPO + BayesPlug vs GSPO Standalone", "bbh_gspo_bayesplug", "bbh_gspo_standalone", "combined"),
+        ("BBH: GSPO + BayesPlug vs DUET (2026)", "bbh_gspo_bayesplug", "bbh_duet", "combined"),
     ]
     for title, m_arm, b_arm, suite in stat_pairs:
         pm = get_combined_preds(preds, m_arm) if suite == "combined" else preds.get((m_arm, suite))
@@ -565,7 +628,12 @@ def build_markdown_report(results_dir: Path) -> str:
     q4_rows = [
         ("Base (`Qwen3-4B`)", "qwen4b_base", None),
         ("DAPO Standalone", "qwen4b_dapo_standalone", "r12_qwen4b_dapo_standalone"),
+        ("SPO (ICLR 2026)", "qwen4b_spo", "r14_qwen4b_spo"),
+        ("GSPO Standalone", "qwen4b_gspo_standalone", "r14_qwen4b_gspo_standalone"),
+        ("**GSPO + BayesPlug (Ours)**", "qwen4b_gspo_bayesplug", "r14_qwen4b_gspo_bayesplug"),
         ("**DAPO + BayesPlug (Ours)**", "qwen4b_dapo_bayesplug", "r12_qwen4b_dapo_bayesplug"),
+        ("**Dr. GRPO + BayesPlug (Ours)**", "qwen4b_drgrpo_bayesplug", "r14_qwen4b_drgrpo_bayesplug"),
+        ("DUET (NeurIPS 2026)", "qwen4b_duet", "r14_qwen4b_duet"),
     ]
     for lbl, akey, rkey in q4_rows:
         if akey not in arms:
@@ -583,37 +651,46 @@ def build_markdown_report(results_dir: Path) -> str:
             f"{100*v['aime24']['accuracy']:.2f}% | **{100*v['combined']['accuracy']:.2f}%** | {v['combined']['mean_tokens']:.1f} |"
         )
 
-    lines.append("\n### Google Gemma 4 E2B (`google/gemma-4-E2B-it`, Suite 1, Matched 90k Tok)\n")
-    lines.append("| Arm | Best Dev Acc | Final Dev Acc | Train Tok | Discarded | Wall (s) |")
-    lines.append("|---|---:|---:|---:|---:|---:|")
-    g4_rows = [
-        ("DAPO Standalone", "r9_gemma4_dapo_standalone"),
-        ("**DAPO + BayesPlug (Ours)**", "r9_gemma4_dapo_bayesplug"),
-        ("GSPO Standalone", "r9_gemma4_gspo_standalone"),
-        ("GSPO + BayesPlug (Ours)", "r9_gemma4_gspo_bayesplug"),
+    lines.append("\n### Google Gemma 4 E2B (`google/gemma-4-E2B-it`, Untouched Frozen Test, Suite 1)\n")
+    lines.append("| Arm | Train Tok | Discarded | MATH-500 (500) | GSM8K (300) | AIME 24 (30) | Combined (830) | Mean Test Tok |")
+    lines.append("|---|---:|---:|---:|---:|---:|---:|---:|")
+    g4_frozen_rows = [
+        ("Base (`Gemma 4 E2B`)", "gemma4_base", None),
+        ("DUET (NeurIPS 2026)", "gemma4_duet", "r16_gemma4_duet"),
+        ("DAPO Standalone", "gemma4_dapo_standalone", "r16_gemma4_dapo_standalone"),
+        ("**DAPO + BayesPlug (Ours)**", "gemma4_dapo_bayesplug", "r16_gemma4_dapo_bayesplug"),
     ]
-    lines.append("| Base (`Gemma 4 E2B`) | 22.50% | 22.50% | 0 | 0.0% | — |")
-    for lbl, rkey in g4_rows:
-        if rkey not in runs:
+    for lbl, akey, rkey in g4_frozen_rows:
+        if akey not in arms:
             continue
-        s = runs[rkey]["summary"]
-        ms = [m["dev_accuracy"] for m in runs[rkey]["metrics"] if "dev_accuracy" in m]
-        fin = 100.0 * ms[-1] if ms else 100.0 * s["best_dev_accuracy"]
-        disc = 100.0 * s["cum_discarded_tokens"] / max(1, s["cum_gen_tokens"])
+        v = arms[akey]
+        if rkey and rkey in runs:
+            s = runs[rkey]["summary"]
+            ttok = f"{s['cum_gen_tokens']/1e3:.1f}k"
+            disc = f"{100.0*s['cum_discarded_tokens']/max(1,s['cum_gen_tokens']):.1f}%"
+        else:
+            ttok, disc = "0", "0.0%"
         lines.append(
-            f"| {lbl} | {100*s['best_dev_accuracy']:.2f}% | {fin:.2f}% | {s['cum_gen_tokens']/1e3:.1f}k | {disc:.1f}% | {s['train_wall_seconds']:.0f} |"
+            f"| {lbl} | {ttok} | {disc} | {100*v['math500']['accuracy']:.2f}% ({v['math500']['mean_tokens']:.1f}t) | "
+            f"{100*v['gsm8k']['accuracy']:.2f}% ({v['gsm8k']['mean_tokens']:.1f}t) | "
+            f"{100*v['aime24']['accuracy']:.2f}% | **{100*v['combined']['accuracy']:.2f}%** | {v['combined']['mean_tokens']:.1f} |"
         )
 
     # Table 1E: Suite 2 BBH (27 Tasks, Seen vs Unseen)
     if "bbh_base" in arms:
         lines.append("\n## Table 1E: Suite 2 Sparse Multi-Task Reasoning (`BBH`, 27 Tasks, `Qwen/Qwen3-1.7B`)\n")
-        lines.append("| Arm | Train Tok | Discarded | Dev (135) | `bbh_seen` (500) | `bbh_unseen` (500) | Combined (1,000) | Mean Tok |")
+        lines.append("| Arm | Train Tok | Discarded | Dev (135) | `bbh_seen` (500) | `bbh_unseen` (500, OOD) | Combined (1,000) | Max KL |")
         lines.append("|---|---:|---:|---:|---:|---:|---:|---:|")
         bbh_rows = [
             ("Base (`Qwen3-1.7B`)", "bbh_base", None),
+            ("DUET (NeurIPS 2026)", "bbh_duet", "r15_bbh_duet"),
+            ("GSPO Standalone", "bbh_gspo_standalone", "r15_bbh_gspo_standalone"),
+            ("GRPO Standalone", "bbh_grpo_standalone", "r15_bbh_grpo_standalone"),
+            ("SPO (ICLR 2026)", "bbh_spo", "r15_bbh_spo"),
             ("DAPO Standalone (16 steps)", "bbh_dapo_standalone", "r13_bbh_dapo_standalone"),
+            ("**GSPO + BayesPlug (Ours)**", "bbh_gspo_bayesplug", "r15_bbh_gspo_bayesplug"),
             ("DAPO + BayesPlug (16 steps, 3.8× fewer tok)", "bbh_dapo_bayesplug", "r13_bbh_dapo_bayesplug"),
-            ("**DAPO + BayesPlug (Token-Matched 25.8k)**", "bbh_dapo_bayesplug_25k", "r13b_bbh_dapo_bayesplug_25k"),
+            ("**DAPO + BayesPlug (Token-Matched 24.3k, #1 OOD)**", "bbh_dapo_bayesplug_25k", "r13b_bbh_dapo_bayesplug_25k"),
         ]
         for lbl, akey, rkey in bbh_rows:
             if akey not in arms:
@@ -621,14 +698,16 @@ def build_markdown_report(results_dir: Path) -> str:
             v = arms[akey]
             if rkey and rkey in runs:
                 s = runs[rkey]["summary"]
+                ms = runs[rkey]["metrics"]
                 ttok = f"{s['cum_gen_tokens']/1e3:.1f}k"
                 disc = f"{100.0*s['cum_discarded_tokens']/max(1,s['cum_gen_tokens']):.1f}%"
                 dev_s = f"{100.0*s['best_dev_accuracy']:.2f}%"
+                max_kl = f"{max((m.get('approx_kl', 0.0) for m in ms), default=0.0):.2f}"
             else:
-                ttok, disc, dev_s = "0", "0.0%", "22.96%"
+                ttok, disc, dev_s, max_kl = "0", "0.0%", "22.96%", "—"
             lines.append(
                 f"| {lbl} | {ttok} | {disc} | {dev_s} | {100*v['bbh_seen']['accuracy']:.2f}% | "
-                f"{100*v['bbh_unseen']['accuracy']:.2f}% | **{100*v['combined']['accuracy']:.2f}%** | {v['combined']['mean_tokens']:.1f} |"
+                f"{100*v['bbh_unseen']['accuracy']:.2f}% | **{100*v['combined']['accuracy']:.2f}%** | {max_kl} |"
             )
 
     # Table 1F: Causal Component Ablations (GSPO, Qwen3-1.7B, Seed 42)

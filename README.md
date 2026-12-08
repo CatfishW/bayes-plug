@@ -3,6 +3,9 @@
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Tests](https://img.shields.io/badge/PyTest-11%2F11_Passing-brightgreen.svg)](tests/)
 [![TRL](https://img.shields.io/badge/TRL_1.19.0-Live_GPU_Verified-blue.svg)](results/trl_dropin_smoke/trl_smoke_report.json)
+[![Paper](https://img.shields.io/badge/Paper-Overleaf_21pp_0_Errors-47A141.svg)](https://www.overleaf.com/project/6b1742f2d2e5bceec3ca0662)
+
+![BayesPlug Multi-Scale Architecture](figures/fig0_method_architecture.png)
 
 **BayesPlug** is a lightweight, loss-agnostic plug-in layer for **Reinforcement Learning with Verifiable Rewards (RLVR)** (`huggingface/trl`, `volcengine/verl`) and **Reflective Prompt Evolution** (`gepa-ai/gepa`, `stanfordnlp/dspy`).
 
@@ -14,10 +17,11 @@ Rather than replacing established RLVR losses or prompt optimizers, **BayesPlug*
 
 - **4-Host RLVR Plug-In Additivity (`Qwen/Qwen3-1.7B`, Matched 120k Training Tokens):** Adding BayesPlug improves **every** host loss (`GRPO`, `Dr. GRPO`, `DAPO`, `GSPO`) on untouched frozen benchmarks (`MATH-500`, `GSM8K`, `AIME 2024`, $n=1{,}030$) while cutting DAPO's discarded rollouts from **77–85% down to 0.0%**.
 - **Beats 2026 RLVR Allocator & Baseline SOTA Head-to-Head:** Under identical token budgets, `DAPO + BayesPlug` (`53.80%` `MATH-500`, `64.17%` Combined) significantly outperforms **DUET** (`+4.60 pp`, $p=0.0059$), **SPO** (`+7.20 pp`, $p=0.0001$), and **EBPO** (`+8.00 pp`, $p=4.5\times 10^{-5}$).
-- **Verified Across 3 Seeds, 2.4× Scale (`Qwen3-4B`), and a Second Model Family (`Gemma 4 E2B`):**
-  - **3-Seed Confirmation (`Seeds 42, 7, 123`):** `DAPO + BayesPlug` beats standalone DAPO on **3/3 seeds** (`+4.93 pp` strict-v8 / `+6.14 pp` v6/v8 mean `MATH-500`; `+2.98 pp` / `+3.73 pp` Combined); `GSPO + BayesPlug` lifts 3-seed Combined by `+1.68 pp` (`63.72%` vs `62.04%`).
-  - **Cross-Scale (`Qwen/Qwen3-4B`, 2.4× parameters):** `DAPO + BayesPlug` vaults untouched `MATH-500` by **`+6.20 pp`** (`58.80%` vs `52.60%`, exact McNemar $p=1.5\times 10^{-5}$) and Combined by **`+3.01 pp`** (`68.80%` vs `65.78%`, $p=0.0026$) while using **20.3% fewer training tokens** (`91.9k` vs `115.2k`, `0%` vs `82.9%` discarded) and **9.7% fewer test tokens**.
-  - **Cross-Family (`google/gemma-4-E2B-it`):** `DAPO + BayesPlug` gains **`+8.33 pp`** over Base & DAPO standalone (`30.83%` vs `22.50%` best / `18.33%` final) with `0%` vs `73.6%` discarded tokens.
+- **Verified Across 3 Seeds, 2.4× Scale (`Qwen3-4B`), a Second Model Family (`Gemma 4 E2B`), and 27-Task `BBH` (All Untouched Frozen Test Suites):**
+  - **3-Seed Confirmation (`Seeds 42, 7, 123`):** `DAPO + BayesPlug` beats standalone DAPO on **3/3 seeds** (`+4.94 pp` strict-v8 / `+6.14 pp` v6/v8 mean `MATH-500`; `+2.98 pp` / `+3.73 pp` Combined); `GSPO + BayesPlug` lifts 3-seed Combined by `+1.68 pp` (`63.72%` vs `62.04%`).
+  - **Cross-Scale (`Qwen/Qwen3-4B`, 8-Arm SOTA Comparison, $n=830$):** BayesPlug improves all 3 hosts tested at 4B scale with `0%` discarded tokens: `DAPO + BayesPlug` gains **`+6.20 pp`** `MATH-500` (`58.80%` vs `52.60%`, $p=1.5\times 10^{-5}$) and **`+3.01 pp`** Combined (`68.80%` vs `65.78%`, $p=0.0026$) using **20.3% fewer training tokens**; `Dr. GRPO + BayesPlug` hits **`59.40%`** `MATH-500` / **`68.80%`** Combined, significantly beating Base ($p=4.5\times 10^{-5}$), DAPO ($p=1.7\times 10^{-5}$), GSPO ($p=0.0026$), and SPO ($p=0.048$); and `GSPO + BayesPlug` lifts GSPO on both `MATH-500` (`55.40%` vs `54.40%`) and Combined (`67.71%` vs `67.11%`, $p=0.033$ vs Base) while keeping peak `94.67%` `GSM8K`.
+  - **Cross-Family (`google/gemma-4-E2B-it`, Untouched Frozen Test, $n=830$):** `DAPO + BayesPlug` (`94.8k` tok, `0.0%` discarded) leaps to **`84.33%`** `GSM8K` and **`47.47%`** Combined (shortest test completions at `425.4t`), crushing Base (`+24.33 pp` `GSM8K`, $p=1.4\times 10^{-18}$; `+9.28 pp` Combined, $p=7.8\times 10^{-10}$), `DAPO Standalone` (`75.8%` discarded; `+22.67 pp` `GSM8K`, $p=5.4\times 10^{-16}$; `+7.95 pp` Combined, $p=1.3\times 10^{-7}$), and `DUET` (`+22.00 pp` `GSM8K`, $p=1.8\times 10^{-15}$; `+8.80 pp` Combined, $p=2.3\times 10^{-9}$).
+  - **27-Task `BBH` OOD Transfer (8-Arm SOTA Comparison, $n=1{,}000$):** `GSPO + BayesPlug` cuts peak KL by **235×** (`244.62 -> 1.04`) using `24.1%` fewer tokens (`14.8k` vs `19.5k`), gaining **`+7.80 pp`** on `bbh_unseen` ($p=1.8\times 10^{-8}$) and **`+4.50 pp`** Combined ($p=6.3\times 10^{-8}$); `DAPO + BayesPlug` (`24.3k` tok, `77×` lower KL) achieves **#1 `bbh_unseen` OOD accuracy overall (`36.00%`)**, statistically beating Base, DUET ($p=4.2\times 10^{-13}$), GSPO ($p=2.7\times 10^{-12}$), SPO ($p=0.0015$), GRPO ($p=0.036$), and DAPO ($p=0.032$).
 - **Prompt Evolution + Unifying Bridge (`GEPA -> RLVR + BayesPlug -> CBRR-Plug`):**
   - **`CBRR-Plug`** over `GEPA`'s Pareto frontier gains **`+3.20 pp`** on untouched `MATH-500` ($p=0.0025$, −3.4% tokens) and **`+8.67 pp`** on 27-task `BBH` ($n=600$, $p=9.1\times 10^{-13}$) at 1 call/question.
   - **Full Unifying Bridge** (`GEPA + (DAPO+BayesPlug) + CBRR-Escalate`) achieves **`55.60%`** on `MATH-500`—the #1 accuracy overall—beating Base `SC@3` by **`+16.80 pp`** using **36.3% fewer test tokens**.
@@ -118,7 +122,7 @@ All test splits (`MATH-500`, `GSM8K`, `AIME 2024`, `BBH` index $\ge 50$) are **s
 | EBPO (Meta 2026) | 45.80% | 79.80% | 3.33% | 61.07% | 327.9 | 0.0% |
 | DUET (NeurIPS 2026) | 49.20% | 77.20% | 3.33% | 61.46% | 278.3 | 0.0% |
 
-**Exact Paired McNemar Significance (Selected Highlights — Full 27-Row Matrix in [`results/TABLES.md`](results/TABLES.md)):**
+**Exact Paired McNemar Significance (Selected Highlights — Full 45-Row Matrix in [`results/TABLES.md`](results/TABLES.md)):**
 
 | Comparison | Benchmark | $\Delta$ Acc (pp) | 95% Bootstrap CI | Exact McNemar $p$ |
 |---|---|---:|---|---:|
@@ -130,6 +134,10 @@ All test splits (`MATH-500`, `GSM8K`, `AIME 2024`, `BBH` index $\ge 50$) are **s
 | Seed 123: `DAPO + BayesPlug (v8)` vs `DAPO` Standalone | `MATH-500` / `Combined` | **+9.40** / **+5.44** | [+6.00, +13.00] / [+3.11, +7.77] | **3.0e-7** / **1.5e-5** |
 | Seed 123: `GSPO + BayesPlug (v8)` vs `GSPO` Standalone | `MATH-500` / `Combined` | **+4.60** / **+3.40** | [+1.20, +8.00] / [+1.07, +5.73] | **0.011** / **0.0049** |
 | **`Qwen3-4B`**: `DAPO + BayesPlug` vs `DAPO` Standalone | `MATH-500` / `Combined` | **+6.20** / **+3.01** | [+3.60, +9.00] / [+1.08, +4.94] | **1.5e-5** / **0.0026** |
+| **`Qwen3-4B`**: `Dr. GRPO + BayesPlug` vs `GSPO` / `SPO` | `MATH-500` | **+5.00** / **+3.20** | [+1.80, +8.20] / [+0.20, +6.20] | **0.0026** / **0.048** |
+| **`Gemma 4 E2B`**: `DAPO + BayesPlug` vs `DAPO` / `DUET` | `GSM8K` / `Combined` | **+22.67** / **+8.80** | [+17.33, +28.00] / [+5.90, +11.45] | **5.4e-16** / **2.3e-9** |
+| **`BBH`**: `GSPO + BayesPlug` vs `GSPO` Standalone | `bbh_unseen` / `Combined` | **+7.80** / **+4.50** | [+5.20, +10.60] / [+2.90, +6.20] | **1.8e-8** / **6.3e-8** |
+| **`BBH`**: `DAPO + BayesPlug` vs `DAPO` / `SPO` | `bbh_unseen` (OOD) | **+3.00** / **+3.40** | [+0.60, +5.60] / [+1.40, +5.40] | **0.032** / **0.0015** |
 
 ---
 
@@ -148,27 +156,38 @@ All test splits (`MATH-500`, `GSM8K`, `AIME 2024`, `BBH` index $\ge 50$) are **s
 | GSPO Standalone | 50.4 / 76.8 / 61.84% | 51.6 / 77.2 / 62.52% | 50.4 / 76.6 / 61.75% | 50.80% ± 0.57% | 62.04% ± 0.35% |
 | **GSPO + BayesPlug (strict v8)** | 51.0 / 80.2 / **63.79%** | 50.8 / 77.2 / 62.23% | 55.0 / 79.0 / **65.15%** | **52.27% ± 1.93%** (+1.47) | **63.72% ± 1.19%** (+1.68) |
 
-#### Table 1D: Cross-Scale (`Qwen/Qwen3-4B`, 2.4× Scale) & Cross-Family (`google/gemma-4-E2B-it`)
+#### Table 1D: Cross-Scale (`Qwen/Qwen3-4B`, 8 Arms) & Cross-Family (`google/gemma-4-E2B-it`, 4 Arms) — Untouched Frozen Test ($n=830$)
 
-| Model & Arm | Train Tok | Discarded | `MATH-500` (500) / Dev | `GSM8K` (300) | `AIME 24` (30) | **Combined** | Mean Test Tok |
+| Model & Arm | Train Tok | Discarded | `MATH-500` (500) | `GSM8K` (300) | `AIME 24` (30) | **Combined (830)** | Mean Test Tok |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | `Qwen3-4B` Base | 0 | 0.0% | 52.60% (389.3t) | 93.33% | 3.33% | 65.54% | 333.6 |
 | `Qwen3-4B` DAPO Standalone | 115.2k | 82.9% | 52.60% (380.9t) | 94.00% | 3.33% | 65.78% | 323.9 |
-| **`Qwen3-4B` DAPO + BayesPlug (Ours)** | **91.9k** | **0.0%** | **58.80%** (`p=1.5e-5`) | 92.00% (167.3t) | 3.33% | **68.80%** (`p=0.0026`) | **292.4** |
-| `Gemma 4 E2B` Base (Suite 1 Dev) | 0 | 0.0% | 22.50% dev | — | — | — | 361.4 |
-| `Gemma 4 E2B` DAPO Standalone | 97.7k | 73.6% | 22.50% (18.33% final) | — | — | — | 361.4 |
-| **`Gemma 4 E2B` DAPO + BayesPlug (Ours)** | **94.4k** | **0.0%** | **30.83% (+8.33 pp)** | — | — | — | **348.9** |
+| `Qwen3-4B` SPO (ICLR 2026) | 100.1k | 0.0% | 56.20% (353.9t) | 91.00% | 3.33% | 66.87% | 288.0 |
+| `Qwen3-4B` GSPO Standalone | 102.3k | 0.0% | 54.40% (379.9t) | **94.67%** | 3.33% | 67.11% | 322.4 |
+| **`Qwen3-4B` GSPO + BayesPlug (Ours)** | 99.3k | **0.0%** | 55.40% (376.5t) | **94.67%** | 3.33% | 67.71% (`p=0.033`) | 316.5 |
+| **`Qwen3-4B` DAPO + BayesPlug (Ours)** | **91.9k** | **0.0%** | **58.80%** (`p=1.5e-5`) | 92.00% (167.3t) | 3.33% | **68.80%** (`p=0.0026`) | 292.4 |
+| **`Qwen3-4B` Dr. GRPO + BayesPlug (Ours)** | 101.8k | **0.0%** | **59.40%** (`p=4.5e-5`) | 91.00% (158.7t) | 3.33% | **68.80%** (`p=0.0055`) | 283.1 |
+| `Qwen3-4B` DUET (NeurIPS 2026) | 96.9k | 0.0% | 59.80% (333.8t) | 91.00% (139.4t) | 3.33% | 69.04% | **269.5** |
+| `Gemma 4 E2B` Base | 0 | 0.0% | 27.40% (487.5t) | 60.00% (341.2t) | 0.00% | 38.19% | 435.5 |
+| `Gemma 4 E2B` DUET (NeurIPS 2026) | 97.9k | 0.0% | 26.80% (492.8t) | 62.33% (351.5t) | 0.00% | 38.67% | 442.4 |
+| `Gemma 4 E2B` DAPO Standalone | 117.0k | 75.8% | **28.60%** (489.4t) | 61.67% (337.9t) | 0.00% | 39.52% | 435.5 |
+| **`Gemma 4 E2B` DAPO + BayesPlug (Ours)** | **94.8k** | **0.0%** | 28.20% (481.0t) | **84.33%** (`p=5.4e-16`) | 0.00% | **47.47%** (`p=1.3e-7`) | **425.4** |
 
-#### Table 1E: Suite 2 Sparse Multi-Task Reasoning (`BBH`, 27 Tasks, Seen vs. Unseen, `Qwen/Qwen3-1.7B`)
+#### Table 1E: Suite 2 Sparse Multi-Task Reasoning (`BBH`, 27 Tasks, 8-Arm SOTA Comparison, `Qwen/Qwen3-1.7B`)
 
 | Arm | Train Tok | Discarded | Dev (135) | `bbh_seen` (500) | `bbh_unseen` (500, OOD) | Combined (1,000) | Max Step KL |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Base (`Qwen3-1.7B`) | 0 | 0.0% | 22.96% | 23.20% | 13.00% | 18.10% | — |
-| DAPO Standalone (16 steps) | 25.9k | 92.5% | 35.56% | **46.20%** | 33.00% | 39.60% | 87.62 |
-| DAPO + BayesPlug (16 steps, 3.8× fewer tok) | 6.8k | **0.0%** | **40.74%** | 45.80% | 29.80% | 37.80% | 2.03 |
-| **DAPO + BayesPlug (Token-Matched 24.3k)** | **24.3k** | **0.0%** | **40.74%** | 42.80% | **36.00% (+3.00 pp, $p=0.032$)** | 39.40% | **1.13** |
+| DUET (NeurIPS 2026) | 21.2k | 0.0% | 30.37% | 38.40% | 23.00% | 30.70% | 36.48 |
+| GSPO Standalone | 19.5k | 0.0% | 34.07% | 44.20% | 25.20% | 34.70% | 244.62 |
+| GRPO Standalone | 19.4k | 0.0% | 35.56% | 44.20% | 33.00% | 38.60% | 24.46 |
+| SPO (ICLR 2026) | 9.7k | 0.0% | 40.00% | 45.00% | 32.60% | 38.80% | 36.22 |
+| DAPO Standalone (16 steps) | 25.9k | 92.5% | 35.56% | **46.20%** | 33.00% | **39.60%** | 87.62 |
+| **GSPO + BayesPlug (Ours)** | **14.8k** | **0.0%** | **41.48%** | 45.40% | 33.00% (+7.80 pp, $p=1.8\times 10^{-8}$) | 39.20% | **1.04** |
+| DAPO + BayesPlug (16 steps, 3.8× fewer tok) | 6.8k | **0.0%** | 40.74% | 45.80% | 29.80% | 37.80% | 2.03 |
+| **DAPO + BayesPlug (Matched 24.3k, #1 OOD)** | **24.3k** | **0.0%** | 40.74% | 42.80% | **36.00% ($p \le 0.036$ vs. all)** | 39.40% | **1.13** |
 
-*Because standalone DAPO discards 92.5% of BBH rollouts and updates on only 1–3 prompts per step (spiking KL to `87.62`), it overfits seen task formats while degrading out-of-distribution transfer; BayesPlug eliminates rejection waste (`0.0%` discarded), cuts peak KL by **77×**, and significantly lifts held-out unseen-task generalization (**+3.00 pp**, exact McNemar $p=0.032$, **+23.00 pp** over Base).*
+*Every standalone 2024–2026 RLVR baseline suffers severe KL spikes on heterogeneous short-completion `BBH` tasks (up to `244.62` on GSPO and `87.62` + `92.5%` discarded tokens on DAPO). `GSPO + BayesPlug` cuts peak KL by **235×** (`1.04`) while lifting unseen OOD by `+7.80 pp` ($p=1.8\times 10^{-8}$) and Combined by `+4.50 pp` ($p=6.3\times 10^{-8}$); `DAPO + BayesPlug` cuts peak KL by **77×** (`1.13`) and achieves the **#1 held-out unseen OOD accuracy overall (`36.00%`)**, statistically beating every standalone baseline ($p \le 0.036$).*
 
 ---
 

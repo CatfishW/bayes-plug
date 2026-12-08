@@ -1,0 +1,274 @@
+{
+  "model": "google/gemma-4-E2B-it",
+  "suite": "math",
+  "arms": {
+    "gemma4_base": {
+      "math500": {
+        "n": 500,
+        "correct": 137,
+        "accuracy": 0.274,
+        "mean_tokens": 487.528
+      },
+      "gsm8k": {
+        "n": 300,
+        "correct": 180,
+        "accuracy": 0.6,
+        "mean_tokens": 341.24333333333334
+      },
+      "aime24": {
+        "n": 30,
+        "correct": 0,
+        "accuracy": 0.0,
+        "mean_tokens": 512.0
+      },
+      "combined": {
+        "n": 830,
+        "correct": 317,
+        "accuracy": 0.3819277108433735,
+        "mean_tokens": 435.53855421686745
+      }
+    },
+    "gemma4_dapo_standalone": {
+      "math500": {
+        "n": 500,
+        "correct": 143,
+        "accuracy": 0.286,
+        "mean_tokens": 489.388
+      },
+      "gsm8k": {
+        "n": 300,
+        "correct": 185,
+        "accuracy": 0.6166666666666667,
+        "mean_tokens": 337.9033333333333
+      },
+      "aime24": {
+        "n": 30,
+        "correct": 0,
+        "accuracy": 0.0,
+        "mean_tokens": 512.0
+      },
+      "combined": {
+        "n": 830,
+        "correct": 328,
+        "accuracy": 0.39518072289156625,
+        "mean_tokens": 435.45180722891564
+      }
+    },
+    "gemma4_duet": {
+      "math500": {
+        "n": 500,
+        "correct": 134,
+        "accuracy": 0.268,
+        "mean_tokens": 492.768
+      },
+      "gsm8k": {
+        "n": 300,
+        "correct": 187,
+        "accuracy": 0.6233333333333333,
+        "mean_tokens": 351.52666666666664
+      },
+      "aime24": {
+        "n": 30,
+        "correct": 0,
+        "accuracy": 0.0,
+        "mean_tokens": 512.0
+      },
+      "combined": {
+        "n": 830,
+        "correct": 321,
+        "accuracy": 0.38674698795180723,
+        "mean_tokens": 442.41204819277107
+      }
+    },
+    "gemma4_dapo_bayesplug": {
+      "math500": {
+        "n": 500,
+        "correct": 141,
+        "accuracy": 0.282,
+        "mean_tokens": 480.996
+      },
+      "gsm8k": {
+        "n": 300,
+        "correct": 253,
+        "accuracy": 0.8433333333333334,
+        "mean_tokens": 323.98333333333335
+      },
+      "aime24": {
+        "n": 30,
+        "correct": 0,
+        "accuracy": 0.0,
+        "mean_tokens": 512.0
+      },
+      "combined": {
+        "n": 830,
+        "correct": 394,
+        "accuracy": 0.4746987951807229,
+        "mean_tokens": 425.3650602409638
+      }
+    }
+  },
+  "paired_stats": {
+    "gemma4_dapo_bayesplug_vs_gemma4_base": {
+      "math500": {
+        "n": 500,
+        "baseline_acc": 0.274,
+        "method_acc": 0.282,
+        "delta_pp": 0.7999999999999952,
+        "wins": 41,
+        "losses": 37,
+        "net_wins": 4,
+        "mcnemar_p": 0.7343420330298753,
+        "mean_delta_pp": 0.8,
+        "ci_low_pp": -2.6,
+        "ci_high_pp": 4.2
+      },
+      "gsm8k": {
+        "n": 300,
+        "baseline_acc": 0.6,
+        "method_acc": 0.8433333333333334,
+        "delta_pp": 24.33333333333334,
+        "wins": 77,
+        "losses": 4,
+        "net_wins": 73,
+        "mcnemar_p": 1.4495364161868462e-18,
+        "mean_delta_pp": 24.333333333333336,
+        "ci_low_pp": 19.0,
+        "ci_high_pp": 29.666666666666668
+      },
+      "aime24": {
+        "n": 30,
+        "baseline_acc": 0.0,
+        "method_acc": 0.0,
+        "delta_pp": 0.0,
+        "wins": 0,
+        "losses": 0,
+        "net_wins": 0,
+        "mcnemar_p": 1.0,
+        "mean_delta_pp": 0.0,
+        "ci_low_pp": 0.0,
+        "ci_high_pp": 0.0
+      },
+      "combined": {
+        "n": 830,
+        "baseline_acc": 0.3819277108433735,
+        "method_acc": 0.4746987951807229,
+        "delta_pp": 9.277108433734938,
+        "wins": 118,
+        "losses": 41,
+        "net_wins": 77,
+        "mcnemar_p": 7.785398611692139e-10,
+        "mean_delta_pp": 9.27710843373494,
+        "ci_low_pp": 6.265060240963856,
+        "ci_high_pp": 12.289156626506024
+      }
+    },
+    "gemma4_dapo_bayesplug_vs_gemma4_dapo_standalone": {
+      "math500": {
+        "n": 500,
+        "baseline_acc": 0.286,
+        "method_acc": 0.282,
+        "delta_pp": -0.40000000000000036,
+        "wins": 37,
+        "losses": 39,
+        "net_wins": -2,
+        "mcnemar_p": 0.9087769252755025,
+        "mean_delta_pp": -0.4,
+        "ci_low_pp": -3.8,
+        "ci_high_pp": 3.0
+      },
+      "gsm8k": {
+        "n": 300,
+        "baseline_acc": 0.6166666666666667,
+        "method_acc": 0.8433333333333334,
+        "delta_pp": 22.666666666666668,
+        "wins": 74,
+        "losses": 6,
+        "net_wins": 68,
+        "mcnemar_p": 5.396645380673176e-16,
+        "mean_delta_pp": 22.666666666666664,
+        "ci_low_pp": 17.333333333333336,
+        "ci_high_pp": 28.000000000000004
+      },
+      "aime24": {
+        "n": 30,
+        "baseline_acc": 0.0,
+        "method_acc": 0.0,
+        "delta_pp": 0.0,
+        "wins": 0,
+        "losses": 0,
+        "net_wins": 0,
+        "mcnemar_p": 1.0,
+        "mean_delta_pp": 0.0,
+        "ci_low_pp": 0.0,
+        "ci_high_pp": 0.0
+      },
+      "combined": {
+        "n": 830,
+        "baseline_acc": 0.39518072289156625,
+        "method_acc": 0.4746987951807229,
+        "delta_pp": 7.951807228915664,
+        "wins": 111,
+        "losses": 45,
+        "net_wins": 66,
+        "mcnemar_p": 1.2800779610881805e-07,
+        "mean_delta_pp": 7.951807228915662,
+        "ci_low_pp": 5.0602409638554215,
+        "ci_high_pp": 10.843373493975903
+      }
+    },
+    "gemma4_dapo_bayesplug_vs_gemma4_duet": {
+      "math500": {
+        "n": 500,
+        "baseline_acc": 0.268,
+        "method_acc": 0.282,
+        "delta_pp": 1.3999999999999957,
+        "wins": 40,
+        "losses": 33,
+        "net_wins": 7,
+        "mcnemar_p": 0.4827885568440319,
+        "mean_delta_pp": 1.4000000000000001,
+        "ci_low_pp": -2.0,
+        "ci_high_pp": 4.8
+      },
+      "gsm8k": {
+        "n": 300,
+        "baseline_acc": 0.6233333333333333,
+        "method_acc": 0.8433333333333334,
+        "delta_pp": 22.000000000000007,
+        "wins": 72,
+        "losses": 6,
+        "net_wins": 66,
+        "mcnemar_p": 1.8493658649070784e-15,
+        "mean_delta_pp": 22.0,
+        "ci_low_pp": 17.0,
+        "ci_high_pp": 27.333333333333332
+      },
+      "aime24": {
+        "n": 30,
+        "baseline_acc": 0.0,
+        "method_acc": 0.0,
+        "delta_pp": 0.0,
+        "wins": 0,
+        "losses": 0,
+        "net_wins": 0,
+        "mcnemar_p": 1.0,
+        "mean_delta_pp": 0.0,
+        "ci_low_pp": 0.0,
+        "ci_high_pp": 0.0
+      },
+      "combined": {
+        "n": 830,
+        "baseline_acc": 0.38674698795180723,
+        "method_acc": 0.4746987951807229,
+        "delta_pp": 8.795180722891565,
+        "wins": 112,
+        "losses": 39,
+        "net_wins": 73,
+        "mcnemar_p": 2.271450283600245e-09,
+        "mean_delta_pp": 8.795180722891565,
+        "ci_low_pp": 5.903614457831325,
+        "ci_high_pp": 11.44578313253012
+      }
+    }
+  }
+}
