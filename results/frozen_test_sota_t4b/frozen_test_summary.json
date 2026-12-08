@@ -1,0 +1,59 @@
+{
+  "model": "Qwen/Qwen3-1.7B",
+  "suite": "math",
+  "arms": {
+    "vigor_2026": {
+      "math500": {
+        "n": 500,
+        "correct": 240,
+        "accuracy": 0.48,
+        "mean_tokens": 375.36
+      },
+      "gsm8k": {
+        "n": 500,
+        "correct": 382,
+        "accuracy": 0.764,
+        "mean_tokens": 201.154
+      },
+      "aime24": {
+        "n": 30,
+        "correct": 1,
+        "accuracy": 0.03333333333333333,
+        "mean_tokens": 504.6333333333333
+      },
+      "combined": {
+        "n": 1030,
+        "correct": 623,
+        "accuracy": 0.6048543689320388,
+        "mean_tokens": 294.55922330097087
+      }
+    },
+    "cispo_standalone": {
+      "math500": {
+        "n": 500,
+        "correct": 244,
+        "accuracy": 0.488,
+        "mean_tokens": 389.298
+      },
+      "gsm8k": {
+        "n": 500,
+        "correct": 399,
+        "accuracy": 0.798,
+        "mean_tokens": 227.08
+      },
+      "aime24": {
+        "n": 30,
+        "correct": 1,
+        "accuracy": 0.03333333333333333,
+        "mean_tokens": 511.96666666666664
+      },
+      "combined": {
+        "n": 1030,
+        "correct": 644,
+        "accuracy": 0.625242718446602,
+        "mean_tokens": 314.1242718446602
+      }
+    }
+  },
+  "paired_stats": {}
+}

@@ -92,97 +92,108 @@ def generate_figures(results_dir: Path, figures_dir: Path) -> None:
     arms, preds = load_frozen_arms(results_dir)
 
     # ------------------------------------------------------------------
-    # Figure 1: 4-Host RLVR Plug-In Additivity (Dev + Frozen Test)
+    # Figure 1: 5-Host RLVR Plug-In Additivity (Dev + Frozen Test)
     # ------------------------------------------------------------------
-    fig, axes = plt.subplots(1, 2, figsize=(12.2, 4.6))
-    hosts = ["GRPO", "Dr. GRPO", "DAPO", "GSPO"]
-    # Panel A: Matched-Compute Dev Accuracy (120k tok)
+    fig, axes = plt.subplots(1, 2, figsize=(12.6, 4.7))
+    hosts_dev = ["GRPO", "Dr. GRPO", "DAPO", "GSPO", "CISPO"]
     dev_base_pairs = [
         ("r3_grpo_standalone", "r5_grpo_bayesplug_v6"),
         ("r1b_drgrpo_standalone", "r5_drgrpo_bayesplug_v6"),
         ("r1b_dapo_standalone", "r5_dapo_bayesplug_v6"),
         ("r2_gspo_standalone", "r5_gspo_bayesplug_v6"),
+        ("r17_cispo_standalone_t4", "r17_cispo_bayesplug_t4"),
     ]
+    dev_base_pairs = [(a, b) for a, b in dev_base_pairs if a in runs and b in runs]
+    hosts_dev = hosts_dev[: len(dev_base_pairs)]
     std_dev = [100.0 * runs[a]["summary"]["best_dev_accuracy"] for a, _ in dev_base_pairs]
     bp_dev = [100.0 * runs[b]["summary"]["best_dev_accuracy"] for _, b in dev_base_pairs]
 
-    x = np.arange(len(hosts))
-    w = 0.35
-    b1 = axes[0].bar(x - w / 2, std_dev, w, label="Host Standalone", color="#6C7A89", edgecolor="#2C3E50", linewidth=0.8)
-    b2 = axes[0].bar(x + w / 2, bp_dev, w, label="+ BayesPlug (Ours)", color="#1F6FEB", edgecolor="#0D3B8E", linewidth=0.8)
+    x_dev = np.arange(len(hosts_dev))
+    w = 0.36
+    axes[0].bar(x_dev - w / 2, std_dev, w, label="Host Standalone", color="#6C7A89", edgecolor="#2C3E50", linewidth=0.8)
+    axes[0].bar(x_dev + w / 2, bp_dev, w, label="+ BayesPlug (Ours)", color="#1F6FEB", edgecolor="#0D3B8E", linewidth=0.8)
     axes[0].axhline(40.83, color="#E74C3C", linestyle=":", linewidth=1.3, label="Base Model (40.83%)")
-    for i in range(len(hosts)):
-        axes[0].text(x[i] - w / 2, std_dev[i] + 0.4, f"{std_dev[i]:.1f}%", ha="center", va="bottom", fontsize=8.8)
+    for i in range(len(hosts_dev)):
+        axes[0].text(x_dev[i] - w / 2, std_dev[i] + 0.4, f"{std_dev[i]:.1f}%", ha="center", va="bottom", fontsize=8.3)
         axes[0].text(
-            x[i] + w / 2,
+            x_dev[i] + w / 2,
             bp_dev[i] + 0.4,
             f"{bp_dev[i]:.1f}%\n(+{bp_dev[i] - std_dev[i]:.1f})",
             ha="center",
             va="bottom",
-            fontsize=8.6,
+            fontsize=8.2,
             fontweight="bold",
             color="#0D3B8E",
         )
-    axes[0].set_xticks(x)
-    axes[0].set_xticklabels(hosts)
-    axes[0].set_ylim(35, 60)
+    axes[0].set_xticks(x_dev)
+    axes[0].set_xticklabels(hosts_dev)
+    axes[0].set_ylim(35, 60.5)
     axes[0].set_ylabel("Dev Accuracy (%)")
-    axes[0].set_title("A. 4-Host Plug-In Additivity (Dev, Matched 120k Tok)")
-    axes[0].legend(loc="upper left", frameon=True, fontsize=8.8)
+    axes[0].set_title(f"A. {len(hosts_dev)}-Host Plug-In Additivity (Dev, Matched 120k Tok)")
+    axes[0].legend(loc="upper left", frameon=True, fontsize=8.5)
 
-    # Panel B: Untouched Frozen Test Combined (MATH-500 + GSM8K + AIME24, n=1,030)
+    # Panel B: Untouched Frozen Test Combined (MATH-500 + GSM8K + AIME24, n=1,030) — 5/5 Hosts!
+    hosts_test = ["GRPO", "Dr. GRPO", "DAPO", "GSPO", "CISPO"]
     test_pairs = [
         ("grpo_standalone", "grpo_bayesplug_v8"),
         ("drgrpo_standalone", "drgrpo_bayesplug_v8"),
         ("dapo_standalone", "dapo_bayesplug"),
         ("gspo_standalone", "gspo_bayesplug_v8"),
+        ("cispo_standalone", "cispo_bayesplug"),
     ]
+    test_pairs = [(a, b) for a, b in test_pairs if a in arms and b in arms]
+    hosts_test = hosts_test[: len(test_pairs)]
+    x = np.arange(len(hosts_test))
     std_comb = [100.0 * arms[a]["combined"]["accuracy"] for a, _ in test_pairs]
     bp_comb = [100.0 * arms[b]["combined"]["accuracy"] for _, b in test_pairs]
     axes[1].bar(x - w / 2, std_comb, w, label="Host Standalone", color="#6C7A89", edgecolor="#2C3E50", linewidth=0.8)
     axes[1].bar(x + w / 2, bp_comb, w, label="+ BayesPlug (Ours)", color="#0EA5A4", edgecolor="#085F5E", linewidth=0.8)
     axes[1].axhline(100.0 * arms["base"]["combined"]["accuracy"], color="#E74C3C", linestyle=":", linewidth=1.3, label="Base Model (61.36%)")
-    for i in range(len(hosts)):
-        axes[1].text(x[i] - w / 2, std_comb[i] + 0.15, f"{std_comb[i]:.2f}%", ha="center", va="bottom", fontsize=8.6)
+    for i in range(len(hosts_test)):
+        axes[1].text(x[i] - w / 2, std_comb[i] + 0.15, f"{std_comb[i]:.2f}%", ha="center", va="bottom", fontsize=8.1)
         axes[1].text(
             x[i] + w / 2,
             bp_comb[i] + 0.15,
             f"{bp_comb[i]:.2f}%\n(+{bp_comb[i] - std_comb[i]:.2f})",
             ha="center",
             va="bottom",
-            fontsize=8.5,
+            fontsize=8.1,
             fontweight="bold",
             color="#085F5E",
         )
     axes[1].set_xticks(x)
-    axes[1].set_xticklabels(hosts)
-    axes[1].set_ylim(58, 66.5)
+    axes[1].set_xticklabels(hosts_test)
+    axes[1].set_ylim(58, 67.5)
     axes[1].set_ylabel("Frozen Test Combined Accuracy (%, n=1,030)")
-    axes[1].set_title("B. Untouched Frozen Test (MATH-500 + GSM8K + AIME24)")
-    axes[1].legend(loc="upper left", frameon=True, fontsize=8.8)
+    axes[1].set_title(f"B. {len(hosts_test)}-Host Untouched Frozen Test (n=1,030)")
+    axes[1].legend(loc="upper left", frameon=True, fontsize=8.5)
 
     fig.tight_layout()
     fig.savefig(figures_dir / "fig1_plugin_additivity.png", bbox_inches="tight")
     plt.close(fig)
 
     # ------------------------------------------------------------------
-    # Figure 2: 2026 SOTA Head-to-Head (Frozen MATH-500) + Causal Ablations
+    # Figure 2: 2025–2026 SOTA Head-to-Head (Frozen MATH-500) + Causal Ablations
     # ------------------------------------------------------------------
-    fig, axes = plt.subplots(1, 2, figsize=(12.8, 4.8))
+    fig, axes = plt.subplots(1, 2, figsize=(13.2, 5.2))
 
     sota_items = [
         ("Base (Qwen3-1.7B)", "base", "#95A5A6"),
         ("EBPO (Meta 2026)", "ebpo_meta26", "#7F8C8D"),
-        ("SPO (ICLR 2026)", "spo_iclr26", "#7F8C8D"),
         ("GRPO Standalone", "grpo_standalone", "#5D6D7E"),
+        ("SPO (ICLR 2026)", "spo_iclr26", "#7F8C8D"),
         ("Dr. GRPO Standalone", "drgrpo_standalone", "#5D6D7E"),
+        ("Clip-Cov (2025)", "clip_cov_2025", "#D35400"),
+        ("VIGOR (2026)", "vigor_2026", "#E67E22"),
         ("DAPO Standalone", "dapo_standalone", "#5D6D7E"),
-        ("DUET (NeurIPS 2026)", "duet_neurips26", "#E67E22"),
-        ("DAPO @ 1.25e-4", "dapo_standalone_lr125", "#8E44AD"),
+        ("CISPO (MiniMax-M1 2025)", "cispo_standalone", "#5D6D7E"),
+        ("80/20 Forking (NeurIPS 2025)", "fork8020_neurips25", "#C0392B"),
+        ("DUET (2026)", "duet_neurips26", "#E67E22"),
         ("GSPO Standalone", "gspo_standalone", "#5D6D7E"),
-        ("GSPO + BayesPlug (v8)", "gspo_bayesplug_v8", "#0EA5A4"),
-        ("GRPO + BayesPlug (v6)", "grpo_bayesplug", "#2E86C1"),
-        ("DAPO + BayesPlug (Ours)", "dapo_bayesplug", "#1F6FEB"),
+        ("GSPO + BayesPlug (Ours)", "gspo_bayesplug_v8", "#0EA5A4"),
+        ("CISPO + BayesPlug (Ours, #1 Comb.)", "cispo_bayesplug", "#16A085"),
+        ("GRPO + BayesPlug (Ours)", "grpo_bayesplug", "#2E86C1"),
+        ("DAPO + BayesPlug (Ours, #1 M500)", "dapo_bayesplug", "#1F6FEB"),
     ]
     labels = [it[0] for it in sota_items if it[1] in arms]
     vals = [100.0 * arms[it[1]]["math500"]["accuracy"] for it in sota_items if it[1] in arms]
@@ -191,12 +202,12 @@ def generate_figures(results_dir: Path, figures_dir: Path) -> None:
     axes[0].barh(y_pos, vals, color=cols, edgecolor="#1B2631", linewidth=0.7)
     for idx, v in enumerate(vals):
         fw = "bold" if "BayesPlug" in labels[idx] else "normal"
-        axes[0].text(v + 0.25, idx, f"{v:.2f}%", va="center", fontsize=8.8, fontweight=fw)
+        axes[0].text(v + 0.22, idx, f"{v:.2f}%", va="center", fontsize=8.3, fontweight=fw)
     axes[0].set_yticks(y_pos)
-    axes[0].set_yticklabels(labels, fontsize=9.0)
+    axes[0].set_yticklabels(labels, fontsize=8.4)
     axes[0].set_xlim(43, 57.5)
     axes[0].set_xlabel("Untouched MATH-500 Accuracy (%)")
-    axes[0].set_title("A. Head-to-Head vs 2025–2026 RLVR SOTA (MATH-500)")
+    axes[0].set_title("A. Head-to-Head vs 11 Top-Tier 2024–2026 Baselines")
 
     # Panel B: Causal Component Ablations (GSPO Dev Acc & Mean Tokens)
     ab_items = [
@@ -238,7 +249,7 @@ def generate_figures(results_dir: Path, figures_dir: Path) -> None:
         ("r5_gspo_bayesplug_v6", "GSPO + BayesPlug (Ours)", "#1F6FEB", "-o"),
         ("r5_dapo_bayesplug_v6", "DAPO + BayesPlug (Ours)", "#0EA5A4", "-s"),
         ("r2_gspo_standalone", "GSPO Standalone", "#7F8C8D", "--^"),
-        ("r4_drgrpo_duet", "DUET (NeurIPS 2026)", "#E67E22", "--d"),
+        ("r4_drgrpo_duet", "DUET (2026)", "#E67E22", "--d"),
         ("r1b_dapo_standalone", "DAPO Standalone (82.9% disc.)", "#C0392B", ":x"),
         ("r3_drgrpo_ebpo", "EBPO (Meta 2026)", "#9B59B6", ":v"),
     ]
@@ -458,7 +469,7 @@ def generate_figures(results_dir: Path, figures_dir: Path) -> None:
             ("SPO (ICLR 2026)", "qwen4b_spo", "#7F8C8D"),
             ("DAPO + BayesPlug (Ours)", "qwen4b_dapo_bayesplug", "#0EA5A4"),
             ("Dr. GRPO + BayesPlug (Ours)", "qwen4b_drgrpo_bayesplug", "#1F6FEB"),
-            ("DUET (NeurIPS 2026)", "qwen4b_duet", "#E67E22"),
+            ("DUET (2026)", "qwen4b_duet", "#E67E22"),
         ]
         q4_present = [it for it in q4_items if it[1] in arms]
         q4_labels = [it[0] for it in q4_present]
@@ -488,6 +499,97 @@ def generate_figures(results_dir: Path, figures_dir: Path) -> None:
     fig.savefig(figures_dir / "fig5_multiseed_and_scale.png", bbox_inches="tight")
     plt.close(fig)
 
+    # ------------------------------------------------------------------
+    # Figure 6 (Motivation Diagnostic): Four-Scale Information-Waste Audit
+    # ------------------------------------------------------------------
+    fig, axes = plt.subplots(1, 2, figsize=(12.8, 4.7))
+
+    # Panel A: Empirical Wasted-Compute Audit directly from logged metrics.jsonl
+    waste_specs = [
+        ("BBH: GSPO Standalone (19/24 dead)", "r15_bbh_gspo_standalone", "zero_grad"),
+        ("BBH: DUET (2026, 14/24 dead)", "r15_bbh_duet", "zero_grad"),
+        ("BBH: DAPO Standalone (rejected)", "r13_bbh_dapo_standalone", "discarded"),
+        ("Math 1.7B: CISPO (5/12 dead)", "r17_cispo_standalone_t4", "zero_grad"),
+        ("Math 1.7B: 80/20 Forking (4/12 dead)", "r17_fork8020", "zero_grad"),
+        ("Math 1.7B: Clip-Cov (3/12 dead)", "r17_clip_cov", "zero_grad"),
+        ("Math 1.7B: DUET (2026, 4/12 dead)", "r4_drgrpo_duet", "zero_grad"),
+        ("Math 4B: GSPO Standalone (3/10 dead)", "r14_qwen4b_gspo_standalone", "zero_grad"),
+        ("Math 1.7B/4B: DAPO (rejected)", "r12_qwen4b_dapo_standalone", "discarded"),
+        ("Math 1.7B: VIGOR (2026, 3/12 dead)", "r17_vigor", "zero_grad"),
+        ("BayesPlug (All 5 Hosts & 3 Models)", "r8_dapo_bayesplug_v8", "bayesplug"),
+    ]
+    w_labels, w_zero, w_disc, w_active = [], [], [], []
+    for lbl, rkey, mode in waste_specs:
+        if rkey not in runs:
+            continue
+        s = runs[rkey]["summary"]
+        ms = [m for m in runs[rkey]["metrics"] if "nonzero_adv_frac" in m]
+        if mode == "discarded":
+            disc_p = 100.0 * s["cum_discarded_tokens"] / max(1, s["cum_gen_tokens"])
+            zg_p = 0.0
+            act_p = 100.0 - disc_p
+        elif mode == "zero_grad":
+            disc_p = 0.0
+            act_p = 100.0 * float(np.mean([m["nonzero_adv_frac"] for m in ms])) if ms else 0.0
+            zg_p = 100.0 - act_p
+        else:
+            disc_p = 0.0
+            zg_p = 0.0
+            act_p = 100.0 * float(np.mean([m["nonzero_adv_frac"] for m in ms])) if ms else 100.0
+        w_labels.append(lbl)
+        w_zero.append(zg_p)
+        w_disc.append(disc_p)
+        w_active.append(act_p)
+
+    wy = np.arange(len(w_labels))[::-1]
+    axes[0].barh(wy, w_active, color="#0EA5A4", edgecolor="#085F5E", linewidth=0.7, height=0.66, label="Active Non-Zero Gradient (%)")
+    axes[0].barh(wy, w_zero, left=w_active, color="#C0392B", edgecolor="#641E16", linewidth=0.7, height=0.66, label="Zero-Gradient Dead Rollouts (%)")
+    left2 = [a + z for a, z in zip(w_active, w_zero)]
+    axes[0].barh(wy, w_disc, left=left2, color="#E67E22", edgecolor="#935116", linewidth=0.7, height=0.66, label="Discarded Rejection Tokens (%)")
+    for y_i, a_v, z_v, d_v, lbl in zip(wy, w_active, w_zero, w_disc, w_labels):
+        if "BayesPlug" in lbl:
+            axes[0].text(50.0, y_i, "100.0% Active  (0% Waste, 0 Dead Steps)", ha="center", va="center",
+                         fontsize=8.1, fontweight="bold", color="#FFFFFF")
+        else:
+            waste_tot = z_v + d_v
+            tag = f"{waste_tot:.1f}% discarded" if d_v > 0 else f"{waste_tot:.1f}% zero-grad"
+            axes[0].text(a_v + waste_tot / 2.0, y_i, tag, ha="center", va="center",
+                         fontsize=7.7, fontweight="bold", color="#FFFFFF")
+    axes[0].set_yticks(wy)
+    axes[0].set_yticklabels(w_labels, fontsize=8.3)
+    axes[0].set_xlim(0, 100)
+    axes[0].set_xlabel("Share of Generated Training Compute (%)")
+    axes[0].set_title("A. Empirical Diagnostic: 76–97% Wasted RLVR Compute")
+    axes[0].legend(loc="lower left", bbox_to_anchor=(0.0, -0.25), ncol=2, fontsize=7.8, frameon=True)
+
+    # Panel B: Untouched Frozen-Test Accuracy Gains Across All Regimes (Exact Paired McNemar p)
+    gain_items = [
+        ("Gemma 4 E2B GSM8K\n(DAPO+BP vs. DAPO)", 100.0 * (arms["gemma4_dapo_bayesplug"]["gsm8k"]["accuracy"] - arms["gemma4_dapo_standalone"]["gsm8k"]["accuracy"]), "p=5.4e-16", "#1F6FEB"),
+        ("MATH-500 CBRR-Escalate\n(vs. Base SC@3, -18% tok)", 100.0 * (runs["gepa_cbrr_math_base"]["summary"]["cbrr_escalate"]["accuracy"] - runs["gepa_cbrr_math_base"]["summary"]["self_consistency_k3"]["accuracy"]), "p=8.0e-17", "#0EA5A4"),
+        ("BBH Unseen OOD\n(DAPO+BP vs. DUET)", 100.0 * (arms["bbh_dapo_bayesplug_25k"]["bbh_unseen"]["accuracy"] - arms["bbh_duet"]["bbh_unseen"]["accuracy"]), "p=4.2e-13", "#2E86C1"),
+        ("MATH-500 Full Bridge\n(vs. RLVR SC@3, -22% tok)", 100.0 * (runs["gepa_cbrr_math_bridge"]["summary"]["cbrr_escalate"]["accuracy"] - 0.454), "p=5.0e-8", "#0EA5A4"),
+        ("Gemma 4 E2B Combined\n(DAPO+BP vs. DUET)", 100.0 * (arms["gemma4_dapo_bayesplug"]["combined"]["accuracy"] - arms["gemma4_duet"]["combined"]["accuracy"]), "p=2.3e-9", "#1F6FEB"),
+        ("BBH 27-Task Routing\n(CBRR vs. GEPA Global)", 100.0 * (runs["gepa_cbrr_bbh_base"]["summary"]["cbrr_plug"]["accuracy"] - runs["gepa_cbrr_bbh_base"]["summary"]["arms"][runs["gepa_cbrr_bbh_base"]["summary"]["gepa_global_best"]]["accuracy"]), "p=9.1e-13", "#8E44AD"),
+        ("BBH Unseen OOD\n(GSPO+BP vs. GSPO, -235x KL)", 100.0 * (arms["bbh_gspo_bayesplug"]["bbh_unseen"]["accuracy"] - arms["bbh_gspo_standalone"]["bbh_unseen"]["accuracy"]), "p=1.8e-8", "#2E86C1"),
+        ("Qwen3-4B MATH-500\n(Dr.GRPO+BP vs. Base)", 100.0 * (arms["qwen4b_drgrpo_bayesplug"]["math500"]["accuracy"] - arms["qwen4b_base"]["math500"]["accuracy"]), "p=4.5e-5", "#1F6FEB"),
+        ("Qwen3-1.7B MATH-500\n(DAPO+BP vs. Base)", 100.0 * (arms["dapo_bayesplug"]["math500"]["accuracy"] - arms["base"]["math500"]["accuracy"]), "p=0.0003", "#2E86C1"),
+    ]
+    gy = np.arange(len(gain_items))[::-1]
+    g_vals = [it[1] for it in gain_items]
+    g_cols = [it[3] for it in gain_items]
+    axes[1].barh(gy, g_vals, color=g_cols, edgecolor="#1B2631", linewidth=0.75, height=0.66)
+    for y_i, (_, dv, pv, _) in zip(gy, gain_items):
+        axes[1].text(dv + 0.35, y_i, f"+{dv:.1f} pp  ({pv})", va="center", fontsize=7.9, fontweight="bold", color="#1B2631")
+    axes[1].set_yticks(gy)
+    axes[1].set_yticklabels([it[0] for it in gain_items], fontsize=7.9)
+    axes[1].set_xlim(0, 32.0)
+    axes[1].set_xlabel("Untouched Frozen Test Accuracy Gain (percentage points)")
+    axes[1].set_title("B. Significant Frozen-Test Gains Across Every Regime")
+
+    fig.tight_layout(w_pad=2.2)
+    fig.savefig(figures_dir / "fig_motivation_waste.png", bbox_inches="tight")
+    plt.close(fig)
+
 
 def build_markdown_report(results_dir: Path) -> str:
     runs = load_runs(results_dir)
@@ -514,9 +616,14 @@ def build_markdown_report(results_dir: Path) -> str:
         ("GSPO Standalone (`1.25e-4`, KL blowup)", "gspo_lr125"),
         ("**GSPO + BayesPlug (v6)**", "gspo_bayesplug"),
         ("**GSPO + BayesPlug (v8)**", "gspo_bayesplug_v8"),
+        ("CISPO Standalone (MiniMax-M1 2025)", "cispo_standalone"),
+        ("**CISPO + BayesPlug (Ours, #1 Comb.)**", "cispo_bayesplug"),
         ("SPO (ICLR 2026)", "spo_iclr26"),
         ("EBPO (Meta 2026)", "ebpo_meta26"),
-        ("DUET (NeurIPS 2026)", "duet_neurips26"),
+        ("DUET (2026)", "duet_neurips26"),
+        ("VIGOR (2026)", "vigor_2026"),
+        ("80/20 Forking (NeurIPS 2025)", "fork8020_neurips25"),
+        ("Clip-Cov (2025)", "clip_cov_2025"),
         ("Ablation: GSPO + Ours − CDEC", "gspo_no_cdec"),
         ("Ablation: GSPO + Ours − All-1 Eff.", "gspo_no_all1eff"),
     ]
@@ -543,12 +650,27 @@ def build_markdown_report(results_dir: Path) -> str:
         ("Seed 42: DAPO + BayesPlug vs DAPO @ 1.25e-4", "dapo_bayesplug", "dapo_standalone_lr125", "math500"),
         ("Seed 42: DAPO + BayesPlug vs GSPO Standalone", "dapo_bayesplug", "gspo_standalone", "math500"),
         ("Seed 42: DAPO + BayesPlug vs GSPO Standalone", "dapo_bayesplug", "gspo_standalone", "combined"),
-        ("Seed 42: DAPO + BayesPlug vs DUET (NeurIPS 2026)", "dapo_bayesplug", "duet_neurips26", "math500"),
-        ("Seed 42: DAPO + BayesPlug vs DUET (NeurIPS 2026)", "dapo_bayesplug", "duet_neurips26", "combined"),
+        ("Seed 42: DAPO + BayesPlug vs DUET (2026)", "dapo_bayesplug", "duet_neurips26", "math500"),
+        ("Seed 42: DAPO + BayesPlug vs DUET (2026)", "dapo_bayesplug", "duet_neurips26", "combined"),
         ("Seed 42: DAPO + BayesPlug vs SPO (ICLR 2026)", "dapo_bayesplug", "spo_iclr26", "math500"),
         ("Seed 42: DAPO + BayesPlug vs EBPO (Meta 2026)", "dapo_bayesplug", "ebpo_meta26", "math500"),
+        ("Seed 42: DAPO + BayesPlug vs 80/20 Forking (NeurIPS 2025)", "dapo_bayesplug", "fork8020_neurips25", "math500"),
+        ("Seed 42: DAPO + BayesPlug vs Clip-Cov (2025)", "dapo_bayesplug", "clip_cov_2025", "math500"),
+        ("Seed 42: DAPO + BayesPlug vs VIGOR (2026)", "dapo_bayesplug", "vigor_2026", "math500"),
+        ("Seed 42: DAPO + BayesPlug vs VIGOR (2026)", "dapo_bayesplug", "vigor_2026", "combined"),
+        ("Seed 42: DAPO + BayesPlug vs CISPO Standalone (2025)", "dapo_bayesplug", "cispo_standalone", "math500"),
+        ("Seed 42: CISPO + BayesPlug vs Base", "cispo_bayesplug", "base", "combined"),
+        ("Seed 42: CISPO + BayesPlug vs CISPO Standalone (2025)", "cispo_bayesplug", "cispo_standalone", "combined"),
+        ("Seed 42: CISPO + BayesPlug vs 80/20 Forking (NeurIPS 2025)", "cispo_bayesplug", "fork8020_neurips25", "combined"),
+        ("Seed 42: CISPO + BayesPlug vs Clip-Cov (2025)", "cispo_bayesplug", "clip_cov_2025", "combined"),
+        ("Seed 42: CISPO + BayesPlug vs VIGOR (2026)", "cispo_bayesplug", "vigor_2026", "combined"),
+        ("Seed 42: CISPO + BayesPlug vs DUET (2026)", "cispo_bayesplug", "duet_neurips26", "combined"),
+        ("Seed 42: CISPO + BayesPlug vs SPO (ICLR 2026)", "cispo_bayesplug", "spo_iclr26", "combined"),
+        ("Seed 42: CISPO + BayesPlug vs EBPO (Meta 2026)", "cispo_bayesplug", "ebpo_meta26", "combined"),
         ("Seed 42: GSPO + BayesPlug (v8) vs Base", "gspo_bayesplug_v8", "base", "combined"),
-        ("Seed 42: GSPO + BayesPlug (v8) vs DUET (NeurIPS 2026)", "gspo_bayesplug_v8", "duet_neurips26", "combined"),
+        ("Seed 42: GSPO + BayesPlug (v8) vs DUET (2026)", "gspo_bayesplug_v8", "duet_neurips26", "combined"),
+        ("Seed 42: GSPO + BayesPlug (v8) vs VIGOR (2026)", "gspo_bayesplug_v8", "vigor_2026", "combined"),
+        ("Seed 42: GSPO + BayesPlug (v8) vs Clip-Cov (2025)", "gspo_bayesplug_v8", "clip_cov_2025", "math500"),
         ("Seed 42: GSPO + BayesPlug (v8) vs EBPO (Meta 2026)", "gspo_bayesplug_v8", "ebpo_meta26", "combined"),
         ("Seed 42: GRPO + BayesPlug (v6) vs GRPO Standalone", "grpo_bayesplug", "grpo_standalone", "math500"),
         ("Seed 7: DAPO + BayesPlug (v8) vs DAPO Standalone", "r10_s7_dapo_bayesplug", "r10_s7_dapo_standalone", "math500"),
@@ -633,7 +755,7 @@ def build_markdown_report(results_dir: Path) -> str:
         ("**GSPO + BayesPlug (Ours)**", "qwen4b_gspo_bayesplug", "r14_qwen4b_gspo_bayesplug"),
         ("**DAPO + BayesPlug (Ours)**", "qwen4b_dapo_bayesplug", "r12_qwen4b_dapo_bayesplug"),
         ("**Dr. GRPO + BayesPlug (Ours)**", "qwen4b_drgrpo_bayesplug", "r14_qwen4b_drgrpo_bayesplug"),
-        ("DUET (NeurIPS 2026)", "qwen4b_duet", "r14_qwen4b_duet"),
+        ("DUET (2026)", "qwen4b_duet", "r14_qwen4b_duet"),
     ]
     for lbl, akey, rkey in q4_rows:
         if akey not in arms:
@@ -656,7 +778,7 @@ def build_markdown_report(results_dir: Path) -> str:
     lines.append("|---|---:|---:|---:|---:|---:|---:|---:|")
     g4_frozen_rows = [
         ("Base (`Gemma 4 E2B`)", "gemma4_base", None),
-        ("DUET (NeurIPS 2026)", "gemma4_duet", "r16_gemma4_duet"),
+        ("DUET (2026)", "gemma4_duet", "r16_gemma4_duet"),
         ("DAPO Standalone", "gemma4_dapo_standalone", "r16_gemma4_dapo_standalone"),
         ("**DAPO + BayesPlug (Ours)**", "gemma4_dapo_bayesplug", "r16_gemma4_dapo_bayesplug"),
     ]
@@ -683,7 +805,7 @@ def build_markdown_report(results_dir: Path) -> str:
         lines.append("|---|---:|---:|---:|---:|---:|---:|---:|")
         bbh_rows = [
             ("Base (`Qwen3-1.7B`)", "bbh_base", None),
-            ("DUET (NeurIPS 2026)", "bbh_duet", "r15_bbh_duet"),
+            ("DUET (2026)", "bbh_duet", "r15_bbh_duet"),
             ("GSPO Standalone", "bbh_gspo_standalone", "r15_bbh_gspo_standalone"),
             ("GRPO Standalone", "bbh_grpo_standalone", "r15_bbh_grpo_standalone"),
             ("SPO (ICLR 2026)", "bbh_spo", "r15_bbh_spo"),

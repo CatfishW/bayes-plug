@@ -19,9 +19,14 @@
 | GSPO Standalone (`1.25e-4`, KL blowup) | 51.00% | 369.8 | 78.80% | 181.8 | 3.33% | 63.11% | 282.3 |
 | **GSPO + BayesPlug (v6)** | 51.00% | 292.8 | 73.00% | 132.1 | 3.33% | 60.29% | 220.5 |
 | **GSPO + BayesPlug (v8)** | 51.00% | 355.6 | 80.20% | 201.2 | 3.33% | 63.79% | 284.9 |
+| CISPO Standalone (MiniMax-M1 2025) | 48.80% | 389.3 | 79.80% | 227.1 | 3.33% | 62.52% | 314.1 |
+| **CISPO + BayesPlug (Ours, #1 Comb.)** | 51.60% | 368.1 | 82.60% | 187.0 | 0.00% | 65.15% | 284.1 |
 | SPO (ICLR 2026) | 46.60% | 399.5 | 80.20% | 247.5 | 3.33% | 61.65% | 329.0 |
 | EBPO (Meta 2026) | 45.80% | 402.6 | 79.80% | 242.6 | 3.33% | 61.07% | 327.9 |
-| DUET (NeurIPS 2026) | 49.20% | 368.5 | 77.20% | 174.7 | 3.33% | 61.46% | 278.3 |
+| DUET (2026) | 49.20% | 368.5 | 77.20% | 174.7 | 3.33% | 61.46% | 278.3 |
+| VIGOR (2026) | 48.00% | 375.4 | 76.40% | 201.2 | 3.33% | 60.49% | 294.6 |
+| 80/20 Forking (NeurIPS 2025) | 49.00% | 385.1 | 79.20% | 225.2 | 3.33% | 62.33% | 311.1 |
+| Clip-Cov (2025) | 47.60% | 404.4 | 80.40% | 252.1 | 0.00% | 62.14% | 333.6 |
 | Ablation: GSPO + Ours − CDEC | 53.80% | 271.6 | 71.40% | 117.3 | 0.00% | 60.78% | 203.0 |
 | Ablation: GSPO + Ours − All-1 Eff. | 49.00% | 371.4 | 79.20% | 225.8 | 3.33% | 62.33% | 304.7 |
 
@@ -36,12 +41,27 @@
 | Seed 42: DAPO + BayesPlug vs DAPO @ 1.25e-4 | `math500` | +3.80 | [+0.40, +7.20] | 0.034 |
 | Seed 42: DAPO + BayesPlug vs GSPO Standalone | `math500` | +3.40 | [+0.40, +6.40] | 0.040 |
 | Seed 42: DAPO + BayesPlug vs GSPO Standalone | `combined` | +2.33 | [+0.10, +4.47] | 0.047 |
-| Seed 42: DAPO + BayesPlug vs DUET (NeurIPS 2026) | `math500` | +4.60 | [+1.40, +7.80] | 0.0059 |
-| Seed 42: DAPO + BayesPlug vs DUET (NeurIPS 2026) | `combined` | +2.72 | [+0.39, +5.05] | 0.026 |
+| Seed 42: DAPO + BayesPlug vs DUET (2026) | `math500` | +4.60 | [+1.40, +7.80] | 0.0059 |
+| Seed 42: DAPO + BayesPlug vs DUET (2026) | `combined` | +2.72 | [+0.39, +5.05] | 0.026 |
 | Seed 42: DAPO + BayesPlug vs SPO (ICLR 2026) | `math500` | +7.20 | [+3.60, +10.80] | 0.0001 |
 | Seed 42: DAPO + BayesPlug vs EBPO (Meta 2026) | `math500` | +8.00 | [+4.20, +11.80] | 4.5e-05 |
+| Seed 42: DAPO + BayesPlug vs 80/20 Forking (NeurIPS 2025) | `math500` | +4.80 | [+1.40, +8.00] | 0.0063 |
+| Seed 42: DAPO + BayesPlug vs Clip-Cov (2025) | `math500` | +6.20 | [+2.80, +9.80] | 0.0009 |
+| Seed 42: DAPO + BayesPlug vs VIGOR (2026) | `math500` | +5.80 | [+2.40, +9.20] | 0.0011 |
+| Seed 42: DAPO + BayesPlug vs VIGOR (2026) | `combined` | +3.69 | [+1.36, +6.02] | 0.0024 |
+| Seed 42: DAPO + BayesPlug vs CISPO Standalone (2025) | `math500` | +5.00 | [+1.40, +8.40] | 0.0066 |
+| Seed 42: CISPO + BayesPlug vs Base | `combined` | +3.79 | [+1.75, +5.92] | 0.0006 |
+| Seed 42: CISPO + BayesPlug vs CISPO Standalone (2025) | `combined` | +2.62 | [+0.39, +4.85] | 0.026 |
+| Seed 42: CISPO + BayesPlug vs 80/20 Forking (NeurIPS 2025) | `combined` | +2.82 | [+0.68, +4.95] | 0.012 |
+| Seed 42: CISPO + BayesPlug vs Clip-Cov (2025) | `combined` | +3.01 | [+0.87, +5.15] | 0.0085 |
+| Seed 42: CISPO + BayesPlug vs VIGOR (2026) | `combined` | +4.66 | [+2.62, +6.80] | 2.7e-05 |
+| Seed 42: CISPO + BayesPlug vs DUET (2026) | `combined` | +3.69 | [+1.46, +5.83] | 0.0011 |
+| Seed 42: CISPO + BayesPlug vs SPO (ICLR 2026) | `combined` | +3.50 | [+1.46, +5.63] | 0.0014 |
+| Seed 42: CISPO + BayesPlug vs EBPO (Meta 2026) | `combined` | +4.08 | [+1.84, +6.31] | 0.0005 |
 | Seed 42: GSPO + BayesPlug (v8) vs Base | `combined` | +2.43 | [+0.19, +4.66] | 0.047 |
-| Seed 42: GSPO + BayesPlug (v8) vs DUET (NeurIPS 2026) | `combined` | +2.33 | [+0.19, +4.47] | 0.042 |
+| Seed 42: GSPO + BayesPlug (v8) vs DUET (2026) | `combined` | +2.33 | [+0.19, +4.47] | 0.042 |
+| Seed 42: GSPO + BayesPlug (v8) vs VIGOR (2026) | `combined` | +3.30 | [+1.17, +5.44] | 0.0034 |
+| Seed 42: GSPO + BayesPlug (v8) vs Clip-Cov (2025) | `math500` | +3.40 | [+0.40, +6.40] | 0.036 |
 | Seed 42: GSPO + BayesPlug (v8) vs EBPO (Meta 2026) | `combined` | +2.72 | [+0.39, +4.95] | 0.026 |
 | Seed 42: GRPO + BayesPlug (v6) vs GRPO Standalone | `math500` | +6.00 | [+2.40, +9.60] | 0.0018 |
 | Seed 7: DAPO + BayesPlug (v8) vs DAPO Standalone | `math500` | +4.00 | [+0.80, +7.20] | 0.021 |
@@ -98,14 +118,14 @@
 | **GSPO + BayesPlug (Ours)** | 99.3k | 0.0% | 55.40% (376.5t) | 94.67% (197.8t) | 3.33% | **67.71%** | 316.5 |
 | **DAPO + BayesPlug (Ours)** | 91.9k | 0.0% | 58.80% (354.8t) | 92.00% (167.3t) | 3.33% | **68.80%** | 292.4 |
 | **Dr. GRPO + BayesPlug (Ours)** | 101.8k | 0.0% | 59.40% (345.9t) | 91.00% (158.7t) | 3.33% | **68.80%** | 283.1 |
-| DUET (NeurIPS 2026) | 96.9k | 0.0% | 59.80% (333.8t) | 91.00% (139.4t) | 3.33% | **69.04%** | 269.5 |
+| DUET (2026) | 96.9k | 0.0% | 59.80% (333.8t) | 91.00% (139.4t) | 3.33% | **69.04%** | 269.5 |
 
 ### Google Gemma 4 E2B (`google/gemma-4-E2B-it`, Untouched Frozen Test, Suite 1)
 
 | Arm | Train Tok | Discarded | MATH-500 (500) | GSM8K (300) | AIME 24 (30) | Combined (830) | Mean Test Tok |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Base (`Gemma 4 E2B`) | 0 | 0.0% | 27.40% (487.5t) | 60.00% (341.2t) | 0.00% | **38.19%** | 435.5 |
-| DUET (NeurIPS 2026) | 97.9k | 0.0% | 26.80% (492.8t) | 62.33% (351.5t) | 0.00% | **38.67%** | 442.4 |
+| DUET (2026) | 97.9k | 0.0% | 26.80% (492.8t) | 62.33% (351.5t) | 0.00% | **38.67%** | 442.4 |
 | DAPO Standalone | 117.0k | 75.8% | 28.60% (489.4t) | 61.67% (337.9t) | 0.00% | **39.52%** | 435.5 |
 | **DAPO + BayesPlug (Ours)** | 94.8k | 0.0% | 28.20% (481.0t) | 84.33% (324.0t) | 0.00% | **47.47%** | 425.4 |
 
@@ -114,7 +134,7 @@
 | Arm | Train Tok | Discarded | Dev (135) | `bbh_seen` (500) | `bbh_unseen` (500, OOD) | Combined (1,000) | Max KL |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Base (`Qwen3-1.7B`) | 0 | 0.0% | 22.96% | 23.20% | 13.00% | **18.10%** | — |
-| DUET (NeurIPS 2026) | 21.2k | 0.0% | 30.37% | 38.40% | 23.00% | **30.70%** | 36.48 |
+| DUET (2026) | 21.2k | 0.0% | 30.37% | 38.40% | 23.00% | **30.70%** | 36.48 |
 | GSPO Standalone | 19.5k | 0.0% | 34.07% | 44.20% | 25.20% | **34.70%** | 244.62 |
 | GRPO Standalone | 19.4k | 0.0% | 35.56% | 44.20% | 33.00% | **38.60%** | 24.46 |
 | SPO (ICLR 2026) | 9.7k | 0.0% | 40.00% | 45.00% | 32.60% | **38.80%** | 36.22 |
@@ -193,6 +213,13 @@
 | `r16_gemma4_dapo_bayesplug` | `google/gemma-4-E2B-it` | `dapo` | `bayes_plug` | 42 | 26.67% | 94.8k | 0.0k | 1476 |
 | `r16_gemma4_dapo_standalone` | `google/gemma-4-E2B-it` | `dapo` | `standalone` | 42 | 20.83% | 117.0k | 88.7k | 1345 |
 | `r16_gemma4_duet` | `google/gemma-4-E2B-it` | `dr_grpo` | `duet` | 42 | 20.83% | 97.9k | 0.0k | 1209 |
+| `r17_cispo_bayesplug` | `Qwen/Qwen3-1.7B` | `cispo` | `bayes_plug` | 42 | 47.50% | 120.5k | 0.0k | 1086 |
+| `r17_cispo_bayesplug_t4` | `Qwen/Qwen3-1.7B` | `cispo` | `bayes_plug` | 42 | 49.17% | 126.4k | 0.0k | 5266 |
+| `r17_cispo_standalone` | `Qwen/Qwen3-1.7B` | `cispo` | `standalone` | 42 | 40.83% | 125.8k | 0.0k | 647 |
+| `r17_cispo_standalone_t4` | `Qwen/Qwen3-1.7B` | `cispo` | `standalone` | 42 | 46.67% | 126.0k | 0.0k | 2421 |
+| `r17_clip_cov` | `Qwen/Qwen3-1.7B` | `dr_grpo` | `clip_cov` | 42 | 43.33% | 127.8k | 0.0k | 2446 |
+| `r17_fork8020` | `Qwen/Qwen3-1.7B` | `dr_grpo` | `fork8020` | 42 | 44.17% | 125.7k | 0.0k | 2411 |
+| `r17_vigor` | `Qwen/Qwen3-1.7B` | `dr_grpo` | `vigor` | 42 | 46.67% | 125.2k | 0.0k | 2697 |
 | `r1b_dapo_bayesplug_v1` | `Qwen/Qwen3-1.7B` | `dapo` | `bayes_plug` | 42 | 45.00% | 122.3k | 0.0k | 1390 |
 | `r1b_dapo_standalone` | `Qwen/Qwen3-1.7B` | `dapo` | `standalone` | 42 | 43.33% | 132.4k | 109.7k | 752 |
 | `r1b_drgrpo_bayesplug_v1` | `Qwen/Qwen3-1.7B` | `dr_grpo` | `bayes_plug` | 42 | 44.17% | 124.3k | 0.0k | 1364 |
