@@ -41,6 +41,7 @@ def main() -> None:
     p.add_argument("--aime25-tokens", type=int, default=2048)
     p.add_argument("--prompt-template", default="")
     p.add_argument("--seed", type=int, default=42)
+    p.add_argument("--load-in-4bit", action="store_true", help="Load base model in 4-bit NF4 for 32B+ evaluation")
     args = p.parse_args()
 
     from peft import PeftModel  # type: ignore
@@ -116,16 +117,27 @@ def main() -> None:
         print(f"\n=== FROZEN TEST EVAL: {name} ({path_str}) ===", flush=True)
         use_eager = ("gemma-4" in args.model.lower()) or ("gemma4" in args.model.lower())
         attn_impl = "eager" if (use_eager or not torch.cuda.is_available()) else "sdpa"
-        model = AutoModelForCausalLM.from_pretrained(
-            args.model,
-            torch_dtype=torch.bfloat16 if torch.cuda.is_available() else torch.float32,
-            device_map=device,
-            attn_implementation=attn_impl,
-            trust_remote_code=False,
-        )
+        dtype = torch.bfloat16 if torch.cuda.is_available() else torch.float32
+        load_kwargs: dict[str, Any] = {
+            "torch_dtype": dtype,
+            "device_map": device if not args.load_in_4bit else {"": 0},
+            "attn_implementation": attn_impl,
+            "trust_remote_code": False,
+        }
+        if args.load_in_4bit:
+            from transformers import BitsAndBytesConfig  # type: ignore
+
+            load_kwargs["quantization_config"] = BitsAndBytesConfig(
+                load_in_4bit=True,
+                bnb_4bit_compute_dtype=dtype,
+                bnb_4bit_quant_type="nf4",
+                bnb_4bit_use_double_quant=True,
+            )
+        model = AutoModelForCausalLM.from_pretrained(args.model, **load_kwargs)
         if path_str != "BASE":
             model = PeftModel.from_pretrained(model, path_str)
-            model = model.merge_and_unload()
+            if not args.load_in_4bit:
+                model = model.merge_and_unload()
 
         arm_out: dict[str, Any] = {}
         preds_by_arm_suite[name] = {}

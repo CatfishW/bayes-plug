@@ -740,15 +740,30 @@ def run_experiment(args: argparse.Namespace) -> dict[str, Any]:
     dtype = torch.bfloat16 if torch.cuda.is_available() else torch.float32
     use_eager = ("gemma-4" in args.model.lower()) or ("gemma4" in args.model.lower())
     attn_impl = "eager" if (use_eager or not torch.cuda.is_available()) else "sdpa"
-    model = AutoModelForCausalLM.from_pretrained(
-        args.model,
-        torch_dtype=dtype,
-        device_map=device,
-        attn_implementation=attn_impl,
-        trust_remote_code=use_remote,
-    )
+    load_kwargs: dict[str, Any] = {
+        "torch_dtype": dtype,
+        "device_map": device if not args.load_in_4bit else {"": 0},
+        "attn_implementation": attn_impl,
+        "trust_remote_code": use_remote,
+    }
+    if args.load_in_4bit:
+        from transformers import BitsAndBytesConfig  # type: ignore
+
+        load_kwargs["quantization_config"] = BitsAndBytesConfig(
+            load_in_4bit=True,
+            bnb_4bit_compute_dtype=dtype,
+            bnb_4bit_quant_type="nf4",
+            bnb_4bit_use_double_quant=True,
+        )
+    model = AutoModelForCausalLM.from_pretrained(args.model, **load_kwargs)
     model.config.use_cache = True
-    if args.grad_checkpointing:
+    if args.load_in_4bit:
+        from peft import prepare_model_for_kbit_training  # type: ignore
+
+        model = prepare_model_for_kbit_training(
+            model, use_gradient_checkpointing=args.grad_checkpointing
+        )
+    elif args.grad_checkpointing:
         model.gradient_checkpointing_enable()
 
     base_targets = {"q_proj", "k_proj", "v_proj", "o_proj", "qkv_proj", "gate_proj", "up_proj", "gate_up_proj", "down_proj"}
@@ -804,6 +819,10 @@ def run_experiment(args: argparse.Namespace) -> dict[str, Any]:
     best_dev_acc = -1.0
     best_step = 0
     best_adapter_dir = out_dir / "best_adapter"
+    milestone_targets = sorted(
+        int(x.strip()) for x in args.save_milestones.split(",") if x.strip()
+    )
+    saved_milestones: set[int] = set()
 
     if not args.skip_base_eval:
         base_dev = evaluate_split(
@@ -1445,11 +1464,25 @@ def run_experiment(args: argparse.Namespace) -> dict[str, Any]:
                 flush=True,
             )
 
+        for m_tok in milestone_targets:
+            if m_tok not in saved_milestones and cum_gen_tokens >= m_tok:
+                m_dir = out_dir / f"milestone_{m_tok // 1000}k"
+                model.save_pretrained(m_dir)
+                saved_milestones.add(m_tok)
+                print(
+                    f"[Milestone {m_tok // 1000}k] Saved {m_dir} at step {step} "
+                    f"(cum_tok={cum_gen_tokens})",
+                    flush=True,
+                )
+
         metrics_log.append(row_metric)
         (out_dir / "metrics.jsonl").write_text(
             "\n".join(json.dumps(m) for m in metrics_log) + "\n",
             encoding="utf-8",
         )
+
+    # Always persist final LoRA adapter for horizon / drift diagnostics
+    model.save_pretrained(out_dir / "final_adapter")
 
     # ------------------------------------------------------------------
     # STAGE E: Single-Shot Frozen Test Evaluation on Best Dev Checkpoint
@@ -1571,6 +1604,8 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--eval-batch-size", type=int, default=48)
     p.add_argument("--train-microbatch", type=int, default=4)
     p.add_argument("--grad-checkpointing", action="store_true")
+    p.add_argument("--load-in-4bit", action="store_true", help="Load base model in 4-bit NF4 QLoRA (for 32B+ on 40GB GPUs)")
+    p.add_argument("--save-milestones", default="", help="Comma-separated token thresholds to save LoRA milestone adapters (e.g. 125000,250000,375000,500000)")
 
     # Evaluation cadence
     p.add_argument("--eval-every", type=int, default=10)
