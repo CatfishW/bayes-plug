@@ -1,0 +1,49 @@
+{
+  "model": "Qwen/Qwen3-8B",
+  "max_new_tokens": 2048,
+  "n": 30,
+  "arms": {
+    "qwen8b_base": {
+      "accuracy": 0.2,
+      "correct": 6,
+      "n": 30,
+      "mean_tokens": 1793.5333333333333,
+      "wall_seconds": 70.63175018599986
+    },
+    "qwen8b_dapo_standalone": {
+      "accuracy": 0.16666666666666666,
+      "correct": 5,
+      "n": 30,
+      "mean_tokens": 1730.0,
+      "wall_seconds": 70.14280594800039
+    },
+    "qwen8b_cispo_standalone": {
+      "accuracy": 0.3,
+      "correct": 9,
+      "n": 30,
+      "mean_tokens": 1489.8,
+      "wall_seconds": 70.17120069799967
+    },
+    "qwen8b_duet": {
+      "accuracy": 0.2,
+      "correct": 6,
+      "n": 30,
+      "mean_tokens": 1616.4333333333334,
+      "wall_seconds": 70.16905400999985
+    },
+    "qwen8b_dapo_bayesplug": {
+      "accuracy": 0.26666666666666666,
+      "correct": 8,
+      "n": 30,
+      "mean_tokens": 1066.1333333333334,
+      "wall_seconds": 70.15079189100015
+    },
+    "qwen8b_cispo_bayesplug": {
+      "accuracy": 0.26666666666666666,
+      "correct": 8,
+      "n": 30,
+      "mean_tokens": 1506.3333333333333,
+      "wall_seconds": 70.15422711099927
+    }
+  }
+}

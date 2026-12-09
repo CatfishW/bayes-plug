@@ -121,6 +121,49 @@
 | Llama-3.2-3B: DAPO + BayesPlug vs DAPO Standalone | `gsm8k` | +4.67 | [+0.67, +8.67] | 0.034 |
 | Llama-3.2-3B: DAPO + BayesPlug vs CISPO Standalone | `gsm8k` | +6.00 | [+2.00, +10.00] | 0.0064 |
 | Llama-3.2-3B: DAPO + BayesPlug vs DUET (2026) | `gsm8k` | +5.67 | [+1.67, +10.00] | 0.012 |
+| Qwen3-8B: DAPO + BayesPlug vs Base | `math500` | +15.00 | [+11.40, +18.80] | 7.5e-15 |
+| Qwen3-8B: DAPO + BayesPlug vs Base | `combined` | +9.16 | [+6.62, +11.81] | 7.8e-12 |
+| Qwen3-8B: DAPO + BayesPlug vs DAPO Standalone | `math500` | +14.80 | [+11.20, +18.60] | 2.8e-14 |
+| Qwen3-8B: DAPO + BayesPlug vs DAPO Standalone | `combined` | +8.92 | [+6.39, +11.57] | 2.0e-11 |
+| Qwen3-8B: DAPO + BayesPlug vs CISPO Standalone | `math500` | +8.40 | [+5.20, +11.80] | 4.3e-07 |
+| Qwen3-8B: DAPO + BayesPlug vs CISPO Standalone | `combined` | +4.82 | [+2.65, +7.11] | 2.4e-05 |
+| Qwen3-8B: DAPO + BayesPlug vs DUET (2026) | `math500` | +10.40 | [+7.00, +13.80] | 3.1e-09 |
+| Qwen3-8B: DAPO + BayesPlug vs DUET (2026) | `combined` | +6.27 | [+3.98, +8.67] | 5.6e-07 |
+| Qwen3-8B: CISPO + BayesPlug vs Base | `math500` | +6.60 | [+4.00, +9.40] | 5.6e-06 |
+| Qwen3-8B: CISPO + BayesPlug vs Base | `combined` | +3.98 | [+1.81, +6.14] | 0.0004 |
+| Qwen3-14B: CISPO + BayesPlug vs Base | `math500` | +11.40 | [+8.40, +14.60] | 4.5e-13 |
+| Qwen3-14B: CISPO + BayesPlug vs Base | `combined` | +7.35 | [+5.18, +9.64] | 5.5e-11 |
+| Qwen3-14B: CISPO + BayesPlug vs DAPO Standalone | `math500` | +7.60 | [+4.80, +10.40] | 2.6e-07 |
+| Qwen3-14B: CISPO + BayesPlug vs DAPO Standalone | `combined` | +4.94 | [+2.89, +7.11] | 4.2e-06 |
+| Qwen3-14B: CISPO + BayesPlug vs CISPO Standalone | `math500` | +7.20 | [+4.40, +10.20] | 1.2e-06 |
+| Qwen3-14B: CISPO + BayesPlug vs CISPO Standalone | `combined` | +4.22 | [+2.17, +6.39] | 0.0001 |
+| Qwen3-14B: CISPO + BayesPlug vs DUET (2026) | `math500` | +7.60 | [+4.60, +10.60] | 1.9e-06 |
+| Qwen3-14B: CISPO + BayesPlug vs DUET (2026) | `combined` | +4.82 | [+2.65, +6.99] | 1.9e-05 |
+| Qwen3-14B: DAPO + BayesPlug vs Base | `math500` | +4.80 | [+2.20, +7.40] | 0.0005 |
+| Qwen3-14B: DAPO + BayesPlug vs Base | `combined` | +2.53 | [+0.60, +4.58] | 0.017 |
+| OLMo-3-7B: CISPO + BayesPlug vs Base | `math500` | +5.00 | [+1.20, +8.80] | 0.013 |
+| OLMo-3-7B: CISPO + BayesPlug vs Base | `combined` | +3.49 | [+0.84, +6.14] | 0.011 |
+| OLMo-3-7B: CISPO + BayesPlug vs DAPO Standalone | `combined` | +2.53 | [-0.12, +5.06] | 0.066 |
+| OLMo-3-7B: CISPO + BayesPlug vs CISPO Standalone | `combined` | +1.69 | [-0.36, +3.73] | 0.141 |
+| OLMo-3-7B: CISPO + BayesPlug vs DUET (2026) | `combined` | +0.96 | [-1.57, +3.49] | 0.501 |
+| OLMo-3-7B: DAPO + BayesPlug vs Base | `math500` | +4.60 | [+1.60, +7.60] | 0.0052 |
+| OLMo-3-7B: DAPO + BayesPlug vs DAPO Standalone | `combined` | +1.57 | [-0.72, +3.73] | 0.198 |
+| SmolLM3-3B: DAPO + BayesPlug vs Base | `math500` | +4.20 | [+0.80, +7.60] | 0.022 |
+| SmolLM3-3B: DAPO + BayesPlug vs Base | `combined` | +3.61 | [+1.20, +6.02] | 0.0039 |
+| SmolLM3-3B: DAPO + BayesPlug vs DAPO Standalone | `combined` | +2.65 | [+0.24, +5.06] | 0.037 |
+| SmolLM3-3B: DAPO + BayesPlug vs CISPO Standalone | `gsm8k` | +6.33 | [+2.00, +10.67] | 0.0066 |
+| SmolLM3-3B: DAPO + BayesPlug vs CISPO Standalone | `combined` | +3.13 | [+0.72, +5.54] | 0.015 |
+| SmolLM3-3B: DAPO + BayesPlug vs DUET (2026) | `combined` | +1.45 | [-0.84, +3.73] | 0.266 |
+| SmolLM3-3B: CISPO + BayesPlug vs CISPO Standalone | `combined` | +1.08 | [-1.33, +3.37] | 0.422 |
+| Qwen2.5-3B: CISPO + BayesPlug vs Base | `math500` | +3.00 | [-0.80, +6.80] | 0.137 |
+| Qwen2.5-3B: CISPO + BayesPlug vs Base | `combined` | +1.33 | [-1.45, +4.10] | 0.396 |
+| Qwen2.5-3B: CISPO + BayesPlug vs DAPO Standalone | `math500` | +5.80 | [+2.20, +9.40] | 0.0035 |
+| Qwen2.5-3B: CISPO + BayesPlug vs CISPO Standalone | `math500` | +3.60 | [+0.20, +7.00] | 0.050 |
+| Qwen2.5-3B: CISPO + BayesPlug vs DUET (2026) | `combined` | +0.12 | [-2.41, +2.65] | 1.000 |
+| Qwen2.5-3B: DAPO + BayesPlug vs DAPO Standalone | `math500` | +0.80 | [-2.80, +4.40] | 0.749 |
+| Llama-3.2-3B: CISPO + BayesPlug (lr=2e-5) vs CISPO Standalone | `combined` | +1.08 | [-1.45, +3.49] | 0.444 |
+| Llama-3.2-3B: CISPO + BayesPlug (lr=2e-5) vs CISPO + BP (lr=5e-5) | `math500` | +1.40 | [-2.80, +5.60] | 0.569 |
+| Llama-3.2-3B: DAPO + BayesPlug (lr=2e-5) vs Base | `gsm8k` | -1.67 | [-5.33, +2.00] | 0.487 |
 | BBH (Matched 25.8k): DAPO + BayesPlug vs DAPO Standalone | `bbh_unseen` | +3.00 | [+0.60, +5.60] | 0.032 |
 | BBH (Matched 25.8k): DAPO + BayesPlug vs SPO (ICLR 2026) | `bbh_unseen` | +3.40 | [+1.40, +5.40] | 0.0015 |
 | BBH (Matched 25.8k): DAPO + BayesPlug vs GRPO Standalone | `bbh_unseen` | +3.00 | [+0.40, +5.60] | 0.036 |
@@ -140,7 +183,7 @@
 | GSPO Standalone | 50.4 / 76.8 / **61.84%** | 51.6 / 77.2 / **62.52%** | 50.4 / 76.6 / **61.75%** | 50.80% ± 0.57% | 62.04% ± 0.35% |
 | **GSPO + BayesPlug (strict v8)** | 51.0 / 80.2 / **63.79%** | 50.8 / 77.2 / **62.23%** | 55.0 / 79.0 / **65.15%** | 52.27% ± 1.93% | 63.72% ± 1.19% |
 
-## Table 1D: Cross-Scale (`Qwen/Qwen3-4B`) & Multi-Family Generalization (`Gemma 4`, `Phi-4`, `Llama-3.2`)
+## Table 1D: Cross-Scale (`1.7B → 14B`) & 7-Family Generalization (11 Models)
 
 ### Qwen/Qwen3-4B (2.4× Scale, 14-Arm Untouched Frozen Test)
 
@@ -160,6 +203,39 @@
 | **DAPO + BayesPlug (Ours)** | 91.9k | 0.0% | 58.80% (354.8t) | 92.00% (167.3t) | 3.33% | **68.80%** | 292.4 |
 | **Dr. GRPO + BayesPlug (Ours)** | 101.8k | 0.0% | 59.40% (345.9t) | 91.00% (158.7t) | 3.33% | **68.80%** | 283.1 |
 | **CISPO + BayesPlug (Ours, #1 Overall!)** | 96.2k | 0.0% | 65.40% (302.5t) | 92.67% (135.5t) | 3.33% | **73.01%** | 249.3 |
+
+### Qwen/Qwen3-8B (`Qwen/Qwen3-8B`, 4.7× Scale, Untouched Frozen Test)
+
+| Arm | Train Tok | Discarded | Max KL | MATH-500 (500) | GSM8K (300) | AIME 24 (30) | Combined (830) | Mean Test Tok |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Base (`Qwen3-8B`) | 0 | 0.0% | — | 51.40% (397.2t) | 91.67% (230.1t) | 3.33% | **64.22%** | 340.9 |
+| DAPO Standalone | 108.9k | 77.6% | 0.0004 | 51.60% (395.6t) | 92.00% (226.1t) | 3.33% | **64.46%** | 338.5 |
+| DUET (2026) | 99.2k | 0.0% | 0.0006 | 56.00% (375.9t) | 92.00% (197.5t) | 3.33% | **67.11%** | 316.3 |
+| CISPO Standalone | 97.8k | 0.0% | 0.0009 | 58.00% (361.3t) | 92.67% (140.8t) | 3.33% | **68.55%** | 286.9 |
+| CISPO + BayesPlug (Ours) | 94.4k | 0.0% | 0.0434 | 58.00% (370.2t) | 91.67% (183.6t) | 3.33% | **68.19%** | 307.7 |
+| **DAPO + BayesPlug (Ours, #1 Overall!)** | 86.9k | 0.0% | 0.0104 | 66.40% (308.2t) | 91.67% (123.4t) | 6.67% | **73.37%** | 248.2 |
+
+### Qwen/Qwen3-14B (`Qwen/Qwen3-14B`, 8.2× Scale, Untouched Frozen Test)
+
+| Arm | Train Tok | Discarded | Max KL | MATH-500 (500) | GSM8K (300) | AIME 24 (30) | Combined (830) | Mean Test Tok |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Base (`Qwen3-14B`) | 0 | 0.0% | — | 56.60% (379.6t) | 92.33% (185.4t) | 0.00% | **67.47%** | 314.2 |
+| DAPO Standalone | 107.7k | 74.9% | 0.0004 | 60.40% (365.5t) | 92.33% (165.9t) | 3.33% | **69.88%** | 298.5 |
+| DUET (2026) | 96.9k | 0.0% | 0.0004 | 60.40% (368.3t) | 92.67% (174.0t) | 3.33% | **70.00%** | 303.1 |
+| CISPO Standalone | 95.9k | 0.0% | 0.0005 | 60.80% (368.6t) | 93.67% (183.1t) | 3.33% | **70.60%** | 306.5 |
+| DAPO + BayesPlug (Ours) | 90.0k | 0.0% | 0.0030 | 61.40% (341.0t) | 91.33% (146.5t) | 0.00% | **70.00%** | 276.9 |
+| **CISPO + BayesPlug (Ours, #1 All-Time!)** | 85.3k | 0.0% | 0.0401 | 68.00% (301.6t) | 93.00% (129.5t) | 6.67% | **74.82%** | 246.8 |
+
+### AllenAI OLMo-3-7B (`allenai/Olmo-3-7B-Instruct`, Untouched Frozen Test)
+
+| Arm | Train Tok | Discarded | Max KL | MATH-500 (500) | GSM8K (300) | AIME 24 (30) | Combined (830) | Mean Test Tok |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Base (`OLMo-3-7B`) | 0 | 0.0% | — | 59.00% (342.5t) | 90.00% (156.8t) | 3.33% | **68.19%** | 281.3 |
+| DAPO Standalone | 125.2k | 74.8% | 0.0003 | 61.00% (328.0t) | 89.33% (148.0t) | 3.33% | **69.16%** | 269.3 |
+| CISPO Standalone | 83.2k | 0.0% | 0.0006 | 61.40% (265.1t) | 91.00% (99.0t) | 3.33% | **70.00%** | 213.1 |
+| DUET (2026) | 86.8k | 0.0% | 0.0003 | 62.20% (325.6t) | 91.67% (135.8t) | 3.33% | **70.72%** | 263.5 |
+| DAPO + BayesPlug (Ours) | 78.1k | 0.0% | 0.0006 | 63.60% (278.2t) | 89.33% (122.2t) | 3.33% | **70.72%** | 229.5 |
+| **CISPO + BayesPlug (Ours, #1 Overall!)** | 79.5k | 0.0% | 0.0100 | 64.00% (247.1t) | 90.67% (97.3t) | 10.00% | **71.69%** | 199.6 |
 
 ### Google Gemma 4 E2B (`google/gemma-4-E2B-it`, Untouched Frozen Test, Suite 1)
 
@@ -200,8 +276,49 @@
 | CISPO Standalone | 79.8k | 0.0% | 0.0066 | 40.80% (304.6t) | 78.67% (159.4t) | 6.67% | **53.25%** | 255.7 |
 | DUET (2026) | 71.5k | 0.0% | 0.0005 | 43.40% (239.7t) | 79.00% (123.6t) | 3.33% | **54.82%** | 203.0 |
 | DAPO Standalone | 99.5k | 68.1% | 0.0003 | 43.80% (268.6t) | 80.00% (140.3t) | 3.33% | **55.42%** | 227.4 |
-| **CISPO + BayesPlug (Ours)** | 67.9k | 0.0% | 0.0235 | 40.40% (252.5t) | 83.00% (138.2t) | 0.00% | **54.34%** | 217.2 |
-| **DAPO + BayesPlug (Ours, #1 GSM8K)** | 76.8k | 0.0% | 0.0010 | 39.40% (293.0t) | 84.67% (162.2t) | 0.00% | **54.34%** | 252.2 |
+| CISPO + BayesPlug (lr=5e-5) | 67.9k | 0.0% | 0.0235 | 40.40% (252.5t) | 83.00% (138.2t) | 0.00% | **54.34%** | 217.2 |
+| **DAPO + BayesPlug (lr=5e-5, #1 GSM8K)** | 76.8k | 0.0% | 0.0010 | 39.40% (293.0t) | 84.67% (162.2t) | 0.00% | **54.34%** | 252.2 |
+| DAPO + BayesPlug (lr=2e-5 ablation) | 71.7k | 0.0% | 0.0004 | 41.80% (278.4t) | 79.33% (152.2t) | 6.67% | **54.10%** | 239.1 |
+| **CISPO + BayesPlug (lr=2e-5 ablation, +1.08pp vs CISPO)** | 69.9k | 0.0% | 0.0003 | 41.80% (281.6t) | 80.33% (144.0t) | 3.33% | **54.34%** | 237.9 |
+
+### HuggingFace SmolLM3-3B (`HuggingFaceTB/SmolLM3-3B`, Untouched Frozen Test)
+
+| Arm | Train Tok | Discarded | Max KL | MATH-500 (500) | GSM8K (300) | AIME 24 (30) | Combined (830) | Mean Test Tok |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Base (`SmolLM3-3B`) | 0 | 0.0% | — | 56.20% (368.7t) | 85.67% (153.4t) | 0.00% | **64.82%** | 295.8 |
+| DAPO Standalone | 117.4k | 71.5% | 0.0004 | 57.20% (368.4t) | 86.67% (151.7t) | 0.00% | **65.78%** | 294.7 |
+| CISPO Standalone | 87.4k | 0.0% | 0.0011 | 58.80% (333.1t) | 82.00% (109.3t) | 6.67% | **65.30%** | 258.2 |
+| DUET (2026) | 88.1k | 0.0% | 0.0007 | 60.00% (332.5t) | 85.00% (157.3t) | 3.33% | **66.99%** | 275.0 |
+| CISPO + BayesPlug (Ours) | 72.4k | 0.0% | 0.0060 | 59.80% (330.4t) | 83.67% (141.3t) | 3.33% | **66.39%** | 267.5 |
+| **DAPO + BayesPlug (Ours, #1 Overall!)** | 86.8k | 0.0% | 0.0047 | 60.40% (305.5t) | 88.33% (164.7t) | 3.33% | **68.43%** | 260.7 |
+
+### Qwen2.5-3B (`Qwen/Qwen2.5-3B-Instruct`, Untouched Frozen Test)
+
+| Arm | Train Tok | Discarded | Max KL | MATH-500 (500) | GSM8K (300) | AIME 24 (30) | Combined (830) | Mean Test Tok |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Base (`Qwen2.5-3B`) | 0 | 0.0% | — | 48.80% (412.6t) | 83.67% (237.0t) | 3.33% | **59.76%** | 352.3 |
+| DAPO Standalone | 118.6k | 76.3% | 0.0039 | 46.00% (415.8t) | 85.33% (246.6t) | 3.33% | **58.67%** | 357.6 |
+| CISPO Standalone | 78.8k | 0.0% | 0.0069 | 48.20% (365.0t) | 85.00% (165.8t) | 0.00% | **59.76%** | 297.9 |
+| DUET (2026) | 97.4k | 0.0% | 0.0011 | 51.20% (371.3t) | 83.00% (180.0t) | 3.33% | **60.96%** | 306.1 |
+| DAPO + BayesPlug (Ours) | 97.8k | 0.0% | 2.5825 | 46.80% (383.6t) | 82.00% (224.2t) | 0.00% | **57.83%** | 330.0 |
+| **CISPO + BayesPlug (Ours, #1 Overall!)** | 91.8k | 0.0% | 0.0079 | 51.80% (327.3t) | 82.33% (188.2t) | 3.33% | **61.08%** | 281.9 |
+
+### Long-CoT `AIME 2024 @ 2,048 Tokens` Evaluation
+
+| Model | Arm | Solved / 30 | Accuracy | Mean Tokens |
+|---|---|---:|---:|---:|
+| `Qwen/Qwen3-8B` | `qwen8b_base` | 6/30 | 20.00% | 1793.5 |
+| `Qwen/Qwen3-8B` | `qwen8b_dapo_standalone` | 5/30 | 16.67% | 1730.0 |
+| `Qwen/Qwen3-8B` | `qwen8b_cispo_standalone` | 9/30 | 30.00% | 1489.8 |
+| `Qwen/Qwen3-8B` | `qwen8b_duet` | 6/30 | 20.00% | 1616.4 |
+| `Qwen/Qwen3-8B` | `qwen8b_dapo_bayesplug` | 8/30 | 26.67% | 1066.1 |
+| `Qwen/Qwen3-8B` | `qwen8b_cispo_bayesplug` | 8/30 | 26.67% | 1506.3 |
+| `Qwen/Qwen3-14B` | `qwen14b_base` | 6/30 | 20.00% | 1736.6 |
+| `Qwen/Qwen3-14B` | `qwen14b_dapo_standalone` | 10/30 | 33.33% | 1661.3 |
+| `Qwen/Qwen3-14B` | `qwen14b_cispo_standalone` | 5/30 | 16.67% | 1665.8 |
+| `Qwen/Qwen3-14B` | `qwen14b_duet` | 10/30 | 33.33% | 1410.0 |
+| `Qwen/Qwen3-14B` | `qwen14b_dapo_bayesplug` | 8/30 | 26.67% | 1509.1 |
+| `Qwen/Qwen3-14B` | `qwen14b_cispo_bayesplug` | 8/30 | 26.67% | 1346.1 |
 
 ## Table 1E: Suite 2 Sparse Multi-Task Reasoning (`BBH`, 27 Tasks, `Qwen/Qwen3-1.7B`)
 
@@ -300,10 +417,11 @@
 | `r18_qwen4b_duet_bayesplug` | `Qwen/Qwen3-4B` | `dr_grpo` | `duet_bayesplug` | 42 | 45.83% | 101.8k | 0.0k | 235 |
 | `r18_qwen4b_fork8020` | `Qwen/Qwen3-4B` | `dr_grpo` | `fork8020` | 42 | 52.50% | 102.4k | 0.0k | 186 |
 | `r18_qwen4b_vigor` | `Qwen/Qwen3-4B` | `dr_grpo` | `vigor` | 42 | 43.33% | 103.8k | 0.0k | 308 |
-| `r19_qwen8b_cispo_bayesplug` | `Qwen/Qwen3-8B` | `cispo` | `bayes_plug` | 42 | 50.83% | 93.4k | 0.0k | 1967 |
-| `r19_qwen8b_cispo_standalone` | `Qwen/Qwen3-8B` | `cispo` | `standalone` | 42 | 47.50% | 94.4k | 0.0k | 1345 |
-| `r19_qwen8b_dapo_standalone` | `Qwen/Qwen3-8B` | `dapo` | `standalone` | 42 | 45.83% | 125.0k | 100.6k | 1668 |
-| `r19_qwen8b_duet` | `Qwen/Qwen3-8B` | `dr_grpo` | `duet` | 42 | 51.67% | 91.0k | 0.0k | 1339 |
+| `r19_qwen8b_cispo_bayesplug` | `Qwen/Qwen3-8B` | `cispo` | `bayes_plug` | 42 | 61.00% | 94.4k | 0.0k | 387 |
+| `r19_qwen8b_cispo_standalone` | `Qwen/Qwen3-8B` | `cispo` | `standalone` | 42 | 65.00% | 97.8k | 0.0k | 290 |
+| `r19_qwen8b_dapo_bayesplug` | `Qwen/Qwen3-8B` | `dapo` | `bayes_plug` | 42 | 71.50% | 86.9k | 0.0k | 385 |
+| `r19_qwen8b_dapo_standalone` | `Qwen/Qwen3-8B` | `dapo` | `standalone` | 42 | 57.50% | 108.9k | 84.5k | 286 |
+| `r19_qwen8b_duet` | `Qwen/Qwen3-8B` | `dr_grpo` | `duet` | 42 | 61.50% | 99.2k | 0.0k | 287 |
 | `r1b_dapo_bayesplug_v1` | `Qwen/Qwen3-1.7B` | `dapo` | `bayes_plug` | 42 | 45.00% | 122.3k | 0.0k | 1390 |
 | `r1b_dapo_standalone` | `Qwen/Qwen3-1.7B` | `dapo` | `standalone` | 42 | 43.33% | 132.4k | 109.7k | 752 |
 | `r1b_drgrpo_bayesplug_v1` | `Qwen/Qwen3-1.7B` | `dr_grpo` | `bayes_plug` | 42 | 44.17% | 124.3k | 0.0k | 1364 |
@@ -318,18 +436,33 @@
 | `r21_llama32_dapo_bayesplug` | `unsloth/Llama-3.2-3B-Instruct` | `dapo` | `bayes_plug` | 42 | 64.17% | 76.8k | 0.0k | 1196 |
 | `r21_llama32_dapo_standalone` | `unsloth/Llama-3.2-3B-Instruct` | `dapo` | `standalone` | 42 | 65.00% | 99.5k | 67.8k | 1017 |
 | `r21_llama32_duet` | `unsloth/Llama-3.2-3B-Instruct` | `dr_grpo` | `duet` | 42 | 67.50% | 71.5k | 0.0k | 952 |
-| `r22_smollm3_cispo_standalone` | `HuggingFaceTB/SmolLM3-3B` | `cispo` | `standalone` | 42 | 53.33% | 96.1k | 0.0k | 1166 |
-| `r22_smollm3_dapo_bayesplug` | `HuggingFaceTB/SmolLM3-3B` | `dapo` | `bayes_plug` | 42 | 60.00% | 83.5k | 0.0k | 1440 |
-| `r22_smollm3_dapo_standalone` | `HuggingFaceTB/SmolLM3-3B` | `dapo` | `standalone` | 42 | 56.67% | 104.5k | 65.4k | 1329 |
-| `r22_smollm3_duet` | `HuggingFaceTB/SmolLM3-3B` | `dr_grpo` | `duet` | 42 | 60.00% | 83.8k | 0.0k | 1160 |
+| `r21b_llama32_cispo_bp_lr2e5` | `unsloth/Llama-3.2-3B-Instruct` | `cispo` | `bayes_plug` | 42 | 70.00% | 69.9k | 0.0k | 228 |
+| `r21b_llama32_dapo_bp_lr2e5` | `unsloth/Llama-3.2-3B-Instruct` | `dapo` | `bayes_plug` | 42 | 73.50% | 71.7k | 0.0k | 227 |
+| `r22_smollm3_cispo_bayesplug` | `HuggingFaceTB/SmolLM3-3B` | `cispo` | `bayes_plug` | 42 | 69.00% | 72.4k | 0.0k | 1865 |
+| `r22_smollm3_cispo_standalone` | `HuggingFaceTB/SmolLM3-3B` | `cispo` | `standalone` | 42 | 65.50% | 87.4k | 0.0k | 1669 |
+| `r22_smollm3_dapo_bayesplug` | `HuggingFaceTB/SmolLM3-3B` | `dapo` | `bayes_plug` | 42 | 68.00% | 86.8k | 0.0k | 2010 |
+| `r22_smollm3_dapo_standalone` | `HuggingFaceTB/SmolLM3-3B` | `dapo` | `standalone` | 42 | 67.00% | 117.4k | 83.9k | 1776 |
+| `r22_smollm3_duet` | `HuggingFaceTB/SmolLM3-3B` | `dr_grpo` | `duet` | 42 | 68.50% | 88.1k | 0.0k | 1690 |
 | `r23_gemma4_e4b_cispo_bayesplug` | `google/gemma-4-E4B-it` | `cispo` | `bayes_plug` | 42 | 60.00% | 87.6k | 0.0k | 338 |
 | `r23_gemma4_e4b_cispo_standalone` | `google/gemma-4-E4B-it` | `cispo` | `standalone` | 42 | 35.83% | 83.3k | 0.0k | 279 |
 | `r23_gemma4_e4b_dapo_bayesplug` | `google/gemma-4-E4B-it` | `dapo` | `bayes_plug` | 42 | 29.17% | 87.8k | 0.0k | 337 |
 | `r23_gemma4_e4b_dapo_standalone` | `google/gemma-4-E4B-it` | `dapo` | `standalone` | 42 | 30.83% | 115.9k | 88.3k | 398 |
 | `r23_gemma4_e4b_duet` | `google/gemma-4-E4B-it` | `dr_grpo` | `duet` | 42 | 36.67% | 86.8k | 0.0k | 285 |
-| `r24_olmo3_cispo_standalone` | `allenai/Olmo-3-7B-Instruct` | `cispo` | `standalone` | 42 | 57.50% | 88.4k | 0.0k | 280 |
-| `r24_olmo3_dapo_standalone` | `allenai/Olmo-3-7B-Instruct` | `dapo` | `standalone` | 42 | 57.50% | 120.7k | 104.1k | 297 |
-| `r24_olmo3_duet` | `allenai/Olmo-3-7B-Instruct` | `dr_grpo` | `duet` | 42 | 58.33% | 87.0k | 0.0k | 277 |
+| `r24_olmo3_cispo_bayesplug` | `allenai/Olmo-3-7B-Instruct` | `cispo` | `bayes_plug` | 42 | 70.50% | 79.5k | 0.0k | 489 |
+| `r24_olmo3_cispo_standalone` | `allenai/Olmo-3-7B-Instruct` | `cispo` | `standalone` | 42 | 68.00% | 83.2k | 0.0k | 402 |
+| `r24_olmo3_dapo_bayesplug` | `allenai/Olmo-3-7B-Instruct` | `dapo` | `bayes_plug` | 42 | 68.50% | 78.1k | 0.0k | 489 |
+| `r24_olmo3_dapo_standalone` | `allenai/Olmo-3-7B-Instruct` | `dapo` | `standalone` | 42 | 65.00% | 125.2k | 93.7k | 405 |
+| `r24_olmo3_duet` | `allenai/Olmo-3-7B-Instruct` | `dr_grpo` | `duet` | 42 | 64.50% | 86.8k | 0.0k | 391 |
+| `r25_qwen25_3b_cispo_bayesplug` | `Qwen/Qwen2.5-3B-Instruct` | `cispo` | `bayes_plug` | 42 | 62.00% | 91.8k | 0.0k | 1985 |
+| `r25_qwen25_3b_cispo_standalone` | `Qwen/Qwen2.5-3B-Instruct` | `cispo` | `standalone` | 42 | 59.00% | 78.8k | 0.0k | 1616 |
+| `r25_qwen25_3b_dapo_bayesplug` | `Qwen/Qwen2.5-3B-Instruct` | `dapo` | `bayes_plug` | 42 | 61.00% | 97.8k | 0.0k | 2039 |
+| `r25_qwen25_3b_dapo_standalone` | `Qwen/Qwen2.5-3B-Instruct` | `dapo` | `standalone` | 42 | 52.50% | 118.6k | 90.5k | 1595 |
+| `r25_qwen25_3b_duet` | `Qwen/Qwen2.5-3B-Instruct` | `dr_grpo` | `duet` | 42 | 61.50% | 97.4k | 0.0k | 1753 |
+| `r26_qwen14b_cispo_bayesplug` | `Qwen/Qwen3-14B` | `cispo` | `bayes_plug` | 42 | 74.00% | 85.3k | 0.0k | 782 |
+| `r26_qwen14b_cispo_standalone` | `Qwen/Qwen3-14B` | `cispo` | `standalone` | 42 | 64.50% | 95.9k | 0.0k | 662 |
+| `r26_qwen14b_dapo_bayesplug` | `Qwen/Qwen3-14B` | `dapo` | `bayes_plug` | 42 | 63.50% | 90.0k | 0.0k | 790 |
+| `r26_qwen14b_dapo_standalone` | `Qwen/Qwen3-14B` | `dapo` | `standalone` | 42 | 63.50% | 107.7k | 80.6k | 593 |
+| `r26_qwen14b_duet` | `Qwen/Qwen3-14B` | `dr_grpo` | `duet` | 42 | 63.50% | 96.9k | 0.0k | 648 |
 | `r2_dapo_bayesplug_v2` | `Qwen/Qwen3-1.7B` | `dapo` | `bayes_plug` | 42 | 44.17% | 121.6k | 0.0k | 924 |
 | `r2_drgrpo_bayesplug_v2` | `Qwen/Qwen3-1.7B` | `dr_grpo` | `bayes_plug` | 42 | 45.00% | 122.2k | 0.0k | 899 |
 | `r2_drgrpo_spo` | `Qwen/Qwen3-1.7B` | `dr_grpo` | `spo` | 42 | 40.83% | 127.2k | 0.0k | 893 |
