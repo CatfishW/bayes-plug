@@ -172,6 +172,30 @@
 | BBH: GSPO + BayesPlug vs GSPO Standalone | `bbh_unseen` | +7.80 | [+5.20, +10.60] | 1.8e-08 |
 | BBH: GSPO + BayesPlug vs GSPO Standalone | `combined` | +4.50 | [+2.90, +6.20] | 6.3e-08 |
 | BBH: GSPO + BayesPlug vs DUET (2026) | `combined` | +8.50 | [+6.50, +10.60] | 2.9e-16 |
+| Qwen3-8B OOD: DAPO + BayesPlug vs Base | `gpqa_diamond` | +19.19 | [+13.13, +25.25] | 5.1e-09 |
+| Qwen3-8B OOD: DAPO + BayesPlug vs Base | `mmlu_pro` | +10.24 | [+5.95, +14.52] | 4.3e-06 |
+| Qwen3-8B OOD: DAPO + BayesPlug vs Base | `arc_challenge` | +2.60 | [+0.60, +4.80] | 0.024 |
+| Qwen3-8B OOD: DAPO + BayesPlug vs Base | `combined` | +8.28 | [+6.18, +10.37] | 7.0e-14 |
+| Qwen3-8B OOD: DAPO + BayesPlug vs DAPO Standalone | `gpqa_diamond` | +17.17 | [+11.11, +23.23] | 5.7e-08 |
+| Qwen3-8B OOD: DAPO + BayesPlug vs DAPO Standalone | `mmlu_pro` | +7.62 | [+3.33, +12.14] | 0.0010 |
+| Qwen3-8B OOD: DAPO + BayesPlug vs DAPO Standalone | `combined` | +6.36 | [+4.18, +8.45] | 9.7e-09 |
+| Qwen3-8B OOD: DAPO + BayesPlug vs CISPO Standalone | `gpqa_diamond` | +10.10 | [+3.54, +16.67] | 0.0045 |
+| Qwen3-8B OOD: DAPO + BayesPlug vs CISPO Standalone | `combined` | +3.40 | [+1.48, +5.40] | 0.0010 |
+| Qwen3-8B OOD: DAPO + BayesPlug vs DUET (2026) | `gpqa_diamond` | +13.13 | [+7.07, +19.70] | 0.0002 |
+| Qwen3-8B OOD: DAPO + BayesPlug vs DUET (2026) | `mmlu_pro` | +5.00 | [+0.95, +9.05] | 0.022 |
+| Qwen3-8B OOD: DAPO + BayesPlug vs DUET (2026) | `combined` | +4.70 | [+2.61, +6.71] | 1.4e-05 |
+| Qwen3-14B OOD: CISPO + BayesPlug vs Base | `gpqa_diamond` | +18.18 | [+11.62, +24.75] | 1.0e-07 |
+| Qwen3-14B OOD: CISPO + BayesPlug vs Base | `combined` | +4.36 | [+2.61, +6.18] | 3.1e-06 |
+| Qwen3-14B OOD: CISPO + BayesPlug vs DAPO Standalone | `gpqa_diamond` | +12.12 | [+6.57, +17.68] | 7.0e-05 |
+| Qwen3-14B OOD: CISPO + BayesPlug vs DAPO Standalone | `combined` | +2.26 | [+0.61, +4.01] | 0.014 |
+| Qwen3-14B OOD: CISPO + BayesPlug vs CISPO Standalone | `gpqa_diamond` | +14.14 | [+8.08, +20.20] | 1.5e-05 |
+| Qwen3-14B OOD: CISPO + BayesPlug vs CISPO Standalone | `combined` | +2.87 | [+1.13, +4.70] | 0.0032 |
+| Qwen3-14B OOD: CISPO + BayesPlug vs DUET (2026) | `gpqa_diamond` | +12.63 | [+6.57, +18.69] | 7.0e-05 |
+| Qwen3-14B OOD: CISPO + BayesPlug vs DUET (2026) | `combined` | +2.96 | [+1.22, +4.79] | 0.0017 |
+| Qwen3-14B OOD: DAPO + BayesPlug vs Base | `mmlu_pro` | +5.00 | [+1.90, +8.10] | 0.0038 |
+| Qwen3-14B OOD: DAPO + BayesPlug vs Base | `combined` | +4.27 | [+2.61, +5.92] | 4.8e-07 |
+| Qwen3-14B OOD: DAPO + BayesPlug vs DUET (2026) | `mmlu_pro` | +3.81 | [+0.48, +7.14] | 0.036 |
+| Qwen3-14B OOD: DAPO + BayesPlug vs DUET (2026) | `combined` | +2.87 | [+1.22, +4.53] | 0.0009 |
 
 ## Table 1C: Complete 3-Seed Confirmation (`Qwen/Qwen3-1.7B`, Matched ~120k Tok)
 
@@ -319,6 +343,23 @@
 | `Qwen/Qwen3-14B` | `qwen14b_duet` | 10/30 | 33.33% | 1410.0 |
 | `Qwen/Qwen3-14B` | `qwen14b_dapo_bayesplug` | 8/30 | 26.67% | 1509.1 |
 | `Qwen/Qwen3-14B` | `qwen14b_cispo_bayesplug` | 8/30 | 26.67% | 1346.1 |
+
+### Suite 4: Zero-Shot Cross-Domain OOD Transfer (`GPQA-Diamond`, 14-Discipline `MMLU-Pro`, `ARC-Challenge`, `AIME 2025 @ 2,048`, $n=1,148$)
+
+| Model | Arm | `GPQA-Diamond` (198) | `MMLU-Pro` 14-Disc (420) | `ARC-Challenge` (500) | `AIME 2025` @2048 (30) | **Combined OOD (1,148)** | Mean Tok |
+|---|---|---:|---:|---:|---:|---:|---:|
+| `Qwen3-8B` | `qwen8b_base` | 11.11% (492.4t) | 46.19% (382.0t) | 92.20% (189.9t) | 16.67% (1578.5t) | **59.41%** | 348.7 |
+| `Qwen3-8B` | `qwen8b_dapo_standalone` | 13.13% (491.2t) | 48.81% (376.3t) | 93.60% (188.5t) | 16.67% (1603.2t) | **61.32%** | 346.4 |
+| `Qwen3-8B` | `qwen8b_cispo_standalone` | 20.20% (474.8t) | 53.10% (316.6t) | 93.80% (125.8t) | 20.00% (1424.9t) | **64.29%** | 289.8 |
+| `Qwen3-8B` | `qwen8b_duet` | 17.17% (482.8t) | 51.43% (344.4t) | 93.60% (154.7t) | 16.67% (1557.7t) | **62.98%** | 317.4 |
+| `Qwen3-8B` | `qwen8b_dapo_bayesplug` | 30.30% (412.7t) | 56.43% (237.8t) | 94.80% (79.8t) | 20.00% (1068.3t) | **67.68%** | 220.9 |
+| `Qwen3-8B` | `qwen8b_cispo_bayesplug` | 19.19% (469.4t) | 55.95% (321.2t) | 94.00% (129.8t) | 13.33% (1438.0t) | **65.07%** | 292.6 |
+| `Qwen3-14B` | `qwen14b_base` | 14.65% (477.3t) | 54.76% (289.6t) | 95.80% (121.3t) | 20.00% (1653.1t) | **64.81%** | 284.3 |
+| `Qwen3-14B` | `qwen14b_dapo_standalone` | 20.71% (464.6t) | 57.86% (268.9t) | 95.80% (108.1t) | 16.67% (1592.4t) | **66.90%** | 267.2 |
+| `Qwen3-14B` | `qwen14b_cispo_standalone` | 18.69% (469.7t) | 57.62% (285.2t) | 95.60% (121.3t) | 13.33% (1558.1t) | **66.29%** | 278.9 |
+| `Qwen3-14B` | `qwen14b_duet` | 20.20% (464.6t) | 55.95% (275.9t) | 95.80% (113.7t) | 20.00% (1471.1t) | **66.20%** | 269.1 |
+| `Qwen3-14B` | `qwen14b_dapo_bayesplug` | 27.78% (416.4t) | 59.76% (219.3t) | 96.20% (80.1t) | 20.00% (1414.5t) | **69.08%** | 223.9 |
+| `Qwen3-14B` | `qwen14b_cispo_bayesplug` | 32.83% (382.3t) | 58.10% (195.7t) | 95.80% (72.1t) | 20.00% (1374.1t) | **69.16%** | 204.8 |
 
 ## Table 1E: Suite 2 Sparse Multi-Task Reasoning (`BBH`, 27 Tasks, `Qwen/Qwen3-1.7B`)
 

@@ -34,6 +34,8 @@ def load_frozen_arms(results_dir: Path) -> tuple[dict[str, dict[str, Any]], dict
     arms: dict[str, dict[str, Any]] = {}
     preds: dict[tuple[str, str], list[bool]] = {}
     for f_path in sorted(results_dir.glob("frozen_test*/frozen_test_summary.json")):
+        if f_path.parent.name.startswith("frozen_test_ood_"):
+            continue
         data = json.loads(f_path.read_text(encoding="utf-8"))
         for arm_name, arm_stats in data.get("arms", {}).items():
             arms[arm_name] = arm_stats
@@ -47,6 +49,15 @@ def load_frozen_arms(results_dir: Path) -> tuple[dict[str, dict[str, Any]], dict
                     preds[(arm, suite)] = [bool(r["correct"]) for r in rows]
                     break
     return arms, preds
+
+
+def load_ood_results(results_dir: Path) -> dict[str, dict[str, Any]]:
+    ood: dict[str, dict[str, Any]] = {}
+    for f_path in sorted(results_dir.glob("frozen_test_ood_*/frozen_test_summary.json")):
+        tag = f_path.parent.name.replace("frozen_test_ood_", "")
+        ood[tag] = json.loads(f_path.read_text(encoding="utf-8"))
+        ood[tag]["_dir"] = str(f_path.parent)
+    return ood
 
 
 def get_combined_preds(preds: dict[tuple[str, str], list[bool]], arm: str) -> list[bool] | None:
@@ -822,6 +833,86 @@ def generate_figures(results_dir: Path, figures_dir: Path) -> None:
         fig.savefig(figures_dir / "fig6_multifamily_generalization.png", bbox_inches="tight")
         plt.close(fig)
 
+    # ------------------------------------------------------------------
+    # Figure 8: Zero-Shot Cross-Domain OOD Transfer (GPQA, MMLU-Pro 14-Disc, ARC-C, AIME25)
+    # ------------------------------------------------------------------
+    ood = load_ood_results(results_dir)
+    if "qwen8b" in ood and "qwen14b" in ood:
+        from collections import defaultdict
+
+        fig, axes = plt.subplots(1, 2, figsize=(14.4, 5.1), gridspec_kw={"width_ratios": [1.18, 1.0]})
+
+        # Panel A: Grouped bar comparison on GPQA-Diamond, MMLU-Pro, and Combined OOD (n=1,148) for 8B & 14B
+        groups = [
+            ("8B\nGPQA-Dia.", "qwen8b", "gpqa_diamond"),
+            ("14B\nGPQA-Dia.", "qwen14b", "gpqa_diamond"),
+            ("8B\nMMLU-Pro", "qwen8b", "mmlu_pro"),
+            ("14B\nMMLU-Pro", "qwen14b", "mmlu_pro"),
+            ("8B OOD\nCombined", "qwen8b", "combined"),
+            ("14B OOD\nCombined", "qwen14b", "combined"),
+        ]
+        gx = np.arange(len(groups))
+        gw = 0.16
+        b_v, d_v, c_v, du_v, bp_v, bp_lbl = [], [], [], [], [], []
+        for _, tag, metric in groups:
+            a = ood[tag]["arms"]
+            b_v.append(100.0 * a[f"{tag}_base"][metric]["accuracy"])
+            d_v.append(100.0 * a[f"{tag}_dapo_standalone"][metric]["accuracy"])
+            c_v.append(100.0 * a[f"{tag}_cispo_standalone"][metric]["accuracy"])
+            du_v.append(100.0 * a[f"{tag}_duet"][metric]["accuracy"])
+            v1 = 100.0 * a[f"{tag}_dapo_bayesplug"][metric]["accuracy"]
+            v2 = 100.0 * a[f"{tag}_cispo_bayesplug"][metric]["accuracy"]
+            best = max(v1, v2)
+            bp_v.append(best)
+            bp_lbl.append(f"{best:.1f}%\n(+{best - b_v[-1]:.1f})")
+
+        axes[0].bar(gx - 2 * gw, b_v, gw, label="Base LLM", color="#BDC3C7", edgecolor="#2C3E50", linewidth=0.65)
+        axes[0].bar(gx - 1 * gw, d_v, gw, label="DAPO Standalone", color="#C0392B", edgecolor="#641E16", linewidth=0.65)
+        axes[0].bar(gx + 0 * gw, c_v, gw, label="CISPO Standalone", color="#5D6D7E", edgecolor="#1B2631", linewidth=0.65)
+        axes[0].bar(gx + 1 * gw, du_v, gw, label="DUET (2026)", color="#E67E22", edgecolor="#935116", linewidth=0.65)
+        axes[0].bar(gx + 2 * gw, bp_v, gw, label="+ BayesPlug (Ours)", color="#0EA5A4", edgecolor="#085F5E", linewidth=0.85)
+        for xi, bv, bl in zip(gx, bp_v, bp_lbl):
+            axes[0].text(xi + 2 * gw, bv + 0.9, bl, ha="center", va="bottom", fontsize=7.0, fontweight="bold", color="#085F5E")
+        axes[0].set_xticks(gx)
+        axes[0].set_xticklabels([g[0] for g in groups], fontsize=8.4)
+        axes[0].set_ylim(0, 82)
+        axes[0].set_ylabel("Zero-Shot Untouched OOD Accuracy (%)")
+        axes[0].set_title("A. Zero-Shot Cross-Domain Transfer (Math RLVR → 4 Unseen Benchmarks)")
+        axes[0].legend(loc="upper left", fontsize=7.5, ncol=3, frameon=True)
+
+        # Panel B: 14-Discipline MMLU-Pro Zero-Shot Transfer Delta (+BayesPlug - Base) for 8B & 14B
+        def _cat_accs(tag: str, arm: str) -> dict[str, float]:
+            rows = load_jsonl(Path(ood[tag]["_dir"]) / f"{arm}_mmlu_pro_preds.jsonl")
+            by_c: dict[str, list[int]] = defaultdict(list)
+            for r in rows:
+                by_c[r["task_id"].split("/")[-1]].append(int(r["correct"]))
+            return {c: 100.0 * sum(v) / len(v) for c, v in by_c.items()}
+
+        c8_b = _cat_accs("qwen8b", "qwen8b_base")
+        c8_bp = _cat_accs("qwen8b", "qwen8b_dapo_bayesplug")
+        c14_b = _cat_accs("qwen14b", "qwen14b_base")
+        c14_bp = _cat_accs("qwen14b", "qwen14b_dapo_bayesplug")
+
+        cats = sorted(c8_b.keys(), key=lambda c: ((c8_bp[c] - c8_b[c]) + (c14_bp[c] - c14_b[c])) / 2.0)
+        d8 = [c8_bp[c] - c8_b[c] for c in cats]
+        d14 = [c14_bp[c] - c14_b[c] for c in cats]
+        cy = np.arange(len(cats))
+        ch = 0.36
+        axes[1].barh(cy + ch / 2, d8, ch, color="#1F6FEB", edgecolor="#0D3B8E", linewidth=0.65, label="Qwen3-8B (+BP vs Base, 13/14 ≥ Base)")
+        axes[1].barh(cy - ch / 2, d14, ch, color="#0EA5A4", edgecolor="#085F5E", linewidth=0.65, label="Qwen3-14B (+BP vs Base, 12/14 ≥ Base)")
+        axes[1].axvline(0.0, color="#2C3E50", linewidth=0.9)
+        pretty_cats = [c.replace("_", " ").title() for c in cats]
+        axes[1].set_yticks(cy)
+        axes[1].set_yticklabels(pretty_cats, fontsize=8.0)
+        axes[1].set_xlim(-9.5, 27.5)
+        axes[1].set_xlabel("Zero-Shot MMLU-Pro Accuracy Delta vs. Base (percentage points)")
+        axes[1].set_title("B. 14-Discipline MMLU-Pro Zero-Shot Transfer (No Catastrophic Forgetting)")
+        axes[1].legend(loc="lower right", fontsize=7.3, frameon=True)
+
+        fig.tight_layout(w_pad=2.0)
+        fig.savefig(figures_dir / "fig7_crossdomain_ood_transfer.png", bbox_inches="tight")
+        plt.close(fig)
+
 
 def build_markdown_report(results_dir: Path) -> str:
     runs = load_runs(results_dir)
@@ -1025,6 +1116,44 @@ def build_markdown_report(results_dir: Path) -> str:
             f"| {title} | `{suite}` | {mc['delta_pp']:+.2f} | [{ci['ci_low_pp']:+.2f}, {ci['ci_high_pp']:+.2f}] | {fmt_p(mc['mcnemar_p'])} |"
         )
 
+    # Append Suite 4 Diverse Cross-Domain OOD Exact Paired McNemar Rows
+    ood = load_ood_results(results_dir)
+    ood_stat_specs = [
+        ("qwen8b", "Qwen3-8B OOD: DAPO + BayesPlug vs Base", "qwen8b_dapo_bayesplug", "qwen8b_base", "gpqa_diamond"),
+        ("qwen8b", "Qwen3-8B OOD: DAPO + BayesPlug vs Base", "qwen8b_dapo_bayesplug", "qwen8b_base", "mmlu_pro"),
+        ("qwen8b", "Qwen3-8B OOD: DAPO + BayesPlug vs Base", "qwen8b_dapo_bayesplug", "qwen8b_base", "arc_challenge"),
+        ("qwen8b", "Qwen3-8B OOD: DAPO + BayesPlug vs Base", "qwen8b_dapo_bayesplug", "qwen8b_base", "combined"),
+        ("qwen8b", "Qwen3-8B OOD: DAPO + BayesPlug vs DAPO Standalone", "qwen8b_dapo_bayesplug", "qwen8b_dapo_standalone", "gpqa_diamond"),
+        ("qwen8b", "Qwen3-8B OOD: DAPO + BayesPlug vs DAPO Standalone", "qwen8b_dapo_bayesplug", "qwen8b_dapo_standalone", "mmlu_pro"),
+        ("qwen8b", "Qwen3-8B OOD: DAPO + BayesPlug vs DAPO Standalone", "qwen8b_dapo_bayesplug", "qwen8b_dapo_standalone", "combined"),
+        ("qwen8b", "Qwen3-8B OOD: DAPO + BayesPlug vs CISPO Standalone", "qwen8b_dapo_bayesplug", "qwen8b_cispo_standalone", "gpqa_diamond"),
+        ("qwen8b", "Qwen3-8B OOD: DAPO + BayesPlug vs CISPO Standalone", "qwen8b_dapo_bayesplug", "qwen8b_cispo_standalone", "combined"),
+        ("qwen8b", "Qwen3-8B OOD: DAPO + BayesPlug vs DUET (2026)", "qwen8b_dapo_bayesplug", "qwen8b_duet", "gpqa_diamond"),
+        ("qwen8b", "Qwen3-8B OOD: DAPO + BayesPlug vs DUET (2026)", "qwen8b_dapo_bayesplug", "qwen8b_duet", "mmlu_pro"),
+        ("qwen8b", "Qwen3-8B OOD: DAPO + BayesPlug vs DUET (2026)", "qwen8b_dapo_bayesplug", "qwen8b_duet", "combined"),
+        ("qwen14b", "Qwen3-14B OOD: CISPO + BayesPlug vs Base", "qwen14b_cispo_bayesplug", "qwen14b_base", "gpqa_diamond"),
+        ("qwen14b", "Qwen3-14B OOD: CISPO + BayesPlug vs Base", "qwen14b_cispo_bayesplug", "qwen14b_base", "combined"),
+        ("qwen14b", "Qwen3-14B OOD: CISPO + BayesPlug vs DAPO Standalone", "qwen14b_cispo_bayesplug", "qwen14b_dapo_standalone", "gpqa_diamond"),
+        ("qwen14b", "Qwen3-14B OOD: CISPO + BayesPlug vs DAPO Standalone", "qwen14b_cispo_bayesplug", "qwen14b_dapo_standalone", "combined"),
+        ("qwen14b", "Qwen3-14B OOD: CISPO + BayesPlug vs CISPO Standalone", "qwen14b_cispo_bayesplug", "qwen14b_cispo_standalone", "gpqa_diamond"),
+        ("qwen14b", "Qwen3-14B OOD: CISPO + BayesPlug vs CISPO Standalone", "qwen14b_cispo_bayesplug", "qwen14b_cispo_standalone", "combined"),
+        ("qwen14b", "Qwen3-14B OOD: CISPO + BayesPlug vs DUET (2026)", "qwen14b_cispo_bayesplug", "qwen14b_duet", "gpqa_diamond"),
+        ("qwen14b", "Qwen3-14B OOD: CISPO + BayesPlug vs DUET (2026)", "qwen14b_cispo_bayesplug", "qwen14b_duet", "combined"),
+        ("qwen14b", "Qwen3-14B OOD: DAPO + BayesPlug vs Base", "qwen14b_dapo_bayesplug", "qwen14b_base", "mmlu_pro"),
+        ("qwen14b", "Qwen3-14B OOD: DAPO + BayesPlug vs Base", "qwen14b_dapo_bayesplug", "qwen14b_base", "combined"),
+        ("qwen14b", "Qwen3-14B OOD: DAPO + BayesPlug vs DUET (2026)", "qwen14b_dapo_bayesplug", "qwen14b_duet", "mmlu_pro"),
+        ("qwen14b", "Qwen3-14B OOD: DAPO + BayesPlug vs DUET (2026)", "qwen14b_dapo_bayesplug", "qwen14b_duet", "combined"),
+    ]
+    for tag, title, m_arm, b_arm, suite in ood_stat_specs:
+        if tag not in ood:
+            continue
+        ps = ood[tag].get("paired_stats", {}).get(f"{m_arm}_vs_{b_arm}", {}).get(suite)
+        if not ps:
+            continue
+        lines.append(
+            f"| {title} | `{suite}` | {ps['delta_pp']:+.2f} | [{ps['ci_low_pp']:+.2f}, {ps['ci_high_pp']:+.2f}] | {fmt_p(ps['mcnemar_p'])} |"
+        )
+
     # Table 1C: Complete 3-Seed Confirmation
     lines.append("\n## Table 1C: Complete 3-Seed Confirmation (`Qwen/Qwen3-1.7B`, Matched ~120k Tok)\n")
     lines.append("| Host & Arm | Seed 42 (M500 / GSM / Comb) | Seed 7 (M500 / GSM / Comb) | Seed 123 (M500 / GSM / Comb) | MATH-500 Mean ± Std | Combined Mean ± Std |")
@@ -1203,6 +1332,28 @@ def build_markdown_report(results_dir: Path) -> str:
                 lines.append(
                     f"| `{mname}` | `{arm_k}` | {astats['correct']}/{astats['n']} | "
                     f"{100.0*astats['accuracy']:.2f}% | {astats['mean_tokens']:.1f} |"
+                )
+
+    # Table 1H: Suite 4 Diverse Cross-Domain Zero-Shot OOD Transfer (GPQA-Diamond, MMLU-Pro 14-Disc, ARC-Challenge, AIME 2025)
+    if ood:
+        lines.append("\n### Suite 4: Zero-Shot Cross-Domain OOD Transfer (`GPQA-Diamond`, 14-Discipline `MMLU-Pro`, `ARC-Challenge`, `AIME 2025 @ 2,048`, $n=1,148$)\n")
+        lines.append("| Model | Arm | `GPQA-Diamond` (198) | `MMLU-Pro` 14-Disc (420) | `ARC-Challenge` (500) | `AIME 2025` @2048 (30) | **Combined OOD (1,148)** | Mean Tok |")
+        lines.append("|---|---|---:|---:|---:|---:|---:|---:|")
+        for tag, mlabel in [("qwen8b", "`Qwen3-8B`"), ("qwen14b", "`Qwen3-14B`")]:
+            if tag not in ood:
+                continue
+            for ak, av in ood[tag]["arms"].items():
+                g = av["gpqa_diamond"]
+                mp = av["mmlu_pro"]
+                ar = av["arc_challenge"]
+                a25 = av["aime25"]
+                cb = av["combined"]
+                lines.append(
+                    f"| {mlabel} | `{ak}` | {100*g['accuracy']:.2f}% ({g['mean_tokens']:.1f}t) | "
+                    f"{100*mp['accuracy']:.2f}% ({mp['mean_tokens']:.1f}t) | "
+                    f"{100*ar['accuracy']:.2f}% ({ar['mean_tokens']:.1f}t) | "
+                    f"{100*a25['accuracy']:.2f}% ({a25['mean_tokens']:.1f}t) | "
+                    f"**{100*cb['accuracy']:.2f}%** | {cb['mean_tokens']:.1f} |"
                 )
 
     # Table 1E: Suite 2 BBH (27 Tasks, Seen vs Unseen)

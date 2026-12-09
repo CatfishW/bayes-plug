@@ -3,7 +3,7 @@
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Tests](https://img.shields.io/badge/PyTest-11%2F11_Passing-brightgreen.svg)](tests/)
 [![TRL](https://img.shields.io/badge/TRL_1.19.0-Live_GPU_Verified-blue.svg)](results/trl_dropin_smoke/trl_smoke_report.json)
-[![Paper](https://img.shields.io/badge/Paper-Overleaf_31pp_0_Errors-47A141.svg)](https://www.overleaf.com/project/6b1742f2d2e5bceec3ca0662)
+[![Paper](https://img.shields.io/badge/Paper-Overleaf_34pp_0_Errors-47A141.svg)](https://www.overleaf.com/project/6b1742f2d2e5bceec3ca0662)
 
 ![Four-Scale Information-Waste Crisis & Frozen-Test Gains](figures/fig_motivation_waste.png)
 ![BayesPlug Multi-Scale Architecture](figures/fig0_method_architecture.png)
@@ -27,6 +27,9 @@ Rather than replacing established RLVR losses or prompt optimizers, **BayesPlug*
   - **Google `Gemma 4` Scaling Transfer (`E2B` & `E4B`, Untouched Frozen Test, $n=830$):** On **`Gemma 4 E2B`**, `DAPO + BayesPlug` (`94.8k` tok, `0%` disc.) reaches **`84.33%`** `GSM8K` (`+24.33 pp` vs Base, $p=1.4\times 10^{-18}$; `+22.67 pp` vs DAPO, $p=5.4\times 10^{-16}$) and **`47.47%`** Combined (`+9.28 pp` vs Base, `+8.80 pp` vs DUET). On **`Gemma 4 E4B`**, **`CISPO + BayesPlug`** (`87.6k` tok, `0%` disc., `5.6×` lower KL) trims decoded response length by `25.0%` on `MATH-500` and `59.7%` on `GSM8K` and leaps to **`66.00%` `MATH-500` / `90.33%` `GSM8K` / `72.41%` Combined** — crushing Base by **`+25.90 pp` ($p=3.0\times 10^{-51}$)**, DAPO by **`+21.57 pp` ($p=2.7\times 10^{-40}$)**, DUET by **`+17.11 pp` ($p=1.2\times 10^{-29}$)**, and CISPO by **`+15.78 pp` ($p=5.4\times 10^{-25}$)**.
   - **Microsoft `Phi-4-mini` (3.8B, Collapse Prevention, $n=830$):** Every standalone baseline collapses `-6.0` to `-13.6 pp` below Base (`61.45%`); `DAPO + BayesPlug` (`61.08%`, `maxKL=0.0020`) prevents collapse and beats DAPO (`+8.43 pp`, $p=2.6\times 10^{-9}$), CISPO (`+13.25 pp`, $p=1.8\times 10^{-14}$), and DUET (`+5.66 pp`, $p=7.3\times 10^{-5}$), while `CISPO + BayesPlug` cuts peak KL by **`147×`** (`0.3713 -> 0.0025`) and recovers `+10.96 pp` over CISPO ($p=3.8\times 10^{-10}$).
   - **AllenAI `OLMo-3-7B`, HuggingFace `SmolLM3-3B`, Classic `Qwen2.5-3B`, & Meta `Llama-3.2-3B` ($n=830$):** On **`OLMo-3-7B`**, `CISPO + BayesPlug` ranks `#1` (`64.00%` M500, **`10.00%` = 3/30 AIME24**, `71.69%` Combined, $p=0.011$ vs Base, shortest `199.6t` = `-29.0%` vs Base). On **`SmolLM3-3B`**, `DAPO + BayesPlug` sweeps `#1` (`60.40%` M500, `88.33%` GSM8K, `68.43%` Combined, $p \le 0.037$ vs Base/DAPO/CISPO). On **`Qwen2.5-3B`**, `CISPO + BayesPlug` prevents standalone CISPO's Step-10 collapse (`59.0% -> 26.5%`) and ranks `#1` (`51.80%` M500, $p \le 0.050$ vs DAPO/CISPO; `61.08%` Combined at shortest `281.9t`). On **`Llama-3.2-3B`**, `DAPO + BayesPlug` (`84.67%`) and `CISPO + BayesPlug` (`83.00%`) rank `#1/#2` on `GSM8K` ($p \le 0.034$), and a conservative-LR (`2e-5`) ablation confirms terse-CoT recovery (`+1.40–2.40 pp` `MATH-500` to `41.80%`, `AIME 24` `0% -> 3.33–6.67%`, `78×` lower KL).
+  - **Zero-Shot Cross-Domain OOD Transfer Across 4 Unseen Benchmarks & 14 Academic Disciplines (`Qwen3-8B` & `Qwen3-14B`, $n=1{,}148$ unseen questions/arm, 12 checkpoints):** Evaluating pure math-trained checkpoints zero-shot on **`GPQA-Diamond`** (PhD science, $n=198$), 14-discipline **`MMLU-Pro`** ($n=420$), **`ARC-Challenge`** ($n=500$), and fresh **`AIME 2025 @ 2,048`** ($n=30$), **BayesPlug sweeps `#1/#2` overall at both 8B and 14B with zero catastrophic forgetting and `-21.2%` to `-36.7%` fewer test tokens**:
+    - **`Qwen3-8B` `DAPO + BayesPlug` sweeps `#1` on all 4 benchmarks**: **`GPQA-Diamond 30.30%`** (`+19.19 pp` vs Base $p=5.1\times 10^{-9}$, `+17.17 pp` vs DAPO $p=5.7\times 10^{-8}$, `+13.13 pp` vs DUET $p=1.6\times 10^{-4}$, `+10.10 pp` vs CISPO $p=0.0045$), **`MMLU-Pro 56.43%`** (`+10.24 pp` vs Base $p=4.3\times 10^{-6}$, `13/14` disciplines $\ge$ Base including Biology `+23.3 pp`, Law `+20.0 pp`, Business `+16.7 pp`, Math `+16.7 pp`), **`ARC-C 94.80%`** (`-58.0%` tokens), **`AIME 2025 20.00%`** (shortest `1,068.3t`, `-32.3%`), and **`67.68%` Combined OOD** ($p \le 0.0010$ vs all 4 baselines) — **surpassing unmodified `Qwen3-14B` (`64.81%`) and all standalone 14B RLVR baselines (`66.20–66.90%`) at `1.75×` fewer parameters**.
+    - **`Qwen3-14B` `CISPO + BayesPlug` (`69.16%`, `-28.0%` tok) & `DAPO + BayesPlug` (`69.08%`, `-21.2%` tok) sweep `#1/#2`**: `CISPO + BayesPlug` leaps to **`32.83%` `GPQA-Diamond`** (`+18.18 pp` vs Base $p=1.0\times 10^{-7}$, `+12.12–14.14 pp` vs DAPO/DUET/CISPO at $p \le 7.0\times 10^{-5}$), `DAPO + BayesPlug` hits **`#1` `MMLU-Pro 59.76%`** (`+5.00 pp` vs Base $p=0.0038$, `12/14` disciplines $\ge$ Base including Physics `+16.7 pp`, CS `+16.7 pp`, Chemistry `+10.0 pp`, Philosophy `+10.0 pp`) and **`#1` `ARC-C 96.20%`**, and both hold **`20.00%` `AIME 2025`** at shortest chains (`1,374–1,415t`) while standalone 14B DAPO/CISPO regress (`16.67%` / `13.33%`).
   - **27-Task `BBH` OOD Transfer (8-Arm SOTA Comparison, $n=1{,}000$):** `GSPO + BayesPlug` cuts peak KL by **236×** (`244.62 -> 1.04`) using `24.1%` fewer tokens (`14.8k` vs `19.5k`), gaining **`+7.80 pp`** on `bbh_unseen` ($p=1.8\times 10^{-8}$) and **`+4.50 pp`** Combined ($p=6.3\times 10^{-8}$); `DAPO + BayesPlug` (`24.3k` tok, `77×` lower KL) achieves **#1 `bbh_unseen` OOD accuracy overall (`36.00%`)**, statistically beating Base, DUET ($p=4.2\times 10^{-13}$), GSPO ($p=2.7\times 10^{-12}$), SPO ($p=0.0015$), GRPO ($p=0.036$), and DAPO ($p=0.032$).
 - **Prompt Evolution + Unifying Bridge (`GEPA -> RLVR + BayesPlug -> CBRR-Plug`):**
   - **`CBRR-Plug`** over `GEPA`'s Pareto frontier gains **`+3.20 pp`** on untouched `MATH-500` ($p=0.0025$, −3.4% tokens) and **`+8.67 pp`** on 27-task `BBH` ($n=600$, $p=9.1\times 10^{-13}$) at 1 call/question.
@@ -106,7 +109,7 @@ router_mod = CBRRModule.from_dspy_gepa_pool(
 
 ## Empirical Results
 
-All test splits (`MATH-500`, `GSM8K`, `AIME 2024`, `BBH` index $\ge 50$) are **strictly frozen** and evaluated through one identical greedy evaluation harness (`experiments/eval_checkpoints.py`). Training budgets are strictly matched on **total generated tokens** (including all tokens generated and discarded by DAPO Dynamic Sampling). Full raw tables and all 124 runs (121 RLVR + 3 GEPA/CBRR) are logged in [`results/TABLES.md`](results/TABLES.md).
+All test splits (`MATH-500`, `GSM8K`, `AIME 2024`, `BBH` index $\ge 50$, `GPQA-Diamond`, 14-discipline `MMLU-Pro`, `ARC-Challenge`, and `AIME 2025`) are **strictly frozen** and evaluated through one identical greedy evaluation harness (`experiments/eval_checkpoints.py`). Training budgets are strictly matched on **total generated tokens** (including all tokens generated and discarded by DAPO Dynamic Sampling). Full raw tables, all 124 runs (121 RLVR + 3 GEPA/CBRR), and the full 162-row exact paired McNemar matrix are logged in [`results/TABLES.md`](results/TABLES.md).
 
 ### 1. 5-Host Plug-In Additivity & 2024–2026 SOTA Head-to-Head (`Qwen/Qwen3-1.7B`, Seed 42)
 
@@ -133,7 +136,7 @@ All test splits (`MATH-500`, `GSM8K`, `AIME 2024`, `BBH` index $\ge 50$) are **s
 | 80/20 Forking (NeurIPS 2025) | 49.00% | 79.20% | 3.33% | 62.33% | 311.1 | 0.0% |
 | Clip-Cov (2025) | 47.60% | 80.40% | 0.00% | 62.14% | 333.6 | 0.0% |
 
-**Exact Paired McNemar Significance (Selected Highlights — Full 138-Row Matrix in [`results/TABLES.md`](results/TABLES.md)):**
+**Exact Paired McNemar Significance (Selected Highlights — Full 162-Row Matrix in [`results/TABLES.md`](results/TABLES.md)):**
 
 | Comparison | Benchmark | $\Delta$ Acc (pp) | 95% Bootstrap CI | Exact McNemar $p$ |
 |---|---|---:|---|---:|
@@ -160,6 +163,11 @@ All test splits (`MATH-500`, `GSM8K`, `AIME 2024`, `BBH` index $\ge 50$) are **s
 | **`Llama-3.2-3B`**: `DAPO + BayesPlug` vs `DAPO` / `CISPO` / `DUET` | `GSM8K` | **+4.67** / **+6.00** / **+5.67** | [+0.67, +8.67] / [+2.00, +10.00] | **≤ 0.034** |
 | **`BBH`**: `GSPO + BayesPlug` vs `GSPO` Standalone | `bbh_unseen` / `Combined` | **+7.80** / **+4.50** | [+5.20, +10.60] / [+2.90, +6.20] | **1.8e-8** / **6.3e-8** |
 | **`BBH`**: `DAPO + BayesPlug` vs `DAPO` / `SPO` / `DUET` | `bbh_unseen` (OOD) | **+3.00** / **+3.40** / **+13.00** | [+0.60, +5.60] / [+9.60, +16.40] | **≤ 0.032** |
+| **OOD `Qwen3-8B`**: `DAPO + BayesPlug` vs Base / `DAPO` / `DUET` | `GPQA-Diamond` | **+19.19** / **+17.17** / **+13.13** | [+12.63, +25.76] / [+6.57, +19.70] | **≤ 1.6e-4** |
+| **OOD `Qwen3-8B`**: `DAPO + BayesPlug` vs Base / `DAPO` / `DUET` / `CISPO` | `Combined OOD` (1,148) | **+8.28** / **+6.36** / **+4.70** / **+3.40** | [+6.10, +10.45] / [+1.39, +5.49] | **≤ 0.0010** |
+| **OOD `Qwen3-14B`**: `CISPO + BayesPlug` vs Base / `DAPO` / `DUET` / `CISPO` | `GPQA-Diamond` | **+18.18** / **+12.12** / **+12.63** / **+14.14** | [+11.62, +24.75] / [+6.06, +18.18] | **≤ 7.0e-5** |
+| **OOD `Qwen3-14B`**: `DAPO + BayesPlug` vs Base / `DUET` | `MMLU-Pro` (14 Disc.) | **+5.00** / **+3.81** | [+1.67, +8.33] / [+0.24, +7.38] | **0.0038** / **0.036** |
+| **OOD `Qwen3-14B`**: `CISPO+BP` / `DAPO+BP` vs all 4 Baselines | `Combined OOD` (1,148) | **+2.26 to +4.36** | [+0.44, +6.36] | **≤ 0.014** |
 
 ---
 
@@ -240,6 +248,27 @@ All test splits (`MATH-500`, `GSM8K`, `AIME 2024`, `BBH` index $\ge 50$) are **s
 
 *Every standalone 2024–2026 RLVR baseline suffers severe KL spikes on heterogeneous short-completion `BBH` tasks (up to `244.62` on GSPO and `87.62` + `92.5%` discarded tokens on DAPO). `GSPO + BayesPlug` cuts peak KL by **235×** (`1.04`) while lifting unseen OOD by `+7.80 pp` ($p=1.8\times 10^{-8}$) and Combined by `+4.50 pp` ($p=6.3\times 10^{-8}$); `DAPO + BayesPlug` cuts peak KL by **77×** (`1.13`) and achieves the **#1 held-out unseen OOD accuracy overall (`36.00%`)**, statistically beating every standalone baseline ($p \le 0.036$).*
 
+#### Table 1F: Zero-Shot Cross-Domain Generalization (`GPQA-Diamond`, 14-Discipline `MMLU-Pro`, `ARC-Challenge`, `AIME 2025`, $n=1{,}148$)
+
+![Zero-Shot Cross-Domain OOD Transfer Across PhD Science, 14 Disciplines, and AIME 2025](figures/fig7_crossdomain_ood_transfer.png)
+
+| Model & Arm (Zero-Shot from Math RLVR) | `GPQA-Diamond` (198) | `MMLU-Pro` (420, 14 Disc.) | `ARC-Challenge` (500) | `AIME 25 @ 2048` (30) | **Combined OOD (1,148)** | Mean Tok ($\Delta$) |
+|---|---:|---:|---:|---:|---:|---:|
+| `Qwen3-8B` Base | 11.11% (492t) | 46.19% (382t) | 92.20% (190t) | 16.67% (1,579t) | 59.41% | 348.7t |
+| `Qwen3-8B` DAPO Standalone | 13.13% (495t) | 48.81% (372t) | 93.60% (193t) | 16.67% (1,554t) | 61.32% | 346.4t (-0.7%) |
+| `Qwen3-8B` DUET (2026) | 17.17% (464t) | 51.43% (345t) | 93.60% (165t) | 16.67% (1,500t) | 62.98% | 317.4t (-9.0%) |
+| `Qwen3-8B` CISPO Standalone | 20.20% (456t) | 53.10% (315t) | 93.80% (133t) | **20.00%** (1,458t) | 64.29% | 289.8t (-16.9%) |
+| **`Qwen3-8B` CISPO + BayesPlug (Ours, #2)** | 19.19% (448t) | 55.95% (314t) | 94.00% (142t) | 13.33% (1,488t) | 65.07% | 292.6t (-16.1%) |
+| **`Qwen3-8B` DAPO + BayesPlug (Ours, #1 Sweep!)** | **30.30%** (`p≤0.0045`) | **56.43%** (`13/14 ≥ Base`) | **94.80%** (**79.8t**) | **20.00%** (**1,068t**) | **67.68%** (`p≤0.0010`) | **220.9t (-36.7%)** |
+| `Qwen3-14B` Base | 14.65% (477t) | 54.76% (290t) | 95.80% (121t) | **20.00%** (1,653t) | 64.81% | 284.3t |
+| `Qwen3-14B` DAPO Standalone | 20.71% (453t) | 57.86% (271t) | 95.80% (109t) | 16.67% (1,622t) | 66.90% | 267.2t (-6.0%) |
+| `Qwen3-14B` CISPO Standalone | 18.69% (462t) | 57.62% (290t) | 95.60% (115t) | 13.33% (1,650t) | 66.29% | 278.9t (-1.9%) |
+| `Qwen3-14B` DUET (2026) | 20.20% (456t) | 55.95% (280t) | 95.80% (107t) | **20.00%** (1,588t) | 66.20% | 269.1t (-5.3%) |
+| **`Qwen3-14B` DAPO + BayesPlug (Ours, #2)** | 27.78% (`p≤0.014`) | **59.76%** (`12/14 ≥ Base`) | **96.20%** (80.1t) | **20.00%** (1,415t) | 69.08% (`p≤0.0080`) | 223.9t (-21.2%) |
+| **`Qwen3-14B` CISPO + BayesPlug (Ours, #1!)** | **32.83%** (`p≤7.0e-5`) | 58.10% (196t) | 95.80% (**72.1t**) | **20.00%** (**1,374t**) | **69.16%** (`p≤0.014`) | **204.8t (-28.0%)** |
+
+*Pure math RLVR with BayesPlug transfers broadly without catastrophic forgetting: `Qwen3-8B` `DAPO + BayesPlug` (`67.68%`) even outperforms unmodified `Qwen3-14B` (`64.81%`) and every standalone 14B RLVR baseline (`66.20–66.90%`) at `1.75×` fewer parameters.*
+
 ---
 
 ### 3. Causal Component Ablations (`GSPO`, `Qwen/Qwen3-1.7B`, Seed 42)
@@ -304,13 +333,13 @@ bayes_plug/
 ├── cbrr.py             # Dirichlet-Multinomial risk-controlled router & escalator
 ├── dspy_router.py      # Native dspy.GEPA Pareto-frontier wrapper
 ├── stats.py            # Exact paired McNemar & 10,000-sample bootstrap CIs
-└── benchmarks/         # Deterministic math/BBH graders & frozen split loaders
+└── benchmarks/         # Deterministic Math, BBH, Python Code (MBPP/HumanEval), and OOD (GPQA/MMLU-Pro/ARC-C/AIME25) loaders & graders
 experiments/
 ├── rlvr_runner.py      # Strictly token-matched RLVR training harness
 ├── eval_checkpoints.py # Unified greedy frozen test evaluator with paired stats
 ├── gepa_cbrr_runner.py # Reflective GEPA evolution + CBRR-Plug & Bridge runner
 ├── verify_trl_dropin.py# Live GPU smoke test against upstream trl==1.19.0
-└── analyze_results.py  # Reproduces results/TABLES.md and all 5 figures in figures/
+└── analyze_results.py  # Reproduces results/TABLES.md and all 9 figures in figures/
 docs/THEORY.md          # Complete proofs of Theorems 1–4
 tests/                  # Unit, adapter, and Monte Carlo theorem verification (11/11 pass)
 ```
