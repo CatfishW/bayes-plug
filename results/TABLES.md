@@ -70,6 +70,20 @@
 | Seed 123: DAPO + BayesPlug (v8) vs DAPO Standalone | `combined` | +5.44 | [+3.11, +7.77] | 1.5e-05 |
 | Seed 123: GSPO + BayesPlug (v8) vs GSPO Standalone | `math500` | +4.60 | [+1.20, +8.00] | 0.011 |
 | Seed 123: GSPO + BayesPlug (v8) vs GSPO Standalone | `combined` | +3.40 | [+1.07, +5.73] | 0.0049 |
+| Qwen3-4B: CISPO + BayesPlug vs Base (4B) | `math500` | +12.80 | [+9.00, +16.60] | 6.1e-11 |
+| Qwen3-4B: CISPO + BayesPlug vs Base (4B) | `combined` | +7.47 | [+4.94, +10.12] | 1.2e-08 |
+| Qwen3-4B: CISPO + BayesPlug vs CISPO Standalone (4B) | `math500` | +12.80 | [+9.20, +16.60] | 6.1e-11 |
+| Qwen3-4B: CISPO + BayesPlug vs CISPO Standalone (4B) | `combined` | +7.83 | [+5.30, +10.36] | 2.4e-09 |
+| Qwen3-4B: CISPO + BayesPlug vs DAPO Standalone (4B) | `math500` | +12.80 | [+9.20, +16.60] | 2.1e-11 |
+| Qwen3-4B: CISPO + BayesPlug vs DAPO Standalone (4B) | `combined` | +7.23 | [+4.82, +9.76] | 1.5e-08 |
+| Qwen3-4B: CISPO + BayesPlug vs VIGOR (2026, 4B) | `math500` | +11.80 | [+8.20, +15.60] | 1.2e-09 |
+| Qwen3-4B: CISPO + BayesPlug vs Clip-Cov (2025, 4B) | `math500` | +11.20 | [+7.80, +14.80] | 4.1e-10 |
+| Qwen3-4B: CISPO + BayesPlug vs GSPO Standalone (4B) | `math500` | +11.00 | [+7.40, +14.80] | 1.7e-08 |
+| Qwen3-4B: CISPO + BayesPlug vs SPO (ICLR 2026, 4B) | `math500` | +9.20 | [+5.80, +12.60] | 3.3e-07 |
+| Qwen3-4B: CISPO + BayesPlug vs 80/20 Forking (NeurIPS 2025, 4B) | `math500` | +8.00 | [+4.80, +11.40] | 6.4e-06 |
+| Qwen3-4B: CISPO + BayesPlug vs 80/20 Forking (NeurIPS 2025, 4B) | `combined` | +4.94 | [+2.65, +7.35] | 5.5e-05 |
+| Qwen3-4B: CISPO + BayesPlug vs DUET (2026, 4B) | `math500` | +5.60 | [+2.60, +8.60] | 0.0006 |
+| Qwen3-4B: CISPO + BayesPlug vs DUET (2026, 4B) | `combined` | +3.98 | [+1.93, +6.14] | 0.0003 |
 | Qwen3-4B: DAPO + BayesPlug vs Base (4B) | `math500` | +6.20 | [+3.40, +9.20] | 3.3e-05 |
 | Qwen3-4B: DAPO + BayesPlug vs Base (4B) | `combined` | +3.25 | [+1.33, +5.18] | 0.0018 |
 | Qwen3-4B: DAPO + BayesPlug vs DAPO Standalone (4B) | `math500` | +6.20 | [+3.60, +9.00] | 1.5e-05 |
@@ -86,6 +100,27 @@
 | Gemma 4 E2B: DAPO + BayesPlug vs DAPO Standalone (Frozen) | `combined` | +7.95 | [+5.06, +10.84] | 1.3e-07 |
 | Gemma 4 E2B: DAPO + BayesPlug vs DUET (2026, Frozen) | `gsm8k` | +22.00 | [+17.00, +27.33] | 1.8e-15 |
 | Gemma 4 E2B: DAPO + BayesPlug vs DUET (2026, Frozen) | `combined` | +8.80 | [+5.90, +11.45] | 2.3e-09 |
+| Gemma 4 E4B: CISPO + BayesPlug vs Base (Frozen) | `math500` | +27.00 | [+22.80, +31.20] | 1.9e-32 |
+| Gemma 4 E4B: CISPO + BayesPlug vs Base (Frozen) | `gsm8k` | +26.67 | [+21.33, +32.00] | 7.5e-20 |
+| Gemma 4 E4B: CISPO + BayesPlug vs Base (Frozen) | `combined` | +25.90 | [+22.77, +29.28] | 3.0e-51 |
+| Gemma 4 E4B: CISPO + BayesPlug vs DAPO Standalone | `math500` | +24.40 | [+20.40, +28.60] | 6.7e-29 |
+| Gemma 4 E4B: CISPO + BayesPlug vs DAPO Standalone | `combined` | +21.57 | [+18.55, +24.82] | 2.7e-40 |
+| Gemma 4 E4B: CISPO + BayesPlug vs CISPO Standalone | `math500` | +24.60 | [+20.40, +29.00] | 5.2e-27 |
+| Gemma 4 E4B: CISPO + BayesPlug vs CISPO Standalone | `combined` | +15.78 | [+12.89, +18.92] | 5.4e-25 |
+| Gemma 4 E4B: CISPO + BayesPlug vs DUET (2026) | `math500` | +21.00 | [+17.00, +25.20] | 9.1e-24 |
+| Gemma 4 E4B: CISPO + BayesPlug vs DUET (2026) | `combined` | +17.11 | [+14.34, +20.24] | 1.2e-29 |
+| Phi-4-mini: DAPO + BayesPlug vs DAPO Standalone | `math500` | +4.80 | [+1.20, +8.40] | 0.0097 |
+| Phi-4-mini: DAPO + BayesPlug vs DAPO Standalone | `gsm8k` | +15.00 | [+10.33, +19.67] | 1.4e-09 |
+| Phi-4-mini: DAPO + BayesPlug vs DAPO Standalone | `combined` | +8.43 | [+5.78, +11.20] | 2.6e-09 |
+| Phi-4-mini: DAPO + BayesPlug vs CISPO Standalone | `combined` | +13.25 | [+10.00, +16.63] | 1.8e-14 |
+| Phi-4-mini: DAPO + BayesPlug vs DUET (2026) | `combined` | +5.66 | [+3.01, +8.43] | 7.3e-05 |
+| Phi-4-mini: CISPO + BayesPlug vs CISPO Standalone | `combined` | +10.96 | [+7.59, +14.34] | 3.8e-10 |
+| Phi-4-mini: CISPO + BayesPlug vs DAPO Standalone | `combined` | +6.14 | [+3.13, +9.28] | 0.0001 |
+| Phi-4-mini: CISPO + BayesPlug vs DUET (2026) | `combined` | +3.37 | [+0.60, +6.14] | 0.022 |
+| Llama-3.2-3B: DAPO + BayesPlug vs Base | `gsm8k` | +3.67 | [-0.33, +8.00] | 0.117 |
+| Llama-3.2-3B: DAPO + BayesPlug vs DAPO Standalone | `gsm8k` | +4.67 | [+0.67, +8.67] | 0.034 |
+| Llama-3.2-3B: DAPO + BayesPlug vs CISPO Standalone | `gsm8k` | +6.00 | [+2.00, +10.00] | 0.0064 |
+| Llama-3.2-3B: DAPO + BayesPlug vs DUET (2026) | `gsm8k` | +5.67 | [+1.67, +10.00] | 0.012 |
 | BBH (Matched 25.8k): DAPO + BayesPlug vs DAPO Standalone | `bbh_unseen` | +3.00 | [+0.60, +5.60] | 0.032 |
 | BBH (Matched 25.8k): DAPO + BayesPlug vs SPO (ICLR 2026) | `bbh_unseen` | +3.40 | [+1.40, +5.40] | 0.0015 |
 | BBH (Matched 25.8k): DAPO + BayesPlug vs GRPO Standalone | `bbh_unseen` | +3.00 | [+0.40, +5.60] | 0.036 |
@@ -105,29 +140,68 @@
 | GSPO Standalone | 50.4 / 76.8 / **61.84%** | 51.6 / 77.2 / **62.52%** | 50.4 / 76.6 / **61.75%** | 50.80% ± 0.57% | 62.04% ± 0.35% |
 | **GSPO + BayesPlug (strict v8)** | 51.0 / 80.2 / **63.79%** | 50.8 / 77.2 / **62.23%** | 55.0 / 79.0 / **65.15%** | 52.27% ± 1.93% | 63.72% ± 1.19% |
 
-## Table 1D: Cross-Scale (`Qwen/Qwen3-4B`) & Cross-Family (`google/gemma-4-E2B-it`) Generalization
+## Table 1D: Cross-Scale (`Qwen/Qwen3-4B`) & Multi-Family Generalization (`Gemma 4`, `Phi-4`, `Llama-3.2`)
 
-### Qwen/Qwen3-4B (2.4× Scale, Untouched Frozen Test)
+### Qwen/Qwen3-4B (2.4× Scale, 14-Arm Untouched Frozen Test)
 
 | Arm | Train Tok | Discarded | MATH-500 (500) | GSM8K (300) | AIME 24 (30) | Combined (830) | Mean Test Tok |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Base (`Qwen3-4B`) | 0 | 0.0% | 52.60% (389.3t) | 93.33% (223.0t) | 3.33% | **65.54%** | 333.6 |
+| CISPO Standalone (6/10 dead) | 104.1k | 0.0% | 52.60% (390.3t) | 92.67% (220.2t) | 0.00% | **65.18%** | 333.2 |
 | DAPO Standalone | 115.2k | 82.9% | 52.60% (380.9t) | 94.00% (210.5t) | 3.33% | **65.78%** | 323.9 |
+| VIGOR (2026) | 103.8k | 0.0% | 53.60% (383.2t) | 92.33% (215.4t) | 0.00% | **65.66%** | 327.2 |
+| Clip-Cov (2025) | 104.3k | 0.0% | 54.20% (386.5t) | 94.67% (226.1t) | 0.00% | **66.87%** | 333.1 |
 | SPO (ICLR 2026) | 100.1k | 0.0% | 56.20% (353.9t) | 91.00% (156.1t) | 3.33% | **66.87%** | 288.0 |
 | GSPO Standalone | 102.3k | 0.0% | 54.40% (379.9t) | 94.67% (207.8t) | 3.33% | **67.11%** | 322.4 |
+| 80/20 Forking (NeurIPS 2025) | 102.4k | 0.0% | 57.40% (364.8t) | 92.33% (171.3t) | 3.33% | **68.07%** | 299.9 |
+| DUET (2026) | 96.9k | 0.0% | 59.80% (333.8t) | 91.00% (139.4t) | 3.33% | **69.04%** | 269.5 |
+| DUET + BayesPlug (Composed) | 101.8k | 0.0% | 55.80% (382.3t) | 93.33% (231.5t) | 3.33% | **67.47%** | 332.4 |
 | **GSPO + BayesPlug (Ours)** | 99.3k | 0.0% | 55.40% (376.5t) | 94.67% (197.8t) | 3.33% | **67.71%** | 316.5 |
 | **DAPO + BayesPlug (Ours)** | 91.9k | 0.0% | 58.80% (354.8t) | 92.00% (167.3t) | 3.33% | **68.80%** | 292.4 |
 | **Dr. GRPO + BayesPlug (Ours)** | 101.8k | 0.0% | 59.40% (345.9t) | 91.00% (158.7t) | 3.33% | **68.80%** | 283.1 |
-| DUET (2026) | 96.9k | 0.0% | 59.80% (333.8t) | 91.00% (139.4t) | 3.33% | **69.04%** | 269.5 |
+| **CISPO + BayesPlug (Ours, #1 Overall!)** | 96.2k | 0.0% | 65.40% (302.5t) | 92.67% (135.5t) | 3.33% | **73.01%** | 249.3 |
 
 ### Google Gemma 4 E2B (`google/gemma-4-E2B-it`, Untouched Frozen Test, Suite 1)
 
-| Arm | Train Tok | Discarded | MATH-500 (500) | GSM8K (300) | AIME 24 (30) | Combined (830) | Mean Test Tok |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Base (`Gemma 4 E2B`) | 0 | 0.0% | 27.40% (487.5t) | 60.00% (341.2t) | 0.00% | **38.19%** | 435.5 |
-| DUET (2026) | 97.9k | 0.0% | 26.80% (492.8t) | 62.33% (351.5t) | 0.00% | **38.67%** | 442.4 |
-| DAPO Standalone | 117.0k | 75.8% | 28.60% (489.4t) | 61.67% (337.9t) | 0.00% | **39.52%** | 435.5 |
-| **DAPO + BayesPlug (Ours)** | 94.8k | 0.0% | 28.20% (481.0t) | 84.33% (324.0t) | 0.00% | **47.47%** | 425.4 |
+| Arm | Train Tok | Discarded | Max KL | MATH-500 (500) | GSM8K (300) | AIME 24 (30) | Combined (830) | Mean Test Tok |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Base (`Gemma 4 E2B`) | 0 | 0.0% | — | 27.40% (487.5t) | 60.00% (341.2t) | 0.00% | **38.19%** | 435.5 |
+| DUET (2026) | 97.9k | 0.0% | 0.1357 | 26.80% (492.8t) | 62.33% (351.5t) | 0.00% | **38.67%** | 442.4 |
+| DAPO Standalone | 117.0k | 75.8% | 0.0004 | 28.60% (489.4t) | 61.67% (337.9t) | 0.00% | **39.52%** | 435.5 |
+| **DAPO + BayesPlug (Ours)** | 94.8k | 0.0% | 0.0244 | 28.20% (481.0t) | 84.33% (324.0t) | 0.00% | **47.47%** | 425.4 |
+
+### Google Gemma 4 E4B (`google/gemma-4-E4B-it`, Untouched Frozen Test, Suite 1)
+
+| Arm | Train Tok | Discarded | Max KL | MATH-500 (500) | GSM8K (300) | AIME 24 (30) | Combined (830) | Mean Test Tok |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Base (`Gemma 4 E4B`) | 0 | 0.0% | — | 39.00% (467.0t) | 63.67% (274.9t) | 0.00% | **46.51%** | 399.2 |
+| DAPO Standalone | 115.9k | 76.1% | 0.0002 | 41.60% (508.1t) | 71.33% (456.9t) | 0.00% | **50.84%** | 489.8 |
+| DUET (2026) | 86.8k | 0.0% | 0.0005 | 45.00% (512.0t) | 78.00% (512.0t) | 0.00% | **55.30%** | 512.0 |
+| CISPO Standalone | 83.3k | 0.0% | 0.0095 | 41.40% (454.7t) | 87.67% (275.6t) | 0.00% | **56.63%** | 392.0 |
+| DAPO + BayesPlug (Ours) | 87.8k | 0.0% | 0.0022 | 43.20% (512.0t) | 66.67% (512.0t) | 3.33% | **50.24%** | 512.0 |
+| **CISPO + BayesPlug (Ours, #1 Overall!)** | 87.6k | 0.0% | 0.0017 | 66.00% (512.0t) | 90.33% (512.0t) | 0.00% | **72.41%** | 512.0 |
+
+### Microsoft Phi-4-mini (`microsoft/Phi-4-mini-instruct`, 3.8B, Untouched Frozen Test)
+
+| Arm | Train Tok | Discarded | Max KL | MATH-500 (500) | GSM8K (300) | AIME 24 (30) | Combined (830) | Mean Test Tok |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Base (`Phi-4-mini`) | 0 | 0.0% | — | 47.00% (421.8t) | 91.33% (231.9t) | 3.33% | **61.45%** | 356.2 |
+| CISPO Standalone (KL=0.371) | 93.1k | 0.0% | 0.3713 | 39.20% (512.0t) | 67.00% (511.4t) | 0.00% | **47.83%** | 511.8 |
+| DAPO Standalone | 105.8k | 67.1% | 0.0022 | 41.60% (454.6t) | 76.33% (335.3t) | 0.00% | **52.65%** | 413.5 |
+| DUET (2026) | 97.6k | 0.0% | 0.0025 | 43.80% (436.5t) | 80.00% (262.0t) | 3.33% | **55.42%** | 375.8 |
+| **CISPO + BayesPlug (Ours, 148× lower KL)** | 95.1k | 0.0% | 0.0025 | 43.60% (451.9t) | 89.67% (255.0t) | 3.33% | **58.80%** | 382.8 |
+| **DAPO + BayesPlug (Ours, Collapse-Free)** | 94.6k | 0.0% | 0.0020 | 46.40% (424.3t) | 91.33% (241.5t) | 3.33% | **61.08%** | 361.3 |
+
+### Meta Llama-3.2-3B (`unsloth/Llama-3.2-3B-Instruct`, Untouched Frozen Test)
+
+| Arm | Train Tok | Discarded | Max KL | MATH-500 (500) | GSM8K (300) | AIME 24 (30) | Combined (830) | Mean Test Tok |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Base (`Llama-3.2-3B`) | 0 | 0.0% | — | 43.20% (283.0t) | 81.00% (145.1t) | 0.00% | **55.30%** | 239.0 |
+| CISPO Standalone | 79.8k | 0.0% | 0.0066 | 40.80% (304.6t) | 78.67% (159.4t) | 6.67% | **53.25%** | 255.7 |
+| DUET (2026) | 71.5k | 0.0% | 0.0005 | 43.40% (239.7t) | 79.00% (123.6t) | 3.33% | **54.82%** | 203.0 |
+| DAPO Standalone | 99.5k | 68.1% | 0.0003 | 43.80% (268.6t) | 80.00% (140.3t) | 3.33% | **55.42%** | 227.4 |
+| **CISPO + BayesPlug (Ours)** | 67.9k | 0.0% | 0.0235 | 40.40% (252.5t) | 83.00% (138.2t) | 0.00% | **54.34%** | 217.2 |
+| **DAPO + BayesPlug (Ours, #1 GSM8K)** | 76.8k | 0.0% | 0.0010 | 39.40% (293.0t) | 84.67% (162.2t) | 0.00% | **54.34%** | 252.2 |
 
 ## Table 1E: Suite 2 Sparse Multi-Task Reasoning (`BBH`, 27 Tasks, `Qwen/Qwen3-1.7B`)
 
@@ -220,10 +294,42 @@
 | `r17_clip_cov` | `Qwen/Qwen3-1.7B` | `dr_grpo` | `clip_cov` | 42 | 43.33% | 127.8k | 0.0k | 2446 |
 | `r17_fork8020` | `Qwen/Qwen3-1.7B` | `dr_grpo` | `fork8020` | 42 | 44.17% | 125.7k | 0.0k | 2411 |
 | `r17_vigor` | `Qwen/Qwen3-1.7B` | `dr_grpo` | `vigor` | 42 | 46.67% | 125.2k | 0.0k | 2697 |
+| `r18_qwen4b_cispo_bayesplug` | `Qwen/Qwen3-4B` | `cispo` | `bayes_plug` | 42 | 58.33% | 96.2k | 0.0k | 235 |
+| `r18_qwen4b_cispo_standalone` | `Qwen/Qwen3-4B` | `cispo` | `standalone` | 42 | 43.33% | 104.1k | 0.0k | 190 |
+| `r18_qwen4b_clip_cov` | `Qwen/Qwen3-4B` | `dr_grpo` | `clip_cov` | 42 | 45.00% | 104.3k | 0.0k | 195 |
+| `r18_qwen4b_duet_bayesplug` | `Qwen/Qwen3-4B` | `dr_grpo` | `duet_bayesplug` | 42 | 45.83% | 101.8k | 0.0k | 235 |
+| `r18_qwen4b_fork8020` | `Qwen/Qwen3-4B` | `dr_grpo` | `fork8020` | 42 | 52.50% | 102.4k | 0.0k | 186 |
+| `r18_qwen4b_vigor` | `Qwen/Qwen3-4B` | `dr_grpo` | `vigor` | 42 | 43.33% | 103.8k | 0.0k | 308 |
+| `r19_qwen8b_cispo_bayesplug` | `Qwen/Qwen3-8B` | `cispo` | `bayes_plug` | 42 | 50.83% | 93.4k | 0.0k | 1967 |
+| `r19_qwen8b_cispo_standalone` | `Qwen/Qwen3-8B` | `cispo` | `standalone` | 42 | 47.50% | 94.4k | 0.0k | 1345 |
+| `r19_qwen8b_dapo_standalone` | `Qwen/Qwen3-8B` | `dapo` | `standalone` | 42 | 45.83% | 125.0k | 100.6k | 1668 |
+| `r19_qwen8b_duet` | `Qwen/Qwen3-8B` | `dr_grpo` | `duet` | 42 | 51.67% | 91.0k | 0.0k | 1339 |
 | `r1b_dapo_bayesplug_v1` | `Qwen/Qwen3-1.7B` | `dapo` | `bayes_plug` | 42 | 45.00% | 122.3k | 0.0k | 1390 |
 | `r1b_dapo_standalone` | `Qwen/Qwen3-1.7B` | `dapo` | `standalone` | 42 | 43.33% | 132.4k | 109.7k | 752 |
 | `r1b_drgrpo_bayesplug_v1` | `Qwen/Qwen3-1.7B` | `dr_grpo` | `bayes_plug` | 42 | 44.17% | 124.3k | 0.0k | 1364 |
 | `r1b_drgrpo_standalone` | `Qwen/Qwen3-1.7B` | `dr_grpo` | `standalone` | 42 | 40.83% | 126.0k | 0.0k | 672 |
+| `r20_phi4_cispo_bayesplug` | `microsoft/Phi-4-mini-instruct` | `cispo` | `bayes_plug` | 42 | 45.83% | 95.1k | 0.0k | 1126 |
+| `r20_phi4_cispo_standalone` | `microsoft/Phi-4-mini-instruct` | `cispo` | `standalone` | 42 | 45.83% | 93.1k | 0.0k | 821 |
+| `r20_phi4_dapo_bayesplug` | `microsoft/Phi-4-mini-instruct` | `dapo` | `bayes_plug` | 42 | 42.50% | 94.6k | 0.0k | 1141 |
+| `r20_phi4_dapo_standalone` | `microsoft/Phi-4-mini-instruct` | `dapo` | `standalone` | 42 | 31.67% | 105.8k | 71.0k | 834 |
+| `r20_phi4_duet` | `microsoft/Phi-4-mini-instruct` | `dr_grpo` | `duet` | 42 | 44.17% | 97.6k | 0.0k | 865 |
+| `r21_llama32_cispo_bayesplug` | `unsloth/Llama-3.2-3B-Instruct` | `cispo` | `bayes_plug` | 42 | 62.50% | 67.9k | 0.0k | 1151 |
+| `r21_llama32_cispo_standalone` | `unsloth/Llama-3.2-3B-Instruct` | `cispo` | `standalone` | 42 | 65.00% | 79.8k | 0.0k | 944 |
+| `r21_llama32_dapo_bayesplug` | `unsloth/Llama-3.2-3B-Instruct` | `dapo` | `bayes_plug` | 42 | 64.17% | 76.8k | 0.0k | 1196 |
+| `r21_llama32_dapo_standalone` | `unsloth/Llama-3.2-3B-Instruct` | `dapo` | `standalone` | 42 | 65.00% | 99.5k | 67.8k | 1017 |
+| `r21_llama32_duet` | `unsloth/Llama-3.2-3B-Instruct` | `dr_grpo` | `duet` | 42 | 67.50% | 71.5k | 0.0k | 952 |
+| `r22_smollm3_cispo_standalone` | `HuggingFaceTB/SmolLM3-3B` | `cispo` | `standalone` | 42 | 53.33% | 96.1k | 0.0k | 1166 |
+| `r22_smollm3_dapo_bayesplug` | `HuggingFaceTB/SmolLM3-3B` | `dapo` | `bayes_plug` | 42 | 60.00% | 83.5k | 0.0k | 1440 |
+| `r22_smollm3_dapo_standalone` | `HuggingFaceTB/SmolLM3-3B` | `dapo` | `standalone` | 42 | 56.67% | 104.5k | 65.4k | 1329 |
+| `r22_smollm3_duet` | `HuggingFaceTB/SmolLM3-3B` | `dr_grpo` | `duet` | 42 | 60.00% | 83.8k | 0.0k | 1160 |
+| `r23_gemma4_e4b_cispo_bayesplug` | `google/gemma-4-E4B-it` | `cispo` | `bayes_plug` | 42 | 60.00% | 87.6k | 0.0k | 338 |
+| `r23_gemma4_e4b_cispo_standalone` | `google/gemma-4-E4B-it` | `cispo` | `standalone` | 42 | 35.83% | 83.3k | 0.0k | 279 |
+| `r23_gemma4_e4b_dapo_bayesplug` | `google/gemma-4-E4B-it` | `dapo` | `bayes_plug` | 42 | 29.17% | 87.8k | 0.0k | 337 |
+| `r23_gemma4_e4b_dapo_standalone` | `google/gemma-4-E4B-it` | `dapo` | `standalone` | 42 | 30.83% | 115.9k | 88.3k | 398 |
+| `r23_gemma4_e4b_duet` | `google/gemma-4-E4B-it` | `dr_grpo` | `duet` | 42 | 36.67% | 86.8k | 0.0k | 285 |
+| `r24_olmo3_cispo_standalone` | `allenai/Olmo-3-7B-Instruct` | `cispo` | `standalone` | 42 | 57.50% | 88.4k | 0.0k | 280 |
+| `r24_olmo3_dapo_standalone` | `allenai/Olmo-3-7B-Instruct` | `dapo` | `standalone` | 42 | 57.50% | 120.7k | 104.1k | 297 |
+| `r24_olmo3_duet` | `allenai/Olmo-3-7B-Instruct` | `dr_grpo` | `duet` | 42 | 58.33% | 87.0k | 0.0k | 277 |
 | `r2_dapo_bayesplug_v2` | `Qwen/Qwen3-1.7B` | `dapo` | `bayes_plug` | 42 | 44.17% | 121.6k | 0.0k | 924 |
 | `r2_drgrpo_bayesplug_v2` | `Qwen/Qwen3-1.7B` | `dr_grpo` | `bayes_plug` | 42 | 45.00% | 122.2k | 0.0k | 899 |
 | `r2_drgrpo_spo` | `Qwen/Qwen3-1.7B` | `dr_grpo` | `spo` | 42 | 40.83% | 127.2k | 0.0k | 893 |

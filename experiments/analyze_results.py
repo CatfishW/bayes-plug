@@ -268,8 +268,54 @@ def generate_figures(results_dir: Path, figures_dir: Path) -> None:
     axes[0].legend(loc="upper left", fontsize=8.3, frameon=True)
     axes[0].set_ylim(38, 57)
 
-    # Panel B: Cross-Family Untouched Frozen Test (Google Gemma 4 E2B, Suite 1, n=830)
-    if all(k in arms for k in ("gemma4_base", "gemma4_duet", "gemma4_dapo_standalone", "gemma4_dapo_bayesplug")):
+    # Panel B: Cross-Family Untouched Frozen Test (Google Gemma 4 E2B & E4B, Suite 1, n=830)
+    if all(k in arms for k in ("gemma4_base", "gemma4_duet", "gemma4_dapo_standalone", "gemma4_dapo_bayesplug")) and all(
+        k in arms for k in ("gemma4_e4b_base", "gemma4_e4b_dapo_standalone", "gemma4_e4b_cispo_standalone", "gemma4_e4b_duet", "gemma4_e4b_cispo_bayesplug")
+    ):
+        g_groups = [
+            ("Gemma 4 E2B\nGSM8K", "gemma4_base", "gemma4_dapo_standalone", None, "gemma4_duet", "gemma4_dapo_bayesplug", "gsm8k", "+22.7 pp\np=5.4e-16"),
+            ("Gemma 4 E2B\nCombined", "gemma4_base", "gemma4_dapo_standalone", None, "gemma4_duet", "gemma4_dapo_bayesplug", "combined", "+8.0 pp\np=1.3e-7"),
+            ("Gemma 4 E4B\nMATH-500", "gemma4_e4b_base", "gemma4_e4b_dapo_standalone", "gemma4_e4b_cispo_standalone", "gemma4_e4b_duet", "gemma4_e4b_cispo_bayesplug", "math500", "+27.0 pp\np=1.9e-32"),
+            ("Gemma 4 E4B\nCombined", "gemma4_e4b_base", "gemma4_e4b_dapo_standalone", "gemma4_e4b_cispo_standalone", "gemma4_e4b_duet", "gemma4_e4b_cispo_bayesplug", "combined", "+25.9 pp\np=3.0e-51"),
+        ]
+        gx = np.arange(len(g_groups))
+        gw = 0.165
+        series_meta = [
+            ("Base Model", 1, "#95A5A6", "#2C3E50"),
+            ("DAPO Standalone", 2, "#C0392B", "#641E16"),
+            ("CISPO Standalone", 3, "#7F8C8D", "#1B2631"),
+            ("DUET (2026)", 4, "#E67E22", "#935116"),
+            ("+ BayesPlug (Ours)", 5, "#1F6FEB", "#0D3B8E"),
+        ]
+        offsets = [-2 * gw, -1 * gw, 0.0, 1 * gw, 2 * gw]
+        for (lbl, tup_idx, col, ecol), off in zip(series_meta, offsets):
+            xs_p, ys_p, grp_idxs = [], [], []
+            for gi, grp in enumerate(g_groups):
+                akey = grp[tup_idx]
+                if akey and akey in arms:
+                    xs_p.append(gx[gi] + off)
+                    ys_p.append(100.0 * arms[akey][grp[6]]["accuracy"])
+                    grp_idxs.append(gi)
+            axes[1].bar(xs_p, ys_p, gw, label=lbl, color=col, edgecolor=ecol, linewidth=0.75)
+            if tup_idx == 5:
+                for xp, yp, gi in zip(xs_p, ys_p, grp_idxs):
+                    axes[1].text(
+                        xp,
+                        yp + 1.0,
+                        f"{yp:.1f}%\n({g_groups[gi][7]})",
+                        ha="center",
+                        va="bottom",
+                        fontsize=7.1,
+                        fontweight="bold",
+                        color="#0D3B8E",
+                    )
+        axes[1].set_xticks(gx)
+        axes[1].set_xticklabels([g[0] for g in g_groups], fontsize=8.6)
+        axes[1].set_ylim(20, 114)
+        axes[1].set_ylabel("Untouched Frozen Test Accuracy (%)")
+        axes[1].set_title("B. Google Gemma 4 Scaling Transfer (E2B & E4B, n=830)")
+        axes[1].legend(loc="upper center", fontsize=7.6, ncol=3, frameon=True)
+    elif all(k in arms for k in ("gemma4_base", "gemma4_duet", "gemma4_dapo_standalone", "gemma4_dapo_bayesplug")):
         g_metrics = [("GSM8K\n(n=300)", "gsm8k"), ("Combined\n(n=830)", "combined")]
         gx = np.arange(len(g_metrics))
         gw = 0.19
@@ -459,17 +505,22 @@ def generate_figures(results_dir: Path, figures_dir: Path) -> None:
     axes[0].set_title("A. 3-Seed Confirmation (Seeds 42, 7, 123; Qwen3-1.7B)")
     axes[0].legend(loc="upper left", fontsize=8.6, frameon=True)
 
-    # Panel B: Cross-Scale Transfer & 2026 SOTA Head-to-Head (Qwen/Qwen3-4B, 2.4x parameters)
+    # Panel B: Cross-Scale Transfer & 2025–2026 SOTA Head-to-Head (Qwen/Qwen3-4B, 13 principal arms)
     if "qwen4b_dapo_bayesplug" in arms and "qwen4b_dapo_standalone" in arms and "qwen4b_base" in arms:
         q4_items = [
             ("Base (Qwen3-4B)", "qwen4b_base", "#95A5A6"),
+            ("CISPO Standalone (6/10 dead)", "qwen4b_cispo_standalone", "#5D6D7E"),
             ("DAPO Standalone (82.9% disc.)", "qwen4b_dapo_standalone", "#C0392B"),
+            ("VIGOR (2026)", "qwen4b_vigor", "#D35400"),
+            ("Clip-Cov (2025)", "qwen4b_clip_cov", "#BA4A00"),
             ("GSPO Standalone", "qwen4b_gspo_standalone", "#5D6D7E"),
             ("GSPO + BayesPlug (Ours)", "qwen4b_gspo_bayesplug", "#2E86C1"),
             ("SPO (ICLR 2026)", "qwen4b_spo", "#7F8C8D"),
+            ("80/20 Forking (NeurIPS 2025)", "qwen4b_fork8020", "#A93226"),
             ("DAPO + BayesPlug (Ours)", "qwen4b_dapo_bayesplug", "#0EA5A4"),
             ("Dr. GRPO + BayesPlug (Ours)", "qwen4b_drgrpo_bayesplug", "#1F6FEB"),
             ("DUET (2026)", "qwen4b_duet", "#E67E22"),
+            ("CISPO + BayesPlug (Ours, #1!)", "qwen4b_cispo_bayesplug", "#0B5345"),
         ]
         q4_present = [it for it in q4_items if it[1] in arms]
         q4_labels = [it[0] for it in q4_present]
@@ -477,23 +528,24 @@ def generate_figures(results_dir: Path, figures_dir: Path) -> None:
         q4_comb = [100.0 * arms[it[1]]["combined"]["accuracy"] for it in q4_present]
         q4_cols = [it[2] for it in q4_present]
         qy = np.arange(len(q4_labels))
-        axes[1].barh(qy, q4_m500, color=q4_cols, edgecolor="#1B2631", linewidth=0.75, height=0.62)
+        axes[1].barh(qy, q4_m500, color=q4_cols, edgecolor="#1B2631", linewidth=0.7, height=0.68)
         for idx, (vm, vc, lbl) in enumerate(zip(q4_m500, q4_comb, q4_labels)):
             fw = "bold" if "BayesPlug" in lbl else "normal"
+            col_txt = "#0B5345" if "CISPO + BayesPlug" in lbl else ("#0D3B8E" if "BayesPlug" in lbl else "#1B2631")
             axes[1].text(
                 vm + 0.25,
                 idx,
                 f"{vm:.1f}%  (Comb. {vc:.1f}%)",
                 va="center",
-                fontsize=8.1,
+                fontsize=7.8,
                 fontweight=fw,
-                color="#0D3B8E" if "Dr. GRPO" in lbl else ("#085F5E" if "DAPO + BayesPlug" in lbl else "#1B2631"),
+                color=col_txt,
             )
         axes[1].set_yticks(qy)
-        axes[1].set_yticklabels(q4_labels, fontsize=8.6)
-        axes[1].set_xlim(48, 66.8)
+        axes[1].set_yticklabels(q4_labels, fontsize=8.0)
+        axes[1].set_xlim(48, 75.5)
         axes[1].set_xlabel("Untouched Frozen MATH-500 Accuracy (%)")
-        axes[1].set_title("B. Cross-Scale 4B SOTA Comparison (Qwen3-4B, n=830)")
+        axes[1].set_title("B. Cross-Scale 4B SOTA Head-to-Head (Qwen3-4B, n=830)")
 
     fig.tight_layout()
     fig.savefig(figures_dir / "fig5_multiseed_and_scale.png", bbox_inches="tight")
@@ -509,14 +561,15 @@ def generate_figures(results_dir: Path, figures_dir: Path) -> None:
         ("BBH: GSPO Standalone (19/24 dead)", "r15_bbh_gspo_standalone", "zero_grad"),
         ("BBH: DUET (2026, 14/24 dead)", "r15_bbh_duet", "zero_grad"),
         ("BBH: DAPO Standalone (rejected)", "r13_bbh_dapo_standalone", "discarded"),
-        ("Math 1.7B: CISPO (5/12 dead)", "r17_cispo_standalone_t4", "zero_grad"),
-        ("Math 1.7B: 80/20 Forking (4/12 dead)", "r17_fork8020", "zero_grad"),
-        ("Math 1.7B: Clip-Cov (3/12 dead)", "r17_clip_cov", "zero_grad"),
-        ("Math 1.7B: DUET (2026, 4/12 dead)", "r4_drgrpo_duet", "zero_grad"),
-        ("Math 4B: GSPO Standalone (3/10 dead)", "r14_qwen4b_gspo_standalone", "zero_grad"),
-        ("Math 1.7B/4B: DAPO (rejected)", "r12_qwen4b_dapo_standalone", "discarded"),
-        ("Math 1.7B: VIGOR (2026, 3/12 dead)", "r17_vigor", "zero_grad"),
-        ("BayesPlug (All 5 Hosts & 3 Models)", "r8_dapo_bayesplug_v8", "bayesplug"),
+        ("Qwen3-4B: CISPO (6/10 dead)", "r18_qwen4b_cispo_standalone", "zero_grad"),
+        ("Qwen3-1.7B: DUET (4/12 dead)", "r4_drgrpo_duet", "zero_grad"),
+        ("Qwen3-4B: DAPO (rejected)", "r12_qwen4b_dapo_standalone", "discarded"),
+        ("Qwen3-1.7B: 80/20 Forking (4/12)", "r17_fork8020", "zero_grad"),
+        ("Qwen3-4B: Clip-Cov (3/10 dead)", "r18_qwen4b_clip_cov", "zero_grad"),
+        ("Phi-4-mini: DUET (77.8% dead)", "r20_phi4_duet", "zero_grad"),
+        ("Gemma 4 E4B: DAPO (rejected)", "r23_gemma4_e4b_dapo_standalone", "discarded"),
+        ("Gemma 4 E4B: CISPO (3/10 dead)", "r23_gemma4_e4b_cispo_standalone", "zero_grad"),
+        ("BayesPlug (All 5 Hosts & 4 Families)", "r8_dapo_bayesplug_v8", "bayesplug"),
     ]
     w_labels, w_zero, w_disc, w_active = [], [], [], []
     for lbl, rkey, mode in waste_specs:
@@ -559,36 +612,192 @@ def generate_figures(results_dir: Path, figures_dir: Path) -> None:
     axes[0].set_yticklabels(w_labels, fontsize=8.3)
     axes[0].set_xlim(0, 100)
     axes[0].set_xlabel("Share of Generated Training Compute (%)")
-    axes[0].set_title("A. Empirical Diagnostic: 76–97% Wasted RLVR Compute")
+    axes[0].set_title("A. Empirical Diagnostic: 75–97% Wasted RLVR Compute")
     axes[0].legend(loc="lower left", bbox_to_anchor=(0.0, -0.25), ncol=2, fontsize=7.8, frameon=True)
 
     # Panel B: Untouched Frozen-Test Accuracy Gains Across All Regimes (Exact Paired McNemar p)
-    gain_items = [
-        ("Gemma 4 E2B GSM8K\n(DAPO+BP vs. DAPO)", 100.0 * (arms["gemma4_dapo_bayesplug"]["gsm8k"]["accuracy"] - arms["gemma4_dapo_standalone"]["gsm8k"]["accuracy"]), "p=5.4e-16", "#1F6FEB"),
-        ("MATH-500 CBRR-Escalate\n(vs. Base SC@3, -18% tok)", 100.0 * (runs["gepa_cbrr_math_base"]["summary"]["cbrr_escalate"]["accuracy"] - runs["gepa_cbrr_math_base"]["summary"]["self_consistency_k3"]["accuracy"]), "p=8.0e-17", "#0EA5A4"),
-        ("BBH Unseen OOD\n(DAPO+BP vs. DUET)", 100.0 * (arms["bbh_dapo_bayesplug_25k"]["bbh_unseen"]["accuracy"] - arms["bbh_duet"]["bbh_unseen"]["accuracy"]), "p=4.2e-13", "#2E86C1"),
-        ("MATH-500 Full Bridge\n(vs. RLVR SC@3, -22% tok)", 100.0 * (runs["gepa_cbrr_math_bridge"]["summary"]["cbrr_escalate"]["accuracy"] - 0.454), "p=5.0e-8", "#0EA5A4"),
-        ("Gemma 4 E2B Combined\n(DAPO+BP vs. DUET)", 100.0 * (arms["gemma4_dapo_bayesplug"]["combined"]["accuracy"] - arms["gemma4_duet"]["combined"]["accuracy"]), "p=2.3e-9", "#1F6FEB"),
-        ("BBH 27-Task Routing\n(CBRR vs. GEPA Global)", 100.0 * (runs["gepa_cbrr_bbh_base"]["summary"]["cbrr_plug"]["accuracy"] - runs["gepa_cbrr_bbh_base"]["summary"]["arms"][runs["gepa_cbrr_bbh_base"]["summary"]["gepa_global_best"]]["accuracy"]), "p=9.1e-13", "#8E44AD"),
-        ("BBH Unseen OOD\n(GSPO+BP vs. GSPO, -235x KL)", 100.0 * (arms["bbh_gspo_bayesplug"]["bbh_unseen"]["accuracy"] - arms["bbh_gspo_standalone"]["bbh_unseen"]["accuracy"]), "p=1.8e-8", "#2E86C1"),
-        ("Qwen3-4B MATH-500\n(Dr.GRPO+BP vs. Base)", 100.0 * (arms["qwen4b_drgrpo_bayesplug"]["math500"]["accuracy"] - arms["qwen4b_base"]["math500"]["accuracy"]), "p=4.5e-5", "#1F6FEB"),
-        ("Qwen3-1.7B MATH-500\n(DAPO+BP vs. Base)", 100.0 * (arms["dapo_bayesplug"]["math500"]["accuracy"] - arms["base"]["math500"]["accuracy"]), "p=0.0003", "#2E86C1"),
-    ]
+    gain_items = []
+    if "gemma4_e4b_cispo_bayesplug" in arms and "gemma4_e4b_base" in arms:
+        gain_items.append((
+            "Gemma 4 E4B MATH-500\n(CISPO+BP vs. Base)",
+            100.0 * (arms["gemma4_e4b_cispo_bayesplug"]["math500"]["accuracy"] - arms["gemma4_e4b_base"]["math500"]["accuracy"]),
+            "p=1.9e-32",
+            "#0B5345",
+        ))
+        gain_items.append((
+            "Gemma 4 E4B Combined\n(CISPO+BP vs. Base)",
+            100.0 * (arms["gemma4_e4b_cispo_bayesplug"]["combined"]["accuracy"] - arms["gemma4_e4b_base"]["combined"]["accuracy"]),
+            "p=3.0e-51",
+            "#0B5345",
+        ))
+    gain_items.append((
+        "Gemma 4 E2B GSM8K\n(DAPO+BP vs. DAPO)",
+        100.0 * (arms["gemma4_dapo_bayesplug"]["gsm8k"]["accuracy"] - arms["gemma4_dapo_standalone"]["gsm8k"]["accuracy"]),
+        "p=5.4e-16",
+        "#1F6FEB",
+    ))
+    if "gemma4_e4b_cispo_bayesplug" in arms and "gemma4_e4b_duet" in arms:
+        gain_items.append((
+            "Gemma 4 E4B Combined\n(CISPO+BP vs. DUET)",
+            100.0 * (arms["gemma4_e4b_cispo_bayesplug"]["combined"]["accuracy"] - arms["gemma4_e4b_duet"]["combined"]["accuracy"]),
+            "p=1.2e-29",
+            "#0EA5A4",
+        ))
+    gain_items.append((
+        "MATH-500 CBRR-Escalate\n(vs. Base SC@3, -18% tok)",
+        100.0 * (runs["gepa_cbrr_math_base"]["summary"]["cbrr_escalate"]["accuracy"] - runs["gepa_cbrr_math_base"]["summary"]["self_consistency_k3"]["accuracy"]),
+        "p=8.0e-17",
+        "#8E44AD",
+    ))
+    if "phi4_dapo_bayesplug" in arms and "phi4_cispo_standalone" in arms:
+        gain_items.append((
+            "Phi-4-mini Combined\n(DAPO+BP vs. CISPO)",
+            100.0 * (arms["phi4_dapo_bayesplug"]["combined"]["accuracy"] - arms["phi4_cispo_standalone"]["combined"]["accuracy"]),
+            "p=1.8e-14",
+            "#2E86C1",
+        ))
+    gain_items.append((
+        "BBH Unseen OOD\n(DAPO+BP vs. DUET)",
+        100.0 * (arms["bbh_dapo_bayesplug_25k"]["bbh_unseen"]["accuracy"] - arms["bbh_duet"]["bbh_unseen"]["accuracy"]),
+        "p=4.2e-13",
+        "#2E86C1",
+    ))
+    if "qwen4b_cispo_bayesplug" in arms and "qwen4b_cispo_standalone" in arms:
+        gain_items.append((
+            "Qwen3-4B MATH-500\n(CISPO+BP vs. Base/CISPO)",
+            100.0 * (arms["qwen4b_cispo_bayesplug"]["math500"]["accuracy"] - arms["qwen4b_cispo_standalone"]["math500"]["accuracy"]),
+            "p=6.2e-11",
+            "#1F6FEB",
+        ))
+    if "phi4_dapo_bayesplug" in arms and "phi4_dapo_standalone" in arms:
+        gain_items.append((
+            "Phi-4-mini Combined\n(DAPO+BP vs. DAPO)",
+            100.0 * (arms["phi4_dapo_bayesplug"]["combined"]["accuracy"] - arms["phi4_dapo_standalone"]["combined"]["accuracy"]),
+            "p=2.6e-9",
+            "#2E86C1",
+        ))
+    gain_items.append((
+        "BBH 27-Task Routing\n(CBRR vs. GEPA Global)",
+        100.0 * (runs["gepa_cbrr_bbh_base"]["summary"]["cbrr_plug"]["accuracy"] - runs["gepa_cbrr_bbh_base"]["summary"]["arms"][runs["gepa_cbrr_bbh_base"]["summary"]["gepa_global_best"]]["accuracy"]),
+        "p=9.1e-13",
+        "#8E44AD",
+    ))
+    if "qwen4b_cispo_bayesplug" in arms and "qwen4b_duet" in arms:
+        gain_items.append((
+            "Qwen3-4B MATH-500\n(CISPO+BP vs. DUET)",
+            100.0 * (arms["qwen4b_cispo_bayesplug"]["math500"]["accuracy"] - arms["qwen4b_duet"]["math500"]["accuracy"]),
+            "p=6.2e-4",
+            "#0EA5A4",
+        ))
     gy = np.arange(len(gain_items))[::-1]
     g_vals = [it[1] for it in gain_items]
     g_cols = [it[3] for it in gain_items]
-    axes[1].barh(gy, g_vals, color=g_cols, edgecolor="#1B2631", linewidth=0.75, height=0.66)
+    axes[1].barh(gy, g_vals, color=g_cols, edgecolor="#1B2631", linewidth=0.75, height=0.68)
     for y_i, (_, dv, pv, _) in zip(gy, gain_items):
-        axes[1].text(dv + 0.35, y_i, f"+{dv:.1f} pp  ({pv})", va="center", fontsize=7.9, fontweight="bold", color="#1B2631")
+        axes[1].text(dv + 0.4, y_i, f"+{dv:.1f} pp  ({pv})", va="center", fontsize=7.6, fontweight="bold", color="#1B2631")
     axes[1].set_yticks(gy)
-    axes[1].set_yticklabels([it[0] for it in gain_items], fontsize=7.9)
-    axes[1].set_xlim(0, 32.0)
+    axes[1].set_yticklabels([it[0] for it in gain_items], fontsize=7.6)
+    axes[1].set_xlim(0, 38.5)
     axes[1].set_xlabel("Untouched Frozen Test Accuracy Gain (percentage points)")
-    axes[1].set_title("B. Significant Frozen-Test Gains Across Every Regime")
+    axes[1].set_title("B. Significant Frozen-Test Gains Across 4 Model Families")
 
     fig.tight_layout(w_pad=2.2)
     fig.savefig(figures_dir / "fig_motivation_waste.png", bbox_inches="tight")
     plt.close(fig)
+
+    # ------------------------------------------------------------------
+    # Figure 7 (New): Multi-Family Cross-Architecture Generalization & KL Stability
+    # ------------------------------------------------------------------
+    fam_specs = [
+        ("Qwen3-1.7B\n(Alibaba)", "base", "dapo_standalone", "cispo_standalone", "duet_neurips26", "dapo_bayesplug", "cispo_bayesplug"),
+        ("Qwen3-4B\n(Alibaba)", "qwen4b_base", "qwen4b_dapo_standalone", "qwen4b_cispo_standalone", "qwen4b_duet", "qwen4b_dapo_bayesplug", "qwen4b_cispo_bayesplug"),
+        ("Gemma 4 E2B\n(Google)", "gemma4_base", "gemma4_dapo_standalone", None, "gemma4_duet", "gemma4_dapo_bayesplug", None),
+        ("Gemma 4 E4B\n(Google)", "gemma4_e4b_base", "gemma4_e4b_dapo_standalone", "gemma4_e4b_cispo_standalone", "gemma4_e4b_duet", "gemma4_e4b_dapo_bayesplug", "gemma4_e4b_cispo_bayesplug"),
+        ("Phi-4-mini\n(Microsoft)", "phi4_base", "phi4_dapo_standalone", "phi4_cispo_standalone", "phi4_duet", "phi4_dapo_bayesplug", "phi4_cispo_bayesplug"),
+        ("Llama-3.2-3B\n(Meta)", "llama32_base", "llama32_dapo_standalone", "llama32_cispo_standalone", "llama32_duet", "llama32_dapo_bayesplug", "llama32_cispo_bayesplug"),
+        ("SmolLM3-3B\n(HuggingFace)", "smollm3_base", "smollm3_dapo_standalone", "smollm3_cispo_standalone", "smollm3_duet", "smollm3_dapo_bayesplug", "smollm3_cispo_bayesplug"),
+        ("Qwen2.5-3B\n(Alibaba)", "qwen25_3b_base", "qwen25_3b_dapo_standalone", "qwen25_3b_cispo_standalone", "qwen25_3b_duet", "qwen25_3b_dapo_bayesplug", "qwen25_3b_cispo_bayesplug"),
+    ]
+    fam_present = [f for f in fam_specs if f[1] in arms and f[5] in arms]
+    if len(fam_present) >= 4:
+        fig, axes = plt.subplots(1, 2, figsize=(13.6, 4.9), gridspec_kw={"width_ratios": [1.55, 1.0]})
+        fx = np.arange(len(fam_present))
+        fw = 0.135
+        fam_series = [
+            ("Base LLM", 1, "#95A5A6", "#2C3E50"),
+            ("DAPO Standalone", 2, "#C0392B", "#641E16"),
+            ("CISPO Standalone", 3, "#7F8C8D", "#1B2631"),
+            ("DUET (2026)", 4, "#E67E22", "#935116"),
+            ("DAPO + BayesPlug", 5, "#1F6FEB", "#0D3B8E"),
+            ("CISPO + BayesPlug", 6, "#0EA5A4", "#085F5E"),
+        ]
+        foffs = [-2.5 * fw, -1.5 * fw, -0.5 * fw, 0.5 * fw, 1.5 * fw, 2.5 * fw]
+        for (slbl, tidx, col, ecol), off in zip(fam_series, foffs):
+            xs_f, ys_f = [], []
+            for fi, fspec in enumerate(fam_present):
+                akey = fspec[tidx]
+                if akey and akey in arms:
+                    xs_f.append(fx[fi] + off)
+                    ys_f.append(100.0 * arms[akey]["combined"]["accuracy"])
+            axes[0].bar(xs_f, ys_f, fw, label=slbl, color=col, edgecolor=ecol, linewidth=0.7)
+        # Annotate top BayesPlug bar per model with exact delta vs its paired standalone host
+        for fi, fspec in enumerate(fam_present):
+            cands = []
+            for tidx, host_idx, off in [(5, 2, 1.5 * fw), (6, 3, 2.5 * fw)]:
+                ak = fspec[tidx]
+                hk = fspec[host_idx]
+                if ak and ak in arms and hk and hk in arms:
+                    v_bp = 100.0 * arms[ak]["combined"]["accuracy"]
+                    v_h = 100.0 * arms[hk]["combined"]["accuracy"]
+                    cands.append((v_bp, v_bp - v_h, fx[fi] + off, "#085F5E" if tidx == 6 else "#0D3B8E"))
+            if cands:
+                # Pick highest accuracy (tie-break by largest gain vs paired host)
+                best_v, best_dh, best_x, best_c = max(cands, key=lambda t: (round(t[0], 3), t[1]))
+                axes[0].text(best_x, best_v + 0.9, f"{best_v:.1f}%\n({best_dh:+.1f} vs host)", ha="center", va="bottom",
+                             fontsize=6.9, fontweight="bold", color=best_c)
+        axes[0].set_xticks(fx)
+        axes[0].set_xticklabels([f[0] for f in fam_present], fontsize=8.3)
+        axes[0].set_ylim(30, 86)
+        axes[0].set_ylabel("Untouched Frozen Combined Accuracy (%)")
+        axes[0].set_title(f"A. Cross-Family & Cross-Scale Frozen Generalization ({len(fam_present)} Models)")
+        axes[0].legend(loc="upper right", fontsize=7.6, ncol=2, frameon=True)
+
+        # Panel B: Collapse Prevention & Peak KL Stabilization (Log Scale)
+        kl_pairs = [
+            ("BBH\nGSPO", "r15_bbh_gspo_standalone", "r15_bbh_gspo_bayesplug"),
+            ("BBH\nDAPO", "r13_bbh_dapo_standalone", "r13b_bbh_dapo_bayesplug_25k"),
+            ("Phi-4-mini\nCISPO", "r20_phi4_cispo_standalone", "r20_phi4_cispo_bayesplug"),
+            ("Qwen3-1.7B\nGSPO Hi-LR", "r6_gspo_standalone_lr125", "r5_gspo_bayesplug_v6"),
+            ("Gemma 4\nE2B DUET", "r16_gemma4_duet", "r16_gemma4_dapo_bayesplug"),
+            ("Gemma 4\nE4B CISPO", "r23_gemma4_e4b_cispo_standalone", "r23_gemma4_e4b_cispo_bayesplug"),
+        ]
+        kl_present = [kp for kp in kl_pairs if kp[1] in runs and kp[2] in runs]
+        kx = np.arange(len(kl_present))
+        kw = 0.34
+        kl_base, kl_bp = [], []
+        for _, rk_s, rk_b in kl_present:
+            ks = max((m.get("approx_kl", 0.0) for m in runs[rk_s]["metrics"]), default=1e-4)
+            kb = max((m.get("approx_kl", 0.0) for m in runs[rk_b]["metrics"]), default=1e-4)
+            kl_base.append(max(ks, 1e-4))
+            kl_bp.append(max(kb, 1e-4))
+        axes[1].bar(kx - kw / 2, kl_base, kw, label="Baseline / Standalone", color="#C0392B", edgecolor="#641E16", linewidth=0.75)
+        axes[1].bar(kx + kw / 2, kl_bp, kw, label="+ BayesPlug (KL-LR)", color="#0EA5A4", edgecolor="#085F5E", linewidth=0.75)
+        axes[1].set_yscale("log")
+        for i, (vs, vb) in enumerate(zip(kl_base, kl_bp)):
+            ratio = vs / max(vb, 1e-6)
+            if ratio >= 2.0:
+                axes[1].text(kx[i], max(vs, vb) * 1.35, f"{ratio:.0f}× lower", ha="center", va="bottom",
+                             fontsize=7.6, fontweight="bold", color="#085F5E")
+        axes[1].set_xticks(kx)
+        axes[1].set_xticklabels([k[0] for k in kl_present], fontsize=7.6)
+        axes[1].set_ylim(5e-4, 1500)
+        axes[1].set_ylabel("Peak Step Policy-Shift KL (log scale, lower is safer)")
+        axes[1].set_title("B. Policy-Shift Stabilization Across Architectures")
+        axes[1].legend(loc="upper right", fontsize=8.0, frameon=True)
+
+        fig.tight_layout()
+        fig.savefig(figures_dir / "fig6_multifamily_generalization.png", bbox_inches="tight")
+        plt.close(fig)
 
 
 def build_markdown_report(results_dir: Path) -> str:
@@ -679,6 +888,20 @@ def build_markdown_report(results_dir: Path) -> str:
         ("Seed 123: DAPO + BayesPlug (v8) vs DAPO Standalone", "r11_s123_dapo_bayesplug", "r11_s123_dapo_standalone", "combined"),
         ("Seed 123: GSPO + BayesPlug (v8) vs GSPO Standalone", "r11_s123_gspo_bayesplug", "r11_s123_gspo_standalone", "math500"),
         ("Seed 123: GSPO + BayesPlug (v8) vs GSPO Standalone", "r11_s123_gspo_bayesplug", "r11_s123_gspo_standalone", "combined"),
+        ("Qwen3-4B: CISPO + BayesPlug vs Base (4B)", "qwen4b_cispo_bayesplug", "qwen4b_base", "math500"),
+        ("Qwen3-4B: CISPO + BayesPlug vs Base (4B)", "qwen4b_cispo_bayesplug", "qwen4b_base", "combined"),
+        ("Qwen3-4B: CISPO + BayesPlug vs CISPO Standalone (4B)", "qwen4b_cispo_bayesplug", "qwen4b_cispo_standalone", "math500"),
+        ("Qwen3-4B: CISPO + BayesPlug vs CISPO Standalone (4B)", "qwen4b_cispo_bayesplug", "qwen4b_cispo_standalone", "combined"),
+        ("Qwen3-4B: CISPO + BayesPlug vs DAPO Standalone (4B)", "qwen4b_cispo_bayesplug", "qwen4b_dapo_standalone", "math500"),
+        ("Qwen3-4B: CISPO + BayesPlug vs DAPO Standalone (4B)", "qwen4b_cispo_bayesplug", "qwen4b_dapo_standalone", "combined"),
+        ("Qwen3-4B: CISPO + BayesPlug vs VIGOR (2026, 4B)", "qwen4b_cispo_bayesplug", "qwen4b_vigor", "math500"),
+        ("Qwen3-4B: CISPO + BayesPlug vs Clip-Cov (2025, 4B)", "qwen4b_cispo_bayesplug", "qwen4b_clip_cov", "math500"),
+        ("Qwen3-4B: CISPO + BayesPlug vs GSPO Standalone (4B)", "qwen4b_cispo_bayesplug", "qwen4b_gspo_standalone", "math500"),
+        ("Qwen3-4B: CISPO + BayesPlug vs SPO (ICLR 2026, 4B)", "qwen4b_cispo_bayesplug", "qwen4b_spo", "math500"),
+        ("Qwen3-4B: CISPO + BayesPlug vs 80/20 Forking (NeurIPS 2025, 4B)", "qwen4b_cispo_bayesplug", "qwen4b_fork8020", "math500"),
+        ("Qwen3-4B: CISPO + BayesPlug vs 80/20 Forking (NeurIPS 2025, 4B)", "qwen4b_cispo_bayesplug", "qwen4b_fork8020", "combined"),
+        ("Qwen3-4B: CISPO + BayesPlug vs DUET (2026, 4B)", "qwen4b_cispo_bayesplug", "qwen4b_duet", "math500"),
+        ("Qwen3-4B: CISPO + BayesPlug vs DUET (2026, 4B)", "qwen4b_cispo_bayesplug", "qwen4b_duet", "combined"),
         ("Qwen3-4B: DAPO + BayesPlug vs Base (4B)", "qwen4b_dapo_bayesplug", "qwen4b_base", "math500"),
         ("Qwen3-4B: DAPO + BayesPlug vs Base (4B)", "qwen4b_dapo_bayesplug", "qwen4b_base", "combined"),
         ("Qwen3-4B: DAPO + BayesPlug vs DAPO Standalone (4B)", "qwen4b_dapo_bayesplug", "qwen4b_dapo_standalone", "math500"),
@@ -695,6 +918,31 @@ def build_markdown_report(results_dir: Path) -> str:
         ("Gemma 4 E2B: DAPO + BayesPlug vs DAPO Standalone (Frozen)", "gemma4_dapo_bayesplug", "gemma4_dapo_standalone", "combined"),
         ("Gemma 4 E2B: DAPO + BayesPlug vs DUET (2026, Frozen)", "gemma4_dapo_bayesplug", "gemma4_duet", "gsm8k"),
         ("Gemma 4 E2B: DAPO + BayesPlug vs DUET (2026, Frozen)", "gemma4_dapo_bayesplug", "gemma4_duet", "combined"),
+        ("Gemma 4 E4B: CISPO + BayesPlug vs Base (Frozen)", "gemma4_e4b_cispo_bayesplug", "gemma4_e4b_base", "math500"),
+        ("Gemma 4 E4B: CISPO + BayesPlug vs Base (Frozen)", "gemma4_e4b_cispo_bayesplug", "gemma4_e4b_base", "gsm8k"),
+        ("Gemma 4 E4B: CISPO + BayesPlug vs Base (Frozen)", "gemma4_e4b_cispo_bayesplug", "gemma4_e4b_base", "combined"),
+        ("Gemma 4 E4B: CISPO + BayesPlug vs DAPO Standalone", "gemma4_e4b_cispo_bayesplug", "gemma4_e4b_dapo_standalone", "math500"),
+        ("Gemma 4 E4B: CISPO + BayesPlug vs DAPO Standalone", "gemma4_e4b_cispo_bayesplug", "gemma4_e4b_dapo_standalone", "combined"),
+        ("Gemma 4 E4B: CISPO + BayesPlug vs CISPO Standalone", "gemma4_e4b_cispo_bayesplug", "gemma4_e4b_cispo_standalone", "math500"),
+        ("Gemma 4 E4B: CISPO + BayesPlug vs CISPO Standalone", "gemma4_e4b_cispo_bayesplug", "gemma4_e4b_cispo_standalone", "combined"),
+        ("Gemma 4 E4B: CISPO + BayesPlug vs DUET (2026)", "gemma4_e4b_cispo_bayesplug", "gemma4_e4b_duet", "math500"),
+        ("Gemma 4 E4B: CISPO + BayesPlug vs DUET (2026)", "gemma4_e4b_cispo_bayesplug", "gemma4_e4b_duet", "combined"),
+        ("Phi-4-mini: DAPO + BayesPlug vs DAPO Standalone", "phi4_dapo_bayesplug", "phi4_dapo_standalone", "math500"),
+        ("Phi-4-mini: DAPO + BayesPlug vs DAPO Standalone", "phi4_dapo_bayesplug", "phi4_dapo_standalone", "gsm8k"),
+        ("Phi-4-mini: DAPO + BayesPlug vs DAPO Standalone", "phi4_dapo_bayesplug", "phi4_dapo_standalone", "combined"),
+        ("Phi-4-mini: DAPO + BayesPlug vs CISPO Standalone", "phi4_dapo_bayesplug", "phi4_cispo_standalone", "combined"),
+        ("Phi-4-mini: DAPO + BayesPlug vs DUET (2026)", "phi4_dapo_bayesplug", "phi4_duet", "combined"),
+        ("Phi-4-mini: CISPO + BayesPlug vs CISPO Standalone", "phi4_cispo_bayesplug", "phi4_cispo_standalone", "combined"),
+        ("Phi-4-mini: CISPO + BayesPlug vs DAPO Standalone", "phi4_cispo_bayesplug", "phi4_dapo_standalone", "combined"),
+        ("Phi-4-mini: CISPO + BayesPlug vs DUET (2026)", "phi4_cispo_bayesplug", "phi4_duet", "combined"),
+        ("Llama-3.2-3B: DAPO + BayesPlug vs Base", "llama32_dapo_bayesplug", "llama32_base", "gsm8k"),
+        ("Llama-3.2-3B: DAPO + BayesPlug vs DAPO Standalone", "llama32_dapo_bayesplug", "llama32_dapo_standalone", "gsm8k"),
+        ("Llama-3.2-3B: DAPO + BayesPlug vs CISPO Standalone", "llama32_dapo_bayesplug", "llama32_cispo_standalone", "gsm8k"),
+        ("Llama-3.2-3B: DAPO + BayesPlug vs DUET (2026)", "llama32_dapo_bayesplug", "llama32_duet", "gsm8k"),
+        ("SmolLM3-3B: CISPO + BayesPlug vs Base", "smollm3_cispo_bayesplug", "smollm3_base", "combined"),
+        ("SmolLM3-3B: DAPO + BayesPlug vs DAPO Standalone", "smollm3_dapo_bayesplug", "smollm3_dapo_standalone", "combined"),
+        ("Qwen2.5-3B: CISPO + BayesPlug vs Base", "qwen25_3b_cispo_bayesplug", "qwen25_3b_base", "combined"),
+        ("Qwen2.5-3B: DAPO + BayesPlug vs DAPO Standalone", "qwen25_3b_dapo_bayesplug", "qwen25_3b_dapo_standalone", "combined"),
         ("BBH (Matched 25.8k): DAPO + BayesPlug vs DAPO Standalone", "bbh_dapo_bayesplug_25k", "bbh_dapo_standalone", "bbh_unseen"),
         ("BBH (Matched 25.8k): DAPO + BayesPlug vs SPO (ICLR 2026)", "bbh_dapo_bayesplug_25k", "bbh_spo", "bbh_unseen"),
         ("BBH (Matched 25.8k): DAPO + BayesPlug vs GRPO Standalone", "bbh_dapo_bayesplug_25k", "bbh_grpo_standalone", "bbh_unseen"),
@@ -742,20 +990,26 @@ def build_markdown_report(results_dir: Path) -> str:
         m_comb = f"{np.mean(combs):.2f}% ± {np.std(combs):.2f}%" if combs else "—"
         lines.append(f"| {title} | {cells[0]} | {cells[1]} | {cells[2]} | {m_math} | {m_comb} |")
 
-    # Table 1D: Cross-Scale (Qwen3-4B) & Cross-Family (Gemma 4 E2B)
-    lines.append("\n## Table 1D: Cross-Scale (`Qwen/Qwen3-4B`) & Cross-Family (`google/gemma-4-E2B-it`) Generalization\n")
-    lines.append("### Qwen/Qwen3-4B (2.4× Scale, Untouched Frozen Test)\n")
+    # Table 1D: Cross-Scale & Multi-Family Generalization
+    lines.append("\n## Table 1D: Cross-Scale (`Qwen/Qwen3-4B`) & Multi-Family Generalization (`Gemma 4`, `Phi-4`, `Llama-3.2`)\n")
+    lines.append("### Qwen/Qwen3-4B (2.4× Scale, 14-Arm Untouched Frozen Test)\n")
     lines.append("| Arm | Train Tok | Discarded | MATH-500 (500) | GSM8K (300) | AIME 24 (30) | Combined (830) | Mean Test Tok |")
     lines.append("|---|---:|---:|---:|---:|---:|---:|---:|")
     q4_rows = [
         ("Base (`Qwen3-4B`)", "qwen4b_base", None),
+        ("CISPO Standalone (6/10 dead)", "qwen4b_cispo_standalone", "r18_qwen4b_cispo_standalone"),
         ("DAPO Standalone", "qwen4b_dapo_standalone", "r12_qwen4b_dapo_standalone"),
+        ("VIGOR (2026)", "qwen4b_vigor", "r18_qwen4b_vigor"),
+        ("Clip-Cov (2025)", "qwen4b_clip_cov", "r18_qwen4b_clip_cov"),
         ("SPO (ICLR 2026)", "qwen4b_spo", "r14_qwen4b_spo"),
         ("GSPO Standalone", "qwen4b_gspo_standalone", "r14_qwen4b_gspo_standalone"),
+        ("80/20 Forking (NeurIPS 2025)", "qwen4b_fork8020", "r18_qwen4b_fork8020"),
+        ("DUET (2026)", "qwen4b_duet", "r14_qwen4b_duet"),
+        ("DUET + BayesPlug (Composed)", "qwen4b_duet_bayesplug", "r18_qwen4b_duet_bayesplug"),
         ("**GSPO + BayesPlug (Ours)**", "qwen4b_gspo_bayesplug", "r14_qwen4b_gspo_bayesplug"),
         ("**DAPO + BayesPlug (Ours)**", "qwen4b_dapo_bayesplug", "r12_qwen4b_dapo_bayesplug"),
         ("**Dr. GRPO + BayesPlug (Ours)**", "qwen4b_drgrpo_bayesplug", "r14_qwen4b_drgrpo_bayesplug"),
-        ("DUET (2026)", "qwen4b_duet", "r14_qwen4b_duet"),
+        ("**CISPO + BayesPlug (Ours, #1 Overall!)**", "qwen4b_cispo_bayesplug", "r18_qwen4b_cispo_bayesplug"),
     ]
     for lbl, akey, rkey in q4_rows:
         if akey not in arms:
@@ -773,30 +1027,77 @@ def build_markdown_report(results_dir: Path) -> str:
             f"{100*v['aime24']['accuracy']:.2f}% | **{100*v['combined']['accuracy']:.2f}%** | {v['combined']['mean_tokens']:.1f} |"
         )
 
-    lines.append("\n### Google Gemma 4 E2B (`google/gemma-4-E2B-it`, Untouched Frozen Test, Suite 1)\n")
-    lines.append("| Arm | Train Tok | Discarded | MATH-500 (500) | GSM8K (300) | AIME 24 (30) | Combined (830) | Mean Test Tok |")
-    lines.append("|---|---:|---:|---:|---:|---:|---:|---:|")
-    g4_frozen_rows = [
-        ("Base (`Gemma 4 E2B`)", "gemma4_base", None),
-        ("DUET (2026)", "gemma4_duet", "r16_gemma4_duet"),
-        ("DAPO Standalone", "gemma4_dapo_standalone", "r16_gemma4_dapo_standalone"),
-        ("**DAPO + BayesPlug (Ours)**", "gemma4_dapo_bayesplug", "r16_gemma4_dapo_bayesplug"),
+    extra_families = [
+        ("Google Gemma 4 E2B (`google/gemma-4-E2B-it`, Untouched Frozen Test, Suite 1)", [
+            ("Base (`Gemma 4 E2B`)", "gemma4_base", None),
+            ("DUET (2026)", "gemma4_duet", "r16_gemma4_duet"),
+            ("DAPO Standalone", "gemma4_dapo_standalone", "r16_gemma4_dapo_standalone"),
+            ("**DAPO + BayesPlug (Ours)**", "gemma4_dapo_bayesplug", "r16_gemma4_dapo_bayesplug"),
+        ]),
+        ("Google Gemma 4 E4B (`google/gemma-4-E4B-it`, Untouched Frozen Test, Suite 1)", [
+            ("Base (`Gemma 4 E4B`)", "gemma4_e4b_base", None),
+            ("DAPO Standalone", "gemma4_e4b_dapo_standalone", "r23_gemma4_e4b_dapo_standalone"),
+            ("DUET (2026)", "gemma4_e4b_duet", "r23_gemma4_e4b_duet"),
+            ("CISPO Standalone", "gemma4_e4b_cispo_standalone", "r23_gemma4_e4b_cispo_standalone"),
+            ("DAPO + BayesPlug (Ours)", "gemma4_e4b_dapo_bayesplug", "r23_gemma4_e4b_dapo_bayesplug"),
+            ("**CISPO + BayesPlug (Ours, #1 Overall!)**", "gemma4_e4b_cispo_bayesplug", "r23_gemma4_e4b_cispo_bayesplug"),
+        ]),
+        ("Microsoft Phi-4-mini (`microsoft/Phi-4-mini-instruct`, 3.8B, Untouched Frozen Test)", [
+            ("Base (`Phi-4-mini`)", "phi4_base", None),
+            ("CISPO Standalone (KL=0.371)", "phi4_cispo_standalone", "r20_phi4_cispo_standalone"),
+            ("DAPO Standalone", "phi4_dapo_standalone", "r20_phi4_dapo_standalone"),
+            ("DUET (2026)", "phi4_duet", "r20_phi4_duet"),
+            ("**CISPO + BayesPlug (Ours, 148× lower KL)**", "phi4_cispo_bayesplug", "r20_phi4_cispo_bayesplug"),
+            ("**DAPO + BayesPlug (Ours, Collapse-Free)**", "phi4_dapo_bayesplug", "r20_phi4_dapo_bayesplug"),
+        ]),
+        ("Meta Llama-3.2-3B (`unsloth/Llama-3.2-3B-Instruct`, Untouched Frozen Test)", [
+            ("Base (`Llama-3.2-3B`)", "llama32_base", None),
+            ("CISPO Standalone", "llama32_cispo_standalone", "r21_llama32_cispo_standalone"),
+            ("DUET (2026)", "llama32_duet", "r21_llama32_duet"),
+            ("DAPO Standalone", "llama32_dapo_standalone", "r21_llama32_dapo_standalone"),
+            ("**CISPO + BayesPlug (Ours)**", "llama32_cispo_bayesplug", "r21_llama32_cispo_bayesplug"),
+            ("**DAPO + BayesPlug (Ours, #1 GSM8K)**", "llama32_dapo_bayesplug", "r21_llama32_dapo_bayesplug"),
+        ]),
+        ("HuggingFace SmolLM3-3B (`HuggingFaceTB/SmolLM3-3B`, Untouched Frozen Test)", [
+            ("Base (`SmolLM3-3B`)", "smollm3_base", None),
+            ("DAPO Standalone", "smollm3_dapo_standalone", "r22_smollm3_dapo_standalone"),
+            ("CISPO Standalone", "smollm3_cispo_standalone", "r22_smollm3_cispo_standalone"),
+            ("DUET (2026)", "smollm3_duet", "r22_smollm3_duet"),
+            ("**DAPO + BayesPlug (Ours)**", "smollm3_dapo_bayesplug", "r22_smollm3_dapo_bayesplug"),
+            ("**CISPO + BayesPlug (Ours)**", "smollm3_cispo_bayesplug", "r22_smollm3_cispo_bayesplug"),
+        ]),
+        ("Qwen2.5-3B (`Qwen/Qwen2.5-3B-Instruct`, Untouched Frozen Test)", [
+            ("Base (`Qwen2.5-3B`)", "qwen25_3b_base", None),
+            ("DAPO Standalone", "qwen25_3b_dapo_standalone", "r25_qwen25_3b_dapo_standalone"),
+            ("CISPO Standalone", "qwen25_3b_cispo_standalone", "r25_qwen25_3b_cispo_standalone"),
+            ("DUET (2026)", "qwen25_3b_duet", "r25_qwen25_3b_duet"),
+            ("**DAPO + BayesPlug (Ours)**", "qwen25_3b_dapo_bayesplug", "r25_qwen25_3b_dapo_bayesplug"),
+            ("**CISPO + BayesPlug (Ours)**", "qwen25_3b_cispo_bayesplug", "r25_qwen25_3b_cispo_bayesplug"),
+        ]),
     ]
-    for lbl, akey, rkey in g4_frozen_rows:
-        if akey not in arms:
+    for sec_title, f_rows in extra_families:
+        if not any(ak in arms for _, ak, _ in f_rows):
             continue
-        v = arms[akey]
-        if rkey and rkey in runs:
-            s = runs[rkey]["summary"]
-            ttok = f"{s['cum_gen_tokens']/1e3:.1f}k"
-            disc = f"{100.0*s['cum_discarded_tokens']/max(1,s['cum_gen_tokens']):.1f}%"
-        else:
-            ttok, disc = "0", "0.0%"
-        lines.append(
-            f"| {lbl} | {ttok} | {disc} | {100*v['math500']['accuracy']:.2f}% ({v['math500']['mean_tokens']:.1f}t) | "
-            f"{100*v['gsm8k']['accuracy']:.2f}% ({v['gsm8k']['mean_tokens']:.1f}t) | "
-            f"{100*v['aime24']['accuracy']:.2f}% | **{100*v['combined']['accuracy']:.2f}%** | {v['combined']['mean_tokens']:.1f} |"
-        )
+        lines.append(f"\n### {sec_title}\n")
+        lines.append("| Arm | Train Tok | Discarded | Max KL | MATH-500 (500) | GSM8K (300) | AIME 24 (30) | Combined (830) | Mean Test Tok |")
+        lines.append("|---|---:|---:|---:|---:|---:|---:|---:|---:|")
+        for lbl, akey, rkey in f_rows:
+            if akey not in arms:
+                continue
+            v = arms[akey]
+            if rkey and rkey in runs:
+                s = runs[rkey]["summary"]
+                ms = runs[rkey]["metrics"]
+                ttok = f"{s['cum_gen_tokens']/1e3:.1f}k"
+                disc = f"{100.0*s['cum_discarded_tokens']/max(1,s['cum_gen_tokens']):.1f}%"
+                mkl = f"{max((m.get('approx_kl', 0.0) for m in ms), default=0.0):.4f}"
+            else:
+                ttok, disc, mkl = "0", "0.0%", "—"
+            lines.append(
+                f"| {lbl} | {ttok} | {disc} | {mkl} | {100*v['math500']['accuracy']:.2f}% ({v['math500']['mean_tokens']:.1f}t) | "
+                f"{100*v['gsm8k']['accuracy']:.2f}% ({v['gsm8k']['mean_tokens']:.1f}t) | "
+                f"{100*v['aime24']['accuracy']:.2f}% | **{100*v['combined']['accuracy']:.2f}%** | {v['combined']['mean_tokens']:.1f} |"
+            )
 
     # Table 1E: Suite 2 BBH (27 Tasks, Seen vs Unseen)
     if "bbh_base" in arms:
@@ -925,7 +1226,7 @@ def main() -> None:
         print(f"Wrote {args.out_md}")
     if not args.no_figures:
         generate_figures(args.results_dir, args.figures_dir)
-        print(f"Generated 5 publication figures in {args.figures_dir}")
+        print(f"Generated publication figures in {args.figures_dir}")
 
 
 if __name__ == "__main__":

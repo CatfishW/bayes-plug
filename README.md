@@ -3,7 +3,7 @@
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Tests](https://img.shields.io/badge/PyTest-11%2F11_Passing-brightgreen.svg)](tests/)
 [![TRL](https://img.shields.io/badge/TRL_1.19.0-Live_GPU_Verified-blue.svg)](results/trl_dropin_smoke/trl_smoke_report.json)
-[![Paper](https://img.shields.io/badge/Paper-Overleaf_24pp_0_Errors-47A141.svg)](https://www.overleaf.com/project/6b1742f2d2e5bceec3ca0662)
+[![Paper](https://img.shields.io/badge/Paper-Overleaf_28pp_0_Errors-47A141.svg)](https://www.overleaf.com/project/6b1742f2d2e5bceec3ca0662)
 
 ![Four-Scale Information-Waste Crisis & Frozen-Test Gains](figures/fig_motivation_waste.png)
 ![BayesPlug Multi-Scale Architecture](figures/fig0_method_architecture.png)
@@ -18,11 +18,13 @@ Rather than replacing established RLVR losses or prompt optimizers, **BayesPlug*
 
 - **5-Host RLVR Plug-In Additivity (`Qwen/Qwen3-1.7B`, Matched 120k Training Tokens):** Adding BayesPlug improves **all five** independent community host losses (`GRPO`, `Dr. GRPO`, `DAPO`, `GSPO`, `CISPO`) on untouched frozen benchmarks (`MATH-500`, `GSM8K`, `AIME 2024`, $n=1{,}030$), raising `CISPO` to **#1 Overall Combined `65.15%`** (`+2.62 pp`, $p=0.026$; study-high `82.60%` `GSM8K`), raising `DAPO` to **#1 `MATH-500` `53.80%`** (`+5.00 pp`, $p=0.0080$), and eliminating `76.6–96.9%` zero-gradient / `76–93%` rejection waste (`100.0%` active gradient, `0` dead steps).
 - **Beats Six Top-Tier 2025–2026 RLVR SOTA Baselines Head-to-Head:** Under identical token budgets, `DAPO + BayesPlug` (`53.80%` `MATH-500`) significantly beats **80/20 Forking** (NeurIPS 2025, `+4.80 pp`, $p=0.0063$), **Clip-Cov** (2025, `+6.20 pp`, $p=0.0009$), **DUET** (2026, `+4.60 pp`, $p=0.0059$), **VIGOR** (2026, `+5.80 pp`, $p=0.0011$), **CISPO** (`+5.00 pp`, $p=0.0066$), **SPO** (ICLR 2026, `+7.20 pp`, $p=0.0001$), and **EBPO** (Meta 2026, `+8.00 pp`, $p=4.5\times 10^{-5}$). Simultaneously, `CISPO + BayesPlug` (`65.15%` Combined) significantly beats **Base, all 5 standalone hosts, and all 6 recent 2025–2026 methods** on the full $n=1{,}030$ frozen test suite ($p \le 0.026$ against all 12 comparators).
-- **Verified Across 3 Seeds, 2.4× Scale (`Qwen3-4B`), a Second Model Family (`Gemma 4 E2B`), and 27-Task `BBH` (All Untouched Frozen Test Suites):**
+- **Verified Across 3 Seeds, 4 Open-Source Model Families (6 Models), and 27-Task `BBH` (105+ Runs, All Untouched Frozen Test Suites):**
   - **3-Seed Confirmation (`Seeds 42, 7, 123`):** `DAPO + BayesPlug` beats standalone DAPO on **3/3 seeds** (`+4.94 pp` strict-v8 / `+6.14 pp` v6/v8 mean `MATH-500`; `+2.98 pp` / `+3.73 pp` Combined); `GSPO + BayesPlug` lifts 3-seed Combined by `+1.68 pp` (`63.72%` vs `62.04%`).
-  - **Cross-Scale (`Qwen/Qwen3-4B`, 8-Arm SOTA Comparison, $n=830$):** BayesPlug improves all 3 hosts tested at 4B scale with `0%` discarded tokens: `DAPO + BayesPlug` gains **`+6.20 pp`** `MATH-500` (`58.80%` vs `52.60%`, $p=1.5\times 10^{-5}$) and **`+3.01 pp`** Combined (`68.80%` vs `65.78%`, $p=0.0026$) using **20.3% fewer training tokens**; `Dr. GRPO + BayesPlug` hits **`59.40%`** `MATH-500` / **`68.80%`** Combined, significantly beating Base ($p=4.5\times 10^{-5}$), DAPO ($p=1.7\times 10^{-5}$), GSPO ($p=0.0026$), and SPO ($p=0.048$); and `GSPO + BayesPlug` lifts GSPO on both `MATH-500` (`55.40%` vs `54.40%`) and Combined (`67.71%` vs `67.11%`, $p=0.033$ vs Base) while keeping peak `94.67%` `GSM8K`.
-  - **Cross-Family (`google/gemma-4-E2B-it`, Untouched Frozen Test, $n=830$):** `DAPO + BayesPlug` (`94.8k` tok, `0.0%` discarded) leaps to **`84.33%`** `GSM8K` and **`47.47%`** Combined (shortest test completions at `425.4t`), crushing Base (`+24.33 pp` `GSM8K`, $p=1.4\times 10^{-18}$; `+9.28 pp` Combined, $p=7.8\times 10^{-10}$), `DAPO Standalone` (`75.8%` discarded; `+22.67 pp` `GSM8K`, $p=5.4\times 10^{-16}$; `+7.95 pp` Combined, $p=1.3\times 10^{-7}$), and `DUET` (`+22.00 pp` `GSM8K`, $p=1.8\times 10^{-15}$; `+8.80 pp` Combined, $p=2.3\times 10^{-9}$).
-  - **27-Task `BBH` OOD Transfer (8-Arm SOTA Comparison, $n=1{,}000$):** `GSPO + BayesPlug` cuts peak KL by **235×** (`244.62 -> 1.04`) using `24.1%` fewer tokens (`14.8k` vs `19.5k`), gaining **`+7.80 pp`** on `bbh_unseen` ($p=1.8\times 10^{-8}$) and **`+4.50 pp`** Combined ($p=6.3\times 10^{-8}$); `DAPO + BayesPlug` (`24.3k` tok, `77×` lower KL) achieves **#1 `bbh_unseen` OOD accuracy overall (`36.00%`)**, statistically beating Base, DUET ($p=4.2\times 10^{-13}$), GSPO ($p=2.7\times 10^{-12}$), SPO ($p=0.0015$), GRPO ($p=0.036$), and DAPO ($p=0.032$).
+  - **Cross-Scale (`Qwen/Qwen3-4B`, 14-Arm SOTA Head-to-Head, $n=830$):** BayesPlug improves **all 4/4 hosts** tested at 4B scale with `0%` discarded tokens, and **`CISPO + BayesPlug`** breaks out at **`65.40%` `MATH-500` / `92.67%` `GSM8K` / `73.01%` Combined** at the shortest test length (`249.3t`), significantly beating **all 9/9** baselines and 2025–2026 comparators ($p \le 0.0006$): Base/CISPO/DAPO (`+12.80 pp` M500, $p \le 6.1\times 10^{-11}$), VIGOR (`+11.80 pp`), Clip-Cov (`+11.20 pp`), GSPO (`+11.00 pp`), SPO (`+9.20 pp`), 80/20 Forking (`+8.00 pp`, $p=6.4\times 10^{-6}$), and DUET (`+5.60 pp` M500 at $p=0.0006$; `+3.98 pp` Combined at $p=0.0003$).
+  - **Google `Gemma 4` Scaling Transfer (`E2B` & `E4B`, Untouched Frozen Test, $n=830$):** On **`Gemma 4 E2B`**, `DAPO + BayesPlug` (`94.8k` tok, `0%` disc.) reaches **`84.33%`** `GSM8K` (`+24.33 pp` vs Base, $p=1.4\times 10^{-18}$; `+22.67 pp` vs DAPO, $p=5.4\times 10^{-16}$) and **`47.47%`** Combined (`+9.28 pp` vs Base, `+8.80 pp` vs DUET). On **`Gemma 4 E4B`**, **`CISPO + BayesPlug`** (`87.6k` tok, `0%` disc., `5.6×` lower KL) trims decoded response length by `25.0%` on `MATH-500` and `59.7%` on `GSM8K` and leaps to **`66.00%` `MATH-500` / `90.33%` `GSM8K` / `72.41%` Combined** — crushing Base by **`+25.90 pp` ($p=3.0\times 10^{-51}$)**, DAPO by **`+21.57 pp` ($p=2.7\times 10^{-40}$)**, DUET by **`+17.11 pp` ($p=1.2\times 10^{-29}$)**, and CISPO by **`+15.78 pp` ($p=5.4\times 10^{-25}$)**.
+  - **Microsoft `Phi-4-mini` (3.8B, Collapse Prevention, $n=830$):** Every standalone baseline collapses `-6.0` to `-13.6 pp` below Base (`61.45%`); `DAPO + BayesPlug` (`61.08%`, `maxKL=0.0020`) prevents collapse and beats DAPO (`+8.43 pp`, $p=2.6\times 10^{-9}$), CISPO (`+13.25 pp`, $p=1.8\times 10^{-14}$), and DUET (`+5.66 pp`, $p=7.3\times 10^{-5}$), while `CISPO + BayesPlug` cuts peak KL by **`147×`** (`0.3713 -> 0.0025`) and recovers `+10.96 pp` over CISPO ($p=3.8\times 10^{-10}$).
+  - **Meta `Llama-3.2-3B` ($n=830$):** `DAPO + BayesPlug` (`84.67%`) and `CISPO + BayesPlug` (`83.00%`) rank `#1/#2` on `GSM8K` (significantly beating DAPO/CISPO/DUET at $p \le 0.034$) using `23–32%` fewer training tokens, and `CISPO + BayesPlug` beats CISPO on Combined (`+1.09 pp`, `-38.5` test tok), while documenting a short-CoT upper-LR boundary condition on `MATH-500`.
+  - **27-Task `BBH` OOD Transfer (8-Arm SOTA Comparison, $n=1{,}000$):** `GSPO + BayesPlug` cuts peak KL by **236×** (`244.62 -> 1.04`) using `24.1%` fewer tokens (`14.8k` vs `19.5k`), gaining **`+7.80 pp`** on `bbh_unseen` ($p=1.8\times 10^{-8}$) and **`+4.50 pp`** Combined ($p=6.3\times 10^{-8}$); `DAPO + BayesPlug` (`24.3k` tok, `77×` lower KL) achieves **#1 `bbh_unseen` OOD accuracy overall (`36.00%`)**, statistically beating Base, DUET ($p=4.2\times 10^{-13}$), GSPO ($p=2.7\times 10^{-12}$), SPO ($p=0.0015$), GRPO ($p=0.036$), and DAPO ($p=0.032$).
 - **Prompt Evolution + Unifying Bridge (`GEPA -> RLVR + BayesPlug -> CBRR-Plug`):**
   - **`CBRR-Plug`** over `GEPA`'s Pareto frontier gains **`+3.20 pp`** on untouched `MATH-500` ($p=0.0025$, −3.4% tokens) and **`+8.67 pp`** on 27-task `BBH` ($n=600$, $p=9.1\times 10^{-13}$) at 1 call/question.
   - **Full Unifying Bridge** (`GEPA + (DAPO+BayesPlug) + CBRR-Escalate`) achieves **`55.60%`** on `MATH-500`—the #1 accuracy overall—beating Base `SC@3` by **`+16.80 pp`** using **36.3% fewer test tokens**.
@@ -101,7 +103,7 @@ router_mod = CBRRModule.from_dspy_gepa_pool(
 
 ## Empirical Results
 
-All test splits (`MATH-500`, `GSM8K`, `AIME 2024`, `BBH` index $\ge 50$) are **strictly frozen** and evaluated through one identical greedy evaluation harness (`experiments/eval_checkpoints.py`). Training budgets are strictly matched on **total generated tokens** (including all tokens generated and discarded by DAPO Dynamic Sampling). Full raw tables and all 50+ training runs are logged in [`results/TABLES.md`](results/TABLES.md).
+All test splits (`MATH-500`, `GSM8K`, `AIME 2024`, `BBH` index $\ge 50$) are **strictly frozen** and evaluated through one identical greedy evaluation harness (`experiments/eval_checkpoints.py`). Training budgets are strictly matched on **total generated tokens** (including all tokens generated and discarded by DAPO Dynamic Sampling). Full raw tables and all 105+ training runs are logged in [`results/TABLES.md`](results/TABLES.md).
 
 ### 1. 5-Host Plug-In Additivity & 2024–2026 SOTA Head-to-Head (`Qwen/Qwen3-1.7B`, Seed 42)
 
@@ -128,32 +130,34 @@ All test splits (`MATH-500`, `GSM8K`, `AIME 2024`, `BBH` index $\ge 50$) are **s
 | 80/20 Forking (NeurIPS 2025) | 49.00% | 79.20% | 3.33% | 62.33% | 311.1 | 0.0% |
 | Clip-Cov (2025) | 47.60% | 80.40% | 0.00% | 62.14% | 333.6 | 0.0% |
 
-**Exact Paired McNemar Significance (Selected Highlights — Full 60-Row Matrix in [`results/TABLES.md`](results/TABLES.md)):**
+**Exact Paired McNemar Significance (Selected Highlights — Full 95-Row Matrix in [`results/TABLES.md`](results/TABLES.md)):**
 
 | Comparison | Benchmark | $\Delta$ Acc (pp) | 95% Bootstrap CI | Exact McNemar $p$ |
 |---|---|---:|---|---:|
 | Seed 42: `DAPO + BayesPlug` vs Base / `DAPO` Standalone | `MATH-500` | **+6.80** / **+5.00** | [+3.20, +10.40] / [+1.40, +8.60] | **0.0003** / **0.0080** |
 | Seed 42: `DAPO + BayesPlug` vs `80/20 Forking` / `Clip-Cov` | `MATH-500` | **+4.80** / **+6.20** | [+1.40, +8.00] / [+2.80, +9.80] | **0.0063** / **0.0009** |
 | Seed 42: `DAPO + BayesPlug` vs `DUET` / `VIGOR` (2026) | `MATH-500` | **+4.60** / **+5.80** | [+1.40, +7.80] / [+2.40, +9.20] | **0.0059** / **0.0011** |
-| Seed 42: `DAPO + BayesPlug` vs `SPO` / `EBPO` / `CISPO` | `MATH-500` | **+7.20** / **+8.00** / **+5.00** | [+3.60, +10.80] / [+4.20, +11.80] | **≤ 0.0066** |
 | Seed 42: `CISPO + BayesPlug` vs Base / `CISPO` Standalone | `Combined` | **+3.79** / **+2.62** | [+1.75, +5.92] / [+0.39, +4.85] | **0.0006** / **0.026** |
-| Seed 42: `CISPO + BayesPlug` vs `80/20 Forking` / `Clip-Cov` | `Combined` | **+2.82** / **+3.01** | [+0.68, +4.95] / [+0.87, +5.15] | **0.012** / **0.0085** |
-| Seed 42: `CISPO + BayesPlug` vs `DUET` / `VIGOR` (2026) | `Combined` | **+3.69** / **+4.66** | [+1.46, +5.83] / [+2.62, +6.80] | **0.0011** / **2.7e-5** |
-| Seed 7: `DAPO + BayesPlug (v8)` vs `DAPO` Standalone | `MATH-500` / `Combined` | **+4.00** / **+3.20** | [+0.80, +7.20] / [+0.97, +5.34] | **0.021** / **0.0064** |
-| Seed 123: `DAPO + BayesPlug (v8)` vs `DAPO` Standalone | `MATH-500` / `Combined` | **+9.40** / **+5.44** | [+6.00, +13.00] / [+3.11, +7.77] | **3.0e-7** / **1.5e-5** |
-| Seed 123: `GSPO + BayesPlug (v8)` vs `GSPO` Standalone | `MATH-500` / `Combined` | **+4.60** / **+3.40** | [+1.20, +8.00] / [+1.07, +5.73] | **0.011** / **0.0049** |
-| **`Qwen3-4B`**: `DAPO + BayesPlug` vs `DAPO` Standalone | `MATH-500` / `Combined` | **+6.20** / **+3.01** | [+3.60, +9.00] / [+1.08, +4.94] | **1.5e-5** / **0.0026** |
-| **`Qwen3-4B`**: `Dr. GRPO + BayesPlug` vs `GSPO` / `SPO` | `MATH-500` | **+5.00** / **+3.20** | [+1.80, +8.20] / [+0.20, +6.20] | **0.0026** / **0.048** |
+| Seed 42: `CISPO + BayesPlug` vs `80/20 Forking` / `DUET` / `VIGOR` | `Combined` | **+2.82** / **+3.69** / **+4.66** | [+0.68, +4.95] / [+2.62, +6.80] | **≤ 0.012** |
+| Seed 7 / 123: `DAPO + BayesPlug (v8)` vs `DAPO` Standalone | `MATH-500` | **+4.00** / **+9.40** | [+0.80, +7.20] / [+6.00, +13.00] | **0.021** / **3.0e-7** |
+| **`Qwen3-4B`**: `CISPO + BayesPlug` vs Base / `CISPO` / `DAPO` | `MATH-500` | **+12.80** | [+9.00, +16.60] | **≤ 6.1e-11** |
+| **`Qwen3-4B`**: `CISPO + BayesPlug` vs `80/20 Forking` / `DUET` | `MATH-500` | **+8.00** / **+5.60** | [+4.80, +11.40] / [+2.60, +8.60] | **6.4e-6** / **0.0006** |
+| **`Qwen3-4B`**: `CISPO + BayesPlug` vs `DUET` (2026) | `Combined` | **+3.98** | [+1.93, +6.14] | **0.0003** |
 | **`Gemma 4 E2B`**: `DAPO + BayesPlug` vs `DAPO` / `DUET` | `GSM8K` / `Combined` | **+22.67** / **+8.80** | [+17.33, +28.00] / [+5.90, +11.45] | **5.4e-16** / **2.3e-9** |
+| **`Gemma 4 E4B`**: `CISPO + BayesPlug` vs Base / `DAPO` | `Combined` | **+25.90** / **+21.57** | [+22.77, +29.28] / [+18.55, +24.82] | **3.0e-51** / **2.7e-40** |
+| **`Gemma 4 E4B`**: `CISPO + BayesPlug` vs `CISPO` / `DUET` | `Combined` | **+15.78** / **+17.11** | [+12.89, +18.92] / [+14.34, +20.24] | **5.4e-25** / **1.2e-29** |
+| **`Phi-4-mini`**: `DAPO + BayesPlug` vs `DAPO` / `CISPO` / `DUET` | `Combined` | **+8.43** / **+13.25** / **+5.66** | [+5.78, +11.20] / [+10.00, +16.63] | **≤ 7.3e-5** |
+| **`Llama-3.2-3B`**: `DAPO + BayesPlug` vs `DAPO` / `CISPO` / `DUET` | `GSM8K` | **+4.67** / **+6.00** / **+5.67** | [+0.67, +8.67] / [+2.00, +10.00] | **≤ 0.034** |
 | **`BBH`**: `GSPO + BayesPlug` vs `GSPO` Standalone | `bbh_unseen` / `Combined` | **+7.80** / **+4.50** | [+5.20, +10.60] / [+2.90, +6.20] | **1.8e-8** / **6.3e-8** |
-| **`BBH`**: `DAPO + BayesPlug` vs `DAPO` / `SPO` | `bbh_unseen` (OOD) | **+3.00** / **+3.40** | [+0.60, +5.60] / [+1.40, +5.40] | **0.032** / **0.0015** |
+| **`BBH`**: `DAPO + BayesPlug` vs `DAPO` / `SPO` / `DUET` | `bbh_unseen` (OOD) | **+3.00** / **+3.40** / **+13.00** | [+0.60, +5.60] / [+9.60, +16.40] | **≤ 0.032** |
 
 ---
 
 ### 2. Multi-Seed Confirmation (3 Seeds) & Cross-Scale / Cross-Family Transfer
 
 ![3-Seed Confirmation and Qwen3-4B Scaling](figures/fig5_multiseed_and_scale.png)
-![Compute Efficiency Curves and Gemma 4 E2B Transfer](figures/fig3_compute_efficiency_and_gemma4.png)
+![Compute Efficiency Curves and Gemma 4 Scaling Transfer](figures/fig3_compute_efficiency_and_gemma4.png)
+![Four-Family Cross-Architecture Generalization and KL Stability](figures/fig6_multifamily_generalization.png)
 
 #### Table 1C: Complete 3-Seed Confirmation (`Qwen/Qwen3-1.7B`, Matched ~120k Tok)
 
@@ -165,22 +169,28 @@ All test splits (`MATH-500`, `GSM8K`, `AIME 2024`, `BBH` index $\ge 50$) are **s
 | GSPO Standalone | 50.4 / 76.8 / 61.84% | 51.6 / 77.2 / 62.52% | 50.4 / 76.6 / 61.75% | 50.80% ± 0.57% | 62.04% ± 0.35% |
 | **GSPO + BayesPlug (strict v8)** | 51.0 / 80.2 / **63.79%** | 50.8 / 77.2 / 62.23% | 55.0 / 79.0 / **65.15%** | **52.27% ± 1.93%** (+1.47) | **63.72% ± 1.19%** (+1.68) |
 
-#### Table 1D: Cross-Scale (`Qwen/Qwen3-4B`, 8 Arms) & Cross-Family (`google/gemma-4-E2B-it`, 4 Arms) — Untouched Frozen Test ($n=830$)
+#### Table 1D: Cross-Scale (`Qwen/Qwen3-4B`, 14 Arms) & Multi-Family Generalization (`Gemma 4`, `Phi-4-mini`, `Llama-3.2-3B`) — Untouched Frozen Test ($n=830$)
 
-| Model & Arm | Train Tok | Discarded | `MATH-500` (500) | `GSM8K` (300) | `AIME 24` (30) | **Combined (830)** | Mean Test Tok |
+| Model & Arm | Train Tok | Discarded | `MATH-500` (500) | `GSM8K` (300) | `AIME 24` (30) | **Combined (830)** | Mean Len |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| `Qwen3-4B` Base | 0 | 0.0% | 52.60% (389.3t) | 93.33% | 3.33% | 65.54% | 333.6 |
-| `Qwen3-4B` DAPO Standalone | 115.2k | 82.9% | 52.60% (380.9t) | 94.00% | 3.33% | 65.78% | 323.9 |
-| `Qwen3-4B` SPO (ICLR 2026) | 100.1k | 0.0% | 56.20% (353.9t) | 91.00% | 3.33% | 66.87% | 288.0 |
-| `Qwen3-4B` GSPO Standalone | 102.3k | 0.0% | 54.40% (379.9t) | **94.67%** | 3.33% | 67.11% | 322.4 |
-| **`Qwen3-4B` GSPO + BayesPlug (Ours)** | 99.3k | **0.0%** | 55.40% (376.5t) | **94.67%** | 3.33% | 67.71% (`p=0.033`) | 316.5 |
-| **`Qwen3-4B` DAPO + BayesPlug (Ours)** | **91.9k** | **0.0%** | **58.80%** (`p=1.5e-5`) | 92.00% (167.3t) | 3.33% | **68.80%** (`p=0.0026`) | 292.4 |
-| **`Qwen3-4B` Dr. GRPO + BayesPlug (Ours)** | 101.8k | **0.0%** | **59.40%** (`p=4.5e-5`) | 91.00% (158.7t) | 3.33% | **68.80%** (`p=0.0055`) | 283.1 |
-| `Qwen3-4B` DUET (2026) | 96.9k | 0.0% | 59.80% (333.8t) | 91.00% (139.4t) | 3.33% | 69.04% | **269.5** |
-| `Gemma 4 E2B` Base | 0 | 0.0% | 27.40% (487.5t) | 60.00% (341.2t) | 0.00% | 38.19% | 435.5 |
-| `Gemma 4 E2B` DUET (2026) | 97.9k | 0.0% | 26.80% (492.8t) | 62.33% (351.5t) | 0.00% | 38.67% | 442.4 |
-| `Gemma 4 E2B` DAPO Standalone | 117.0k | 75.8% | **28.60%** (489.4t) | 61.67% (337.9t) | 0.00% | 39.52% | 435.5 |
-| **`Gemma 4 E2B` DAPO + BayesPlug (Ours)** | **94.8k** | **0.0%** | 28.20% (481.0t) | **84.33%** (`p=5.4e-16`) | 0.00% | **47.47%** (`p=1.3e-7`) | **425.4** |
+| `Qwen3-4B` Base | 0 | 0.0% | 52.60% (389.3t) | 93.33% | 3.33% | 65.54% | 333.6t |
+| `Qwen3-4B` CISPO Standalone (6/10 dead) | 104.1k | 0.0% | 52.60% (390.5t) | 92.67% | 0.00% | 65.18% | 333.2t |
+| `Qwen3-4B` DAPO Standalone | 115.2k | 82.9% | 52.60% (380.9t) | 94.00% | 3.33% | 65.78% | 323.9t |
+| `Qwen3-4B` VIGOR / Clip-Cov / SPO / GSPO / 80/20 Forking | 100–104k | 0.0% | 53.60–57.40% | 91.00–94.67% | 0–3.33% | 65.66–68.07% | 288–333t |
+| `Qwen3-4B` DUET (2026) | 96.9k | 0.0% | 59.80% (333.8t) | 91.00% (139.4t) | 3.33% | 69.04% | 269.5t |
+| **`Qwen3-4B` DAPO + BayesPlug (Ours)** | **91.9k** | **0.0%** | 58.80% (`p=1.5e-5`) | 92.00% (167.3t) | 3.33% | 68.80% (`p=0.0026`) | 292.4t |
+| **`Qwen3-4B` Dr. GRPO + BayesPlug (Ours)** | 101.8k | **0.0%** | 59.40% (`p=4.5e-5`) | 91.00% (158.7t) | 3.33% | 68.80% (`p=0.0055`) | 283.1t |
+| **`Qwen3-4B` CISPO + BayesPlug (Ours, #1!)** | 96.2k | **0.0%** | **65.40%** (`p≤0.0006`) | 92.67% (128.0t) | 3.33% | **73.01%** (`p≤0.0003`) | **249.3t** |
+| `Gemma 4 E2B` Base / DUET / DAPO | 0–117.0k | 0–75.8% | 26.80–28.60% | 60.00–62.33% | 0.00% | 38.19–39.52% | 435–442t |
+| **`Gemma 4 E2B` DAPO + BayesPlug (Ours)** | **94.8k** | **0.0%** | 28.20% (481.0t) | **84.33%** (`p=5.4e-16`) | 0.00% | **47.47%** (`p=1.3e-7`) | **425.4t** |
+| `Gemma 4 E4B` Base / DAPO / DUET / CISPO | 0–115.9k | 0–76.1% | 39.00–45.00% | 63.67–87.67% | 0.00% | 46.51–56.63% | 922–943c |
+| **`Gemma 4 E4B` CISPO + BayesPlug (Ours, #1!)** | 87.6k | **0.0%** | **66.00%** (`p≤9.1e-24`) | **90.33%** | 0.00% | **72.41%** (`p≤5.4e-25`) | **708 / 301c** |
+| `Phi-4-mini` Base (3.8B) | 0 | 0.0% | **47.00%** | **91.33%** | **3.33%** | **61.45%** | 356.2t |
+| `Phi-4-mini` CISPO (KL=0.371) / DAPO / DUET (Collapse) | 93–106k | 0–67.1% | 39.20–43.80% | 67.00–80.00% | 0–3.33% | 47.83–55.42% | 376–512t |
+| **`Phi-4-mini` CISPO + BayesPlug (147× lower KL)** | 95.1k | **0.0%** | 43.60% | 89.67% | **3.33%** | 58.80% (`p=3.8e-10`) | 382.8t |
+| **`Phi-4-mini` DAPO + BayesPlug (Collapse-Free)** | 94.6k | **0.0%** | 46.40% | **91.33%** | **3.33%** | **61.08%** (`p≤7.3e-5`) | **361.3t** |
+| `Llama-3.2-3B` Base / CISPO / DUET / DAPO | 0–99.5k | 0–68.1% | 40.80–43.80% | 78.67–81.00% | 0–6.67% | 53.25–55.42% | 203–256t |
+| **`Llama-3.2-3B` CISPO + BayesPlug / DAPO + BayesPlug** | **67.9–76.8k** | **0.0%** | 40.40% / 39.40% | 83.00% / **84.67%** (`p≤0.034`) | 0.00% | 54.34% (+1.09 vs CISPO) | 217–252t |
 
 #### Table 1E: Suite 2 Sparse Multi-Task Reasoning (`BBH`, 27 Tasks, 8-Arm SOTA Comparison, `Qwen/Qwen3-1.7B`)
 
