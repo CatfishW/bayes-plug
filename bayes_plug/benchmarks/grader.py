@@ -1,8 +1,13 @@
 """Deterministic, leakage-free verifiers for Math (GSM8K/MATH/AIME) and General Reasoning (BBH/BBEH/USR)."""
 from __future__ import annotations
 
+import json
 import math
+import os
 import re
+import subprocess
+import sys
+import tempfile
 from typing import Optional
 
 try:
@@ -247,7 +252,128 @@ def grade_reasoning_answer(completion: str, target: str) -> bool:
     return False
 
 
+_CODE_FENCE_RE = re.compile(r"```(?:python|py)?\s*\n(.*?)```", re.DOTALL | re.IGNORECASE)
+_MCQ_TAIL_RE = re.compile(r"(?:\b(?:answer|option|choice)\s*(?:is\s*)?[:=]?\s*|\()([A-J])(?:\)|\b)", re.IGNORECASE)
+
+
+def grade_mcq_answer(completion: str, target: str) -> bool:
+    """Grade multi-choice (A-J) completions for GPQA-Diamond, MMLU-Pro, and ARC-Challenge."""
+    gold = target.strip().upper()
+    if len(gold) > 1:
+        m_g = re.search(r"([A-J])", gold)
+        gold = m_g.group(1) if m_g else gold
+    if not gold:
+        return False
+
+    text = strip_thinking(completion)
+    # 1. Prefer \boxed{...}
+    boxed = extract_boxed(text) or extract_boxed(completion)
+    if boxed is not None:
+        b = _normalize_math_str(boxed).upper()
+        b = re.sub(r"[^A-J]", "", b[:4])
+        if b:
+            return b[0] == gold
+
+    # 2. Check explicit final answer markers
+    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+    for line in reversed(lines[-4:]):
+        for pat in _FINAL_ANSWER_PATTERNS:
+            m = pat.search(line)
+            if m:
+                cand = m.group(1).strip()
+                m_let = re.search(r"\(?([A-J])\)?(?:\b|[.):\s]|$)", cand, re.IGNORECASE)
+                if m_let:
+                    return m_let.group(1).upper() == gold
+
+    # 3. Fallback: scan last 3 lines for option marker
+    tail = "\n".join(lines[-3:]) if lines else text
+    matches = _MCQ_TAIL_RE.findall(tail)
+    if matches:
+        return matches[-1].upper() == gold
+    if lines and re.fullmatch(r"\(?([A-J])\)?\.?", lines[-1], re.IGNORECASE):
+        return re.sub(r"[^A-J]", "", lines[-1].upper()) == gold
+    return False
+
+
+def extract_python_code(completion: str) -> str:
+    """Extract executable Python code from a model completion."""
+    text = strip_thinking(completion)
+    blocks = _CODE_FENCE_RE.findall(text)
+    if blocks:
+        # Prefer the last non-empty fenced Python block containing a def/class/return
+        for blk in reversed(blocks):
+            if blk.strip() and ("def " in blk or "return " in blk or "class " in blk):
+                return blk.strip()
+        return blocks[-1].strip()
+    return text.strip()
+
+
+def grade_code_answer(completion: str, target: str, timeout_sec: float = 3.0) -> bool:
+    """Deterministically execute generated Python code against unit tests in an isolated subprocess."""
+    if not completion or not target:
+        return False
+    try:
+        spec = json.loads(target)
+    except Exception:
+        return False
+
+    code = extract_python_code(completion)
+    if not code:
+        return False
+
+    kind = spec.get("kind", "mbpp")
+    if kind == "humaneval":
+        prompt = str(spec.get("prompt", ""))
+        entry_point = str(spec.get("entry_point", ""))
+        test_code = str(spec.get("test_code", ""))
+        if entry_point and re.search(rf"^\s*def\s+{re.escape(entry_point)}\b", code, re.MULTILINE):
+            # Model emitted complete function definition; keep standard imports from prompt
+            import_lines = [
+                ln for ln in prompt.splitlines()
+                if ln.startswith(("import ", "from "))
+            ]
+            prog = "\n".join(import_lines) + "\n\n" + code + "\n\n" + test_code + f"\ncheck({entry_point})\n"
+        else:
+            # Treat completion as indented function body continuation
+            body_lines = code.splitlines()
+            if body_lines and not body_lines[0].startswith((" ", "\t")):
+                body_lines = ["    " + ln for ln in body_lines]
+            prog = prompt + "\n" + "\n".join(body_lines) + "\n\n" + test_code + f"\ncheck({entry_point})\n"
+    else:
+        imports = "\n".join(spec.get("test_imports", []))
+        setup = str(spec.get("test_setup_code", ""))
+        tests = "\n".join(spec.get("test_list", []))
+        prog = f"{imports}\n{code}\n\n{setup}\n{tests}\n"
+
+    tmp_path = ""
+    try:
+        with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False, encoding="utf-8") as tf:
+            tf.write(prog)
+            tmp_path = tf.name
+        env = {"PATH": os.environ.get("PATH", ""), "PYTHONHASHSEED": "0"}
+        proc = subprocess.run(
+            [sys.executable, "-I", tmp_path],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=timeout_sec,
+            env=env,
+        )
+        return proc.returncode == 0
+    except Exception:
+        return False
+    finally:
+        if tmp_path:
+            try:
+                os.unlink(tmp_path)
+            except OSError:
+                pass
+
+
 def grade_answer(completion: str, target: str, domain: str = "math") -> bool:
     if domain == "math":
         return grade_math_answer(completion, target)
+    if domain == "mcq":
+        return grade_mcq_answer(completion, target)
+    if domain == "code":
+        return grade_code_answer(completion, target)
     return grade_reasoning_answer(completion, target)

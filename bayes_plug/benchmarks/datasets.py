@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import hashlib
+import json
 import random
 from typing import Literal
 
@@ -14,7 +15,7 @@ class BenchmarkExample:
     task_id: str
     question: str
     target: str
-    domain: Literal["math", "reasoning"] = "math"
+    domain: Literal["math", "reasoning", "mcq", "code"] = "math"
     level: int | None = None
 
 
@@ -40,6 +41,15 @@ PROMPT_TEMPLATES: dict[str, str] = {
         "{question}\n\n"
         "Think briefly and solve the problem concisely. "
         "End with: The final answer is: <answer>"
+    ),
+    "concise_mcq": (
+        "{question}\n\n"
+        "Reason step by step concisely and put ONLY the final option letter inside \\boxed{{...}}."
+    ),
+    "code_python": (
+        "{question}\n\n"
+        "Write a clean, correct Python implementation inside a single ```python ... ``` code block. "
+        "Do not include example test calls outside the function."
     ),
 }
 
@@ -320,4 +330,199 @@ def load_suite2_bbh(
         "val_unseen": val_unseen,
         "test_seen": test_seen,
         "test_unseen": test_unseen,
+    }
+
+
+def load_suite3_code(seed: int = 42) -> dict[str, list[BenchmarkExample]]:
+    """Load Suite 3 (Executable Python Code RLVR): MBPP train/val -> frozen MBPP-sanitized test & HumanEval.
+
+    Guarantees ZERO task_id overlap between train/val and frozen test sets.
+    """
+    from datasets import load_dataset  # type: ignore
+
+    ds_mbpp_test = load_dataset("google-research-datasets/mbpp", "sanitized", split="test")
+    test_ids: set[int] = set()
+    test_mbpp: list[BenchmarkExample] = []
+    for row in ds_mbpp_test:
+        tid = int(row["task_id"])
+        test_ids.add(tid)
+        t_list = [str(x) for x in row.get("test_list", [])]
+        t_imp = [str(x) for x in row.get("test_imports", [])]
+        sample_assert = t_list[0] if t_list else ""
+        q = f"{str(row['prompt']).strip()}\n\nYour code must satisfy assertions such as:\n{sample_assert}"
+        target_payload = json.dumps(
+            {"kind": "mbpp", "test_imports": t_imp, "test_setup_code": "", "test_list": t_list}
+        )
+        test_mbpp.append(
+            BenchmarkExample(
+                example_id=f"mbpp_test_{tid:04d}",
+                benchmark="mbpp_test",
+                task_id="code/mbpp",
+                question=q,
+                target=target_payload,
+                domain="code",
+            )
+        )
+
+    ds_he = load_dataset("openai/openai_humaneval", split="test")
+    test_humaneval: list[BenchmarkExample] = []
+    for row in ds_he:
+        tid = str(row["task_id"])
+        prompt = str(row["prompt"])
+        entry_point = str(row["entry_point"])
+        test_code = str(row["test"])
+        q = f"Complete the following Python function `{entry_point}`:\n\n```python\n{prompt.strip()}\n```"
+        target_payload = json.dumps(
+            {"kind": "humaneval", "prompt": prompt, "entry_point": entry_point, "test_code": test_code}
+        )
+        test_humaneval.append(
+            BenchmarkExample(
+                example_id=tid.replace("/", "_"),
+                benchmark="humaneval",
+                task_id="code/humaneval",
+                question=q,
+                target=target_payload,
+                domain="code",
+            )
+        )
+
+    def _build_mbpp_full(split_name: str, prefix: str) -> list[BenchmarkExample]:
+        ds = load_dataset("google-research-datasets/mbpp", "full", split=split_name)
+        out: list[BenchmarkExample] = []
+        for row in ds:
+            tid = int(row["task_id"])
+            if tid in test_ids:
+                continue
+            t_list = [str(x) for x in row.get("test_list", [])]
+            setup = str(row.get("test_setup_code", "") or "")
+            sample_assert = t_list[0] if t_list else ""
+            q = f"{str(row['text']).strip()}\n\nYour code must satisfy assertions such as:\n{sample_assert}"
+            target_payload = json.dumps(
+                {"kind": "mbpp", "test_imports": [], "test_setup_code": setup, "test_list": t_list}
+            )
+            out.append(
+                BenchmarkExample(
+                    example_id=f"{prefix}_{tid:04d}",
+                    benchmark=f"mbpp_{split_name}",
+                    task_id="code/mbpp",
+                    question=q,
+                    target=target_payload,
+                    domain="code",
+                )
+            )
+        return out
+
+    train_code = _build_mbpp_full("train", "mbpp_tr")
+    dev_code = _build_mbpp_full("validation", "mbpp_val")
+    rng = random.Random(seed)
+    rng.shuffle(train_code)
+    return {
+        "train": train_code,
+        "dev": dev_code,
+        "test_mbpp": test_mbpp,
+        "test_humaneval": test_humaneval,
+    }
+
+
+def load_suite4_ood(
+    mmlu_per_cat: int = 30,
+    arc_limit: int = 500,
+    seed: int = 42,
+) -> dict[str, list[BenchmarkExample]]:
+    """Load Suite 4 (Diverse Cross-Domain Zero-Shot OOD Transfer Benchmarks).
+
+    Covers four distinct domains:
+    - GPQA-Diamond (n=198): PhD-level graduate science (Physics, Chemistry, Biology)
+    - MMLU-Pro (n=14 * mmlu_per_cat = 420): 14-discipline 10-choice reasoning (STEM, Law, Econ, Health, CS, History, ...)
+    - ARC-Challenge (n=arc_limit = 500): Scientific reasoning MCQ
+    - AIME 2025 (n=30): Fresh 2025 Olympiad math (zero temporal overlap)
+    """
+    from datasets import load_dataset  # type: ignore
+
+    rng = random.Random(seed)
+
+    # 1. GPQA-Diamond (n=198)
+    gpqa_list: list[BenchmarkExample] = []
+    ds_gpqa = load_dataset("fingertap/GPQA-Diamond", split="test")
+    for idx, row in enumerate(ds_gpqa):
+        gpqa_list.append(
+            BenchmarkExample(
+                example_id=f"gpqa_{idx:04d}",
+                benchmark="gpqa_diamond",
+                task_id="ood/gpqa_diamond",
+                question=str(row["question"]).strip(),
+                target=str(row["answer"]).strip().upper(),
+                domain="mcq",
+            )
+        )
+
+    # 2. MMLU-Pro (stratified across all 14 disciplines)
+    ds_mp = load_dataset("TIGER-Lab/MMLU-Pro", split="test")
+    by_cat: dict[str, list[dict]] = {}
+    for row in ds_mp:
+        cat = str(row.get("category", "other")).strip().lower()
+        by_cat.setdefault(cat, []).append(dict(row))
+    mmlu_list: list[BenchmarkExample] = []
+    letters = "ABCDEFGHIJ"
+    for cat in sorted(by_cat):
+        pool = list(by_cat[cat])
+        rng.shuffle(pool)
+        for row in pool[:mmlu_per_cat]:
+            opts = row["options"]
+            opt_block = "\n".join(f"({letters[i]}) {opt}" for i, opt in enumerate(opts) if i < len(letters))
+            q_text = f"{str(row['question']).strip()}\n\nOptions:\n{opt_block}"
+            mmlu_list.append(
+                BenchmarkExample(
+                    example_id=f"mmlupro_{cat.replace(' ', '_')}_{int(row['question_id'])}",
+                    benchmark="mmlu_pro",
+                    task_id=f"ood/mmlu_pro/{cat.replace(' ', '_')}",
+                    question=q_text,
+                    target=str(row["answer"]).strip().upper(),
+                    domain="mcq",
+                )
+            )
+
+    # 3. ARC-Challenge (normalized A-D/E labels)
+    ds_arc = load_dataset("allenai/ai2_arc", "ARC-Challenge", split="test")
+    num_to_let = {"1": "A", "2": "B", "3": "C", "4": "D", "5": "E"}
+    arc_pool = list(ds_arc)
+    rng.shuffle(arc_pool)
+    arc_list: list[BenchmarkExample] = []
+    for row in arc_pool[:arc_limit]:
+        labels = [num_to_let.get(str(l).strip(), str(l).strip().upper()) for l in row["choices"]["label"]]
+        texts = [str(t).strip() for t in row["choices"]["text"]]
+        ans = num_to_let.get(str(row["answerKey"]).strip(), str(row["answerKey"]).strip().upper())
+        opt_block = "\n".join(f"({l}) {t}" for l, t in zip(labels, texts))
+        q_text = f"{str(row['question']).strip()}\n\nOptions:\n{opt_block}"
+        arc_list.append(
+            BenchmarkExample(
+                example_id=f"arc_{row['id']}",
+                benchmark="arc_challenge",
+                task_id="ood/arc_challenge",
+                question=q_text,
+                target=ans,
+                domain="mcq",
+            )
+        )
+
+    # 4. AIME 2025 (fresh 2025 Olympiad, n=30)
+    ds_a25 = load_dataset("math-ai/aime25", split="test")
+    aime25_list: list[BenchmarkExample] = []
+    for idx, row in enumerate(ds_a25):
+        aime25_list.append(
+            BenchmarkExample(
+                example_id=f"aime25_{idx:03d}",
+                benchmark="aime25",
+                task_id="ood/aime25",
+                question=str(row["problem"]).strip(),
+                target=str(row["answer"]).strip(),
+                domain="math",
+            )
+        )
+
+    return {
+        "gpqa_diamond": gpqa_list,
+        "mmlu_pro": mmlu_list,
+        "arc_challenge": arc_list,
+        "aime25": aime25_list,
     }

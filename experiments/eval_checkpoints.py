@@ -16,7 +16,12 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from bayes_plug.benchmarks.datasets import load_suite1_math, load_suite2_bbh
+from bayes_plug.benchmarks.datasets import (
+    load_suite1_math,
+    load_suite2_bbh,
+    load_suite3_code,
+    load_suite4_ood,
+)
 from bayes_plug.stats import mcnemar_exact, paired_bootstrap_ci
 from experiments.rlvr_runner import evaluate_split
 
@@ -24,13 +29,16 @@ from experiments.rlvr_runner import evaluate_split
 def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--model", default="Qwen/Qwen3-1.7B")
-    p.add_argument("--suite", choices=["math", "bbh"], default="math")
+    p.add_argument("--suite", choices=["math", "bbh", "code", "ood"], default="math")
     p.add_argument("--checkpoints", nargs="+", required=True, help="Pairs of name=adapter_dir (use name=BASE for base model)")
     p.add_argument("--output-dir", type=Path, required=True)
     p.add_argument("--max-new-tokens", type=int, default=512)
     p.add_argument("--batch-size", type=int, default=64)
     p.add_argument("--gsm8k-limit", type=int, default=500)
     p.add_argument("--bbh-limit", type=int, default=500)
+    p.add_argument("--mmlu-per-cat", type=int, default=30)
+    p.add_argument("--arc-limit", type=int, default=500)
+    p.add_argument("--aime25-tokens", type=int, default=2048)
     p.add_argument("--prompt-template", default="")
     p.add_argument("--seed", type=int, default=42)
     args = p.parse_args()
@@ -44,6 +52,9 @@ def main() -> None:
         torch.backends.cuda.matmul.allow_tf32 = True
         torch.backends.cudnn.allow_tf32 = True
 
+    suite_templates: dict[str, str] = {}
+    suite_max_toks: dict[str, int] = {}
+    suite_batch_sizes: dict[str, int] = {}
     if args.suite == "math":
         splits = load_suite1_math(max_train=100, max_dev=100, seed=42)
         test_suites = {
@@ -53,13 +64,44 @@ def main() -> None:
         if splits["test_aime24"]:
             test_suites["aime24"] = splits["test_aime24"]
         prompt_template = args.prompt_template or "concise_cot"
-    else:
+    elif args.suite == "bbh":
         splits = load_suite2_bbh()
         test_suites = {
             "bbh_seen": splits["test_seen"][: args.bbh_limit] if args.bbh_limit > 0 else splits["test_seen"],
             "bbh_unseen": splits["test_unseen"][: args.bbh_limit] if args.bbh_limit > 0 else splits["test_unseen"],
         }
         prompt_template = args.prompt_template or "bbh_concise_cot"
+    elif args.suite == "code":
+        splits = load_suite3_code(seed=args.seed)
+        test_suites = {
+            "mbpp_test": splits["test_mbpp"],
+            "humaneval": splits["test_humaneval"],
+        }
+        prompt_template = args.prompt_template or "code_python"
+    else:
+        splits = load_suite4_ood(mmlu_per_cat=args.mmlu_per_cat, arc_limit=args.arc_limit, seed=args.seed)
+        test_suites = {
+            "gpqa_diamond": splits["gpqa_diamond"],
+            "mmlu_pro": splits["mmlu_pro"],
+            "arc_challenge": splits["arc_challenge"],
+            "aime25": splits["aime25"],
+        }
+        prompt_template = args.prompt_template or "concise_mcq"
+        suite_templates = {
+            "gpqa_diamond": "concise_mcq",
+            "mmlu_pro": "concise_mcq",
+            "arc_challenge": "concise_mcq",
+            "aime25": "concise_cot",
+        }
+        suite_max_toks = {
+            "gpqa_diamond": args.max_new_tokens,
+            "mmlu_pro": args.max_new_tokens,
+            "arc_challenge": min(384, args.max_new_tokens),
+            "aime25": args.aime25_tokens,
+        }
+        suite_batch_sizes = {
+            "aime25": min(30, args.batch_size),
+        }
 
     tokenizer = AutoTokenizer.from_pretrained(args.model, trust_remote_code=False)
     if tokenizer.pad_token_id is None:
@@ -92,9 +134,9 @@ def main() -> None:
                 model=model,
                 tokenizer=tokenizer,
                 examples=exs,
-                prompt_template=prompt_template,
-                max_new_tokens=args.max_new_tokens,
-                batch_size=args.batch_size,
+                prompt_template=suite_templates.get(s_name, prompt_template),
+                max_new_tokens=suite_max_toks.get(s_name, args.max_new_tokens),
+                batch_size=suite_batch_sizes.get(s_name, args.batch_size),
                 device=device,
                 seed=args.seed,
                 enable_thinking=False,
@@ -127,6 +169,10 @@ def main() -> None:
         }
         preds_by_arm_suite[name]["combined"] = all_ok
         all_results["arms"][name] = arm_out
+        # Incremental checkpoint save after every arm
+        (args.output_dir / "frozen_test_summary.json").write_text(
+            json.dumps(all_results, indent=2) + "\n", encoding="utf-8"
+        )
         del model
         if torch.cuda.is_available():
             torch.cuda.empty_cache()

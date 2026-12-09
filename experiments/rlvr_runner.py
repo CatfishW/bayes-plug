@@ -37,6 +37,7 @@ from bayes_plug.benchmarks.datasets import (
     format_prompt,
     load_suite1_math,
     load_suite2_bbh,
+    load_suite3_code,
 )
 from bayes_plug.benchmarks.grader import grade_answer
 from bayes_plug.config import BayesPlugConfig, HostLossMode, LengthDualConfig
@@ -708,6 +709,15 @@ def run_experiment(args: argparse.Namespace) -> dict[str, Any]:
             "bbh_unseen": splits["test_unseen"],
         }
         prompt_template = args.prompt_template or "bbh_concise_cot"
+    elif args.suite == "code":
+        splits = load_suite3_code(seed=args.seed)
+        train_examples = splits["train"][: args.max_train] if args.max_train > 0 else splits["train"]
+        dev_examples = splits["dev"][: args.max_dev] if args.max_dev > 0 else splits["dev"]
+        test_suites = {
+            "mbpp_test": splits["test_mbpp"],
+            "humaneval": splits["test_humaneval"],
+        }
+        prompt_template = args.prompt_template or "code_python"
     else:
         raise ValueError(f"Unknown suite: {args.suite}")
 
@@ -1507,7 +1517,7 @@ def run_experiment(args: argparse.Namespace) -> dict[str, Any]:
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Matched-Compute RLVR Runner for BayesPlug")
     p.add_argument("--model", default="Qwen/Qwen3-1.7B")
-    p.add_argument("--suite", choices=["math", "bbh"], default="math")
+    p.add_argument("--suite", choices=["math", "bbh", "code"], default="math")
     p.add_argument("--host-loss", choices=["grpo", "dr_grpo", "dapo", "gspo", "cispo", "sapo", "luspo"], default="dr_grpo")
     p.add_argument(
         "--preset",

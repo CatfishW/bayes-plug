@@ -6,7 +6,8 @@ import pytest
 import torch
 
 from bayes_plug.allocator import plan_wave1_allocation, plan_wave2_allocation
-from bayes_plug.benchmarks.grader import grade_math_answer, grade_reasoning_answer
+import json
+from bayes_plug.benchmarks.grader import grade_code_answer, grade_math_answer, grade_mcq_answer, grade_reasoning_answer
 from bayes_plug.cbrr import CBRRRouter, CandidateCalibrationRow
 from bayes_plug.config import BayesPlugConfig, CBRRConfig
 from bayes_plug.dspy_router import CBRRModule, GEPACandidate, extract_pareto_frontier
@@ -164,3 +165,15 @@ def test_graders():
     assert grade_reasoning_answer("After elimination, The final answer is: (B)", "(B)")
     assert grade_reasoning_answer("The final answer is: B", "(B)")
     assert grade_reasoning_answer("The final answer is: Yes.", "Yes")
+    # MCQ grader (GPQA-Diamond, MMLU-Pro, ARC-Challenge)
+    assert grade_mcq_answer("Thus option D follows. \\boxed{D}", "D")
+    assert grade_mcq_answer("The final answer is: (I).", "I")
+    assert grade_mcq_answer("Therefore, Answer: C", "C")
+    assert not grade_mcq_answer("\\boxed{A}", "B")
+    # Sandboxed Python code execution grader (MBPP & HumanEval)
+    mbpp_target = json.dumps({"kind": "mbpp", "test_imports": [], "test_setup_code": "", "test_list": ["assert add(2, 3) == 5", "assert add(-1, 1) == 0"]})
+    assert grade_code_answer("```python\ndef add(a, b):\n    return a + b\n```", mbpp_target)
+    assert not grade_code_answer("```python\ndef add(a, b):\n    return a - b\n```", mbpp_target)
+    he_target = json.dumps({"kind": "humaneval", "prompt": "def sq(x: int) -> int:\n", "entry_point": "sq", "test_code": "def check(candidate):\n    assert candidate(4) == 16"})
+    assert grade_code_answer("```python\ndef sq(x: int) -> int:\n    return x * x\n```", he_target)
+    assert not grade_code_answer("```python\nwhile True: pass\n```", mbpp_target, timeout_sec=0.3)
