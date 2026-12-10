@@ -1263,6 +1263,7 @@ def run_experiment(args: argparse.Namespace) -> dict[str, Any]:
         # Perform `args.ppo_epochs` gradient updates (default 2) so DAPO/GSPO/GRPO clipping genuinely engages!
         loss_val = 0.0
         kl_vals: list[float] = []
+        kl_guard_aborted = False
         grad_norm_val = 0.0
         mean_entropy_val = 0.0
         if informative:
@@ -1359,7 +1360,8 @@ def run_experiment(args: argparse.Namespace) -> dict[str, Any]:
                     ep_kl_vals.append(mb_kl)
 
                 step_ep_kl = float(np.mean(ep_kl_vals)) if ep_kl_vals else 0.0
-                kl_abort_thresh = max(0.05, 20.0 * bp_cfg.kl_target) if bp_cfg.kl_target > 0.0 else 0.0
+                kl_abort_thresh = float(args.kl_hard_cap) if (bp_cfg.kl_target > 0.0 and args.kl_hard_cap > 0.0) else 0.0
+                kl_floor = float(args.kl_gain_floor)
                 if (
                     args.preset in ("bayes_plug", "duet_bayesplug")
                     and kl_abort_thresh > 0.0
@@ -1367,7 +1369,8 @@ def run_experiment(args: argparse.Namespace) -> dict[str, Any]:
                 ):
                     # Hard KL epoch guard: abort catastrophic off-policy step before it corrupts policy manifold
                     optimizer.zero_grad(set_to_none=True)
-                    kl_gain = max(0.15, kl_gain * 0.5)
+                    kl_gain = max(kl_floor, kl_gain * 0.65)
+                    kl_guard_aborted = True
                     print(
                         f"  [KL-Guard @step {step} ep {ppo_ep}] Aborted step (kl={step_ep_kl:.4f} > {kl_abort_thresh:.4f}), "
                         f"new kl_gain={kl_gain:.3f}",
@@ -1387,11 +1390,17 @@ def run_experiment(args: argparse.Namespace) -> dict[str, Any]:
                     mean_entropy_val = float(np.mean(ent_acc))
 
         last_kl = float(np.mean(kl_vals)) if kl_vals else 0.0
-        if args.preset in ("bayes_plug", "duet_bayesplug") and bp_cfg.kl_target > 0.0 and last_kl > 0.0:
+        if (
+            args.preset in ("bayes_plug", "duet_bayesplug")
+            and bp_cfg.kl_target > 0.0
+            and last_kl > 0.0
+            and not kl_guard_aborted
+        ):
+            kl_floor = float(args.kl_gain_floor)
             if last_kl < 0.5 * bp_cfg.kl_target:
                 kl_gain = min(bp_cfg.kl_gain_max, kl_gain * 1.25)
             elif last_kl > 2.0 * bp_cfg.kl_target:
-                kl_gain = max(0.15, kl_gain * 0.65)
+                kl_gain = max(kl_floor, kl_gain * 0.75)
 
         # ------------------------------------------------------------------
         # STAGE D: Update Posterior Tracker, Dual Controller, and VFC AFTER Step!
@@ -1625,6 +1634,8 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--grad-checkpointing", action="store_true")
     p.add_argument("--load-in-4bit", action="store_true", help="Load base model in 4-bit NF4 QLoRA (for 32B+ on 40GB GPUs)")
     p.add_argument("--save-milestones", default="", help="Comma-separated token thresholds to save LoRA milestone adapters (e.g. 125000,250000,375000,500000)")
+    p.add_argument("--kl-hard-cap", type=float, default=0.50, help="Hard KL epoch guard abort threshold (0 disables)")
+    p.add_argument("--kl-gain-floor", type=float, default=0.50, help="Minimum adaptive KL LR multiplier (prevents late-horizon LR starvation)")
 
     # Evaluation cadence
     p.add_argument("--eval-every", type=int, default=10)
