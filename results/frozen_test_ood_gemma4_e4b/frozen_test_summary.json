@@ -1,0 +1,3216 @@
+{
+  "model": "google/gemma-4-E4B-it",
+  "suite": "ood",
+  "metrics": {
+    "gemma4e4b_ood_base": {
+      "gpqa_diamond": {
+        "n": 198,
+        "correct": 16,
+        "accuracy": 0.08080808080808081,
+        "mean_tokens": 506.6111111111111
+      },
+      "mmlu_pro": {
+        "n": 420,
+        "correct": 166,
+        "accuracy": 0.3952380952380952,
+        "mean_tokens": 466.58809523809526
+      },
+      "arc_challenge": {
+        "n": 500,
+        "correct": 439,
+        "accuracy": 0.878,
+        "mean_tokens": 295.526
+      },
+      "aime25": {
+        "n": 30,
+        "correct": 6,
+        "accuracy": 0.2,
+        "mean_tokens": 1998.7333333333333
+      },
+      "combined": {
+        "n": 1148,
+        "correct": 627,
+        "accuracy": 0.5461672473867596,
+        "mean_tokens": 439.0252613240418
+      }
+    },
+    "gemma4e4b_ood_dapo_standalone": {
+      "gpqa_diamond": {
+        "n": 198,
+        "correct": 17,
+        "accuracy": 0.08585858585858586,
+        "mean_tokens": 506.050505050505
+      },
+      "mmlu_pro": {
+        "n": 420,
+        "correct": 168,
+        "accuracy": 0.4,
+        "mean_tokens": 468.0095238095238
+      },
+      "arc_challenge": {
+        "n": 500,
+        "correct": 430,
+        "accuracy": 0.86,
+        "mean_tokens": 303.168
+      },
+      "aime25": {
+        "n": 30,
+        "correct": 7,
+        "accuracy": 0.23333333333333334,
+        "mean_tokens": 2048.0
+      },
+      "combined": {
+        "n": 1148,
+        "correct": 622,
+        "accuracy": 0.5418118466898955,
+        "mean_tokens": 444.0644599303136
+      }
+    },
+    "gemma4e4b_ood_cispo_standalone": {
+      "gpqa_diamond": {
+        "n": 198,
+        "correct": 21,
+        "accuracy": 0.10606060606060606,
+        "mean_tokens": 503.45959595959596
+      },
+      "mmlu_pro": {
+        "n": 420,
+        "correct": 175,
+        "accuracy": 0.4166666666666667,
+        "mean_tokens": 457.68333333333334
+      },
+      "arc_challenge": {
+        "n": 500,
+        "correct": 438,
+        "accuracy": 0.876,
+        "mean_tokens": 280.568
+      },
+      "aime25": {
+        "n": 30,
+        "correct": 6,
+        "accuracy": 0.2,
+        "mean_tokens": 1944.7666666666667
+      },
+      "combined": {
+        "n": 1148,
+        "correct": 640,
+        "accuracy": 0.5574912891986062,
+        "mean_tokens": 427.2987804878049
+      }
+    },
+    "gemma4e4b_ood_duet": {
+      "gpqa_diamond": {
+        "n": 198,
+        "correct": 11,
+        "accuracy": 0.05555555555555555,
+        "mean_tokens": 506.74242424242425
+      },
+      "mmlu_pro": {
+        "n": 420,
+        "correct": 169,
+        "accuracy": 0.4023809523809524,
+        "mean_tokens": 459.5261904761905
+      },
+      "arc_challenge": {
+        "n": 500,
+        "correct": 434,
+        "accuracy": 0.868,
+        "mean_tokens": 292.382
+      },
+      "aime25": {
+        "n": 30,
+        "correct": 7,
+        "accuracy": 0.23333333333333334,
+        "mean_tokens": 1943.3333333333333
+      },
+      "combined": {
+        "n": 1148,
+        "correct": 621,
+        "accuracy": 0.5409407665505227,
+        "mean_tokens": 433.647212543554
+      }
+    },
+    "gemma4e4b_ood_dapo_bayesplug": {
+      "gpqa_diamond": {
+        "n": 198,
+        "correct": 13,
+        "accuracy": 0.06565656565656566,
+        "mean_tokens": 505.989898989899
+      },
+      "mmlu_pro": {
+        "n": 420,
+        "correct": 173,
+        "accuracy": 0.4119047619047619,
+        "mean_tokens": 452.2
+      },
+      "arc_challenge": {
+        "n": 500,
+        "correct": 445,
+        "accuracy": 0.89,
+        "mean_tokens": 284.822
+      },
+      "aime25": {
+        "n": 30,
+        "correct": 6,
+        "accuracy": 0.2,
+        "mean_tokens": 1779.2333333333333
+      },
+      "combined": {
+        "n": 1148,
+        "correct": 637,
+        "accuracy": 0.5548780487804879,
+        "mean_tokens": 423.2560975609756
+      }
+    },
+    "gemma4e4b_ood_cispo_bayesplug": {
+      "gpqa_diamond": {
+        "n": 198,
+        "correct": 28,
+        "accuracy": 0.1414141414141414,
+        "mean_tokens": 500.04545454545456
+      },
+      "mmlu_pro": {
+        "n": 420,
+        "correct": 182,
+        "accuracy": 0.43333333333333335,
+        "mean_tokens": 420.2
+      },
+      "arc_challenge": {
+        "n": 500,
+        "correct": 451,
+        "accuracy": 0.902,
+        "mean_tokens": 234.868
+      },
+      "aime25": {
+        "n": 30,
+        "correct": 5,
+        "accuracy": 0.16666666666666666,
+        "mean_tokens": 1675.7666666666667
+      },
+      "combined": {
+        "n": 1148,
+        "correct": 666,
+        "accuracy": 0.5801393728222997,
+        "mean_tokens": 386.06271777003485
+      }
+    }
+  },
+  "paired_comparisons": {
+    "gemma4e4b_ood_base_vs_gemma4e4b_ood_dapo_standalone": {
+      "gpqa_diamond": {
+        "delta_pp": -0.5050505050505041,
+        "ci_low_pp": -4.040404040404041,
+        "ci_high_pp": 3.0303030303030303,
+        "mcnemar_p": 0.9999999999999981,
+        "wins": 6,
+        "losses": 7,
+        "net_wins": -1
+      },
+      "mmlu_pro": {
+        "delta_pp": -0.47619047619048005,
+        "ci_low_pp": -3.0952380952380953,
+        "ci_high_pp": 2.142857142857143,
+        "mcnemar_p": 0.8555355519056267,
+        "wins": 14,
+        "losses": 16,
+        "net_wins": -2
+      },
+      "arc_challenge": {
+        "delta_pp": 1.8000000000000016,
+        "ci_low_pp": -0.4,
+        "ci_high_pp": 4.0,
+        "mcnemar_p": 0.14961278438568046,
+        "wins": 20,
+        "losses": 11,
+        "net_wins": 9
+      },
+      "aime25": {
+        "delta_pp": -3.3333333333333326,
+        "ci_low_pp": -10.0,
+        "ci_high_pp": 0.0,
+        "mcnemar_p": 1.0,
+        "wins": 0,
+        "losses": 1,
+        "net_wins": -1
+      },
+      "combined": {
+        "delta_pp": 0.4355400696864131,
+        "ci_low_pp": -1.0452961672473868,
+        "ci_high_pp": 1.9163763066202089,
+        "mcnemar_p": 0.6444639138942285,
+        "wins": 40,
+        "losses": 35,
+        "net_wins": 5
+      }
+    },
+    "gemma4e4b_ood_base_vs_gemma4e4b_ood_cispo_standalone": {
+      "gpqa_diamond": {
+        "delta_pp": -2.525252525252525,
+        "ci_low_pp": -6.0606060606060606,
+        "ci_high_pp": 1.0101010101010102,
+        "mcnemar_p": 0.2668457031250002,
+        "wins": 4,
+        "losses": 9,
+        "net_wins": -5
+      },
+      "mmlu_pro": {
+        "delta_pp": -2.1428571428571463,
+        "ci_low_pp": -5.238095238095238,
+        "ci_high_pp": 0.9523809523809524,
+        "mcnemar_p": 0.23269319190831084,
+        "wins": 18,
+        "losses": 27,
+        "net_wins": -9
+      },
+      "arc_challenge": {
+        "delta_pp": 0.20000000000000018,
+        "ci_low_pp": -2.1999999999999997,
+        "ci_high_pp": 2.6,
+        "mcnemar_p": 1.0,
+        "wins": 20,
+        "losses": 19,
+        "net_wins": 1
+      },
+      "aime25": {
+        "delta_pp": 0.0,
+        "ci_low_pp": 0.0,
+        "ci_high_pp": 0.0,
+        "mcnemar_p": 1.0,
+        "wins": 0,
+        "losses": 0,
+        "net_wins": 0
+      },
+      "combined": {
+        "delta_pp": -1.1324041811846652,
+        "ci_low_pp": -2.7874564459930316,
+        "ci_high_pp": 0.5226480836236934,
+        "mcnemar_p": 0.22287765458337847,
+        "wins": 42,
+        "losses": 55,
+        "net_wins": -13
+      }
+    },
+    "gemma4e4b_ood_base_vs_gemma4e4b_ood_duet": {
+      "gpqa_diamond": {
+        "delta_pp": 2.5252525252525264,
+        "ci_low_pp": -0.5050505050505051,
+        "ci_high_pp": 5.555555555555555,
+        "mcnemar_p": 0.17968749999999956,
+        "wins": 7,
+        "losses": 2,
+        "net_wins": 5
+      },
+      "mmlu_pro": {
+        "delta_pp": -0.7142857142857173,
+        "ci_low_pp": -3.8095238095238098,
+        "ci_high_pp": 2.142857142857143,
+        "mcnemar_p": 0.755228657504626,
+        "wins": 19,
+        "losses": 22,
+        "net_wins": -3
+      },
+      "arc_challenge": {
+        "delta_pp": 1.0000000000000009,
+        "ci_low_pp": -1.2,
+        "ci_high_pp": 3.2,
+        "mcnemar_p": 0.4731296598911272,
+        "wins": 18,
+        "losses": 13,
+        "net_wins": 5
+      },
+      "aime25": {
+        "delta_pp": -3.3333333333333326,
+        "ci_low_pp": -10.0,
+        "ci_high_pp": 0.0,
+        "mcnemar_p": 1.0,
+        "wins": 0,
+        "losses": 1,
+        "net_wins": -1
+      },
+      "combined": {
+        "delta_pp": 0.5226480836236891,
+        "ci_low_pp": -1.0452961672473868,
+        "ci_high_pp": 2.003484320557491,
+        "mcnemar_p": 0.5811144541766168,
+        "wins": 44,
+        "losses": 38,
+        "net_wins": 6
+      }
+    },
+    "gemma4e4b_ood_base_vs_gemma4e4b_ood_dapo_bayesplug": {
+      "gpqa_diamond": {
+        "delta_pp": 1.5151515151515151,
+        "ci_low_pp": -2.0202020202020203,
+        "ci_high_pp": 5.555555555555555,
+        "mcnemar_p": 0.6072387695312511,
+        "wins": 9,
+        "losses": 6,
+        "net_wins": 3
+      },
+      "mmlu_pro": {
+        "delta_pp": -1.6666666666666663,
+        "ci_low_pp": -5.238095238095238,
+        "ci_high_pp": 1.9047619047619049,
+        "mcnemar_p": 0.4426260049464723,
+        "wins": 27,
+        "losses": 34,
+        "net_wins": -7
+      },
+      "arc_challenge": {
+        "delta_pp": -1.200000000000001,
+        "ci_low_pp": -3.5999999999999996,
+        "ci_high_pp": 1.2,
+        "mcnemar_p": 0.4050322461407623,
+        "wins": 15,
+        "losses": 21,
+        "net_wins": -6
+      },
+      "aime25": {
+        "delta_pp": 0.0,
+        "ci_low_pp": -10.0,
+        "ci_high_pp": 10.0,
+        "mcnemar_p": 1.0,
+        "wins": 1,
+        "losses": 1,
+        "net_wins": 0
+      },
+      "combined": {
+        "delta_pp": -0.8710801393728262,
+        "ci_low_pp": -2.7003484320557494,
+        "ci_high_pp": 0.8710801393728222,
+        "mcnemar_p": 0.39937318688053847,
+        "wins": 52,
+        "losses": 62,
+        "net_wins": -10
+      }
+    },
+    "gemma4e4b_ood_base_vs_gemma4e4b_ood_cispo_bayesplug": {
+      "gpqa_diamond": {
+        "delta_pp": -6.06060606060606,
+        "ci_low_pp": -10.606060606060606,
+        "ci_high_pp": -1.5151515151515151,
+        "mcnemar_p": 0.022655844688415597,
+        "wins": 6,
+        "losses": 18,
+        "net_wins": -12
+      },
+      "mmlu_pro": {
+        "delta_pp": -3.809523809523813,
+        "ci_low_pp": -7.6190476190476195,
+        "ci_high_pp": 0.0,
+        "mcnemar_p": 0.05994118956700144,
+        "wins": 24,
+        "losses": 40,
+        "net_wins": -16
+      },
+      "arc_challenge": {
+        "delta_pp": -2.400000000000002,
+        "ci_low_pp": -4.6,
+        "ci_high_pp": -0.2,
+        "mcnemar_p": 0.05010245973244256,
+        "wins": 10,
+        "losses": 22,
+        "net_wins": -12
+      },
+      "aime25": {
+        "delta_pp": 3.3333333333333353,
+        "ci_low_pp": 0.0,
+        "ci_high_pp": 10.0,
+        "mcnemar_p": 1.0,
+        "wins": 1,
+        "losses": 0,
+        "net_wins": 1
+      },
+      "combined": {
+        "delta_pp": -3.397212543554007,
+        "ci_low_pp": -5.313588850174216,
+        "ci_high_pp": -1.5679442508710801,
+        "mcnemar_p": 0.0004985619576974448,
+        "wins": 41,
+        "losses": 80,
+        "net_wins": -39
+      }
+    },
+    "gemma4e4b_ood_dapo_standalone_vs_gemma4e4b_ood_base": {
+      "gpqa_diamond": {
+        "delta_pp": 0.5050505050505041,
+        "ci_low_pp": -3.0303030303030303,
+        "ci_high_pp": 4.040404040404041,
+        "mcnemar_p": 0.9999999999999981,
+        "wins": 7,
+        "losses": 6,
+        "net_wins": 1
+      },
+      "mmlu_pro": {
+        "delta_pp": 0.47619047619048005,
+        "ci_low_pp": -2.142857142857143,
+        "ci_high_pp": 3.0952380952380953,
+        "mcnemar_p": 0.8555355519056267,
+        "wins": 16,
+        "losses": 14,
+        "net_wins": 2
+      },
+      "arc_challenge": {
+        "delta_pp": -1.8000000000000016,
+        "ci_low_pp": -4.0,
+        "ci_high_pp": 0.4,
+        "mcnemar_p": 0.14961278438568046,
+        "wins": 11,
+        "losses": 20,
+        "net_wins": -9
+      },
+      "aime25": {
+        "delta_pp": 3.3333333333333326,
+        "ci_low_pp": 0.0,
+        "ci_high_pp": 10.0,
+        "mcnemar_p": 1.0,
+        "wins": 1,
+        "losses": 0,
+        "net_wins": 1
+      },
+      "combined": {
+        "delta_pp": -0.4355400696864131,
+        "ci_low_pp": -1.9163763066202089,
+        "ci_high_pp": 1.0452961672473868,
+        "mcnemar_p": 0.6444639138942285,
+        "wins": 35,
+        "losses": 40,
+        "net_wins": -5
+      }
+    },
+    "gemma4e4b_ood_dapo_standalone_vs_gemma4e4b_ood_cispo_standalone": {
+      "gpqa_diamond": {
+        "delta_pp": -2.0202020202020208,
+        "ci_low_pp": -6.0606060606060606,
+        "ci_high_pp": 2.0202020202020203,
+        "mcnemar_p": 0.480682373046875,
+        "wins": 7,
+        "losses": 11,
+        "net_wins": -4
+      },
+      "mmlu_pro": {
+        "delta_pp": -1.6666666666666663,
+        "ci_low_pp": -4.761904761904762,
+        "ci_high_pp": 1.4285714285714286,
+        "mcnemar_p": 0.37129803447101073,
+        "wins": 19,
+        "losses": 26,
+        "net_wins": -7
+      },
+      "arc_challenge": {
+        "delta_pp": -1.6000000000000014,
+        "ci_low_pp": -4.2,
+        "ci_high_pp": 1.2,
+        "mcnemar_p": 0.3019956131896552,
+        "wins": 19,
+        "losses": 27,
+        "net_wins": -8
+      },
+      "aime25": {
+        "delta_pp": 3.3333333333333326,
+        "ci_low_pp": 0.0,
+        "ci_high_pp": 10.0,
+        "mcnemar_p": 1.0,
+        "wins": 1,
+        "losses": 0,
+        "net_wins": 1
+      },
+      "combined": {
+        "delta_pp": -1.5679442508710784,
+        "ci_low_pp": -3.3101045296167246,
+        "ci_high_pp": 0.2613240418118467,
+        "mcnemar_p": 0.10461305811126463,
+        "wins": 46,
+        "losses": 64,
+        "net_wins": -18
+      }
+    },
+    "gemma4e4b_ood_dapo_standalone_vs_gemma4e4b_ood_duet": {
+      "gpqa_diamond": {
+        "delta_pp": 3.0303030303030303,
+        "ci_low_pp": 0.0,
+        "ci_high_pp": 6.0606060606060606,
+        "mcnemar_p": 0.10937499999999986,
+        "wins": 8,
+        "losses": 2,
+        "net_wins": 6
+      },
+      "mmlu_pro": {
+        "delta_pp": -0.23809523809523725,
+        "ci_low_pp": -3.0952380952380953,
+        "ci_high_pp": 2.619047619047619,
+        "mcnemar_p": 1.0,
+        "wins": 19,
+        "losses": 20,
+        "net_wins": -1
+      },
+      "arc_challenge": {
+        "delta_pp": -0.8000000000000007,
+        "ci_low_pp": -2.8000000000000003,
+        "ci_high_pp": 1.2,
+        "mcnemar_p": 0.5715881884098083,
+        "wins": 12,
+        "losses": 16,
+        "net_wins": -4
+      },
+      "aime25": {
+        "delta_pp": 0.0,
+        "ci_low_pp": -10.0,
+        "ci_high_pp": 10.0,
+        "mcnemar_p": 1.0,
+        "wins": 1,
+        "losses": 1,
+        "net_wins": 0
+      },
+      "combined": {
+        "delta_pp": 0.08710801393727596,
+        "ci_low_pp": -1.3937282229965158,
+        "ci_high_pp": 1.5679442508710801,
+        "mcnemar_p": 0.9999999999999903,
+        "wins": 40,
+        "losses": 39,
+        "net_wins": 1
+      }
+    },
+    "gemma4e4b_ood_dapo_standalone_vs_gemma4e4b_ood_dapo_bayesplug": {
+      "gpqa_diamond": {
+        "delta_pp": 2.0202020202020194,
+        "ci_low_pp": -1.5151515151515151,
+        "ci_high_pp": 5.5681818181816345,
+        "mcnemar_p": 0.4239501953125012,
+        "wins": 9,
+        "losses": 5,
+        "net_wins": 4
+      },
+      "mmlu_pro": {
+        "delta_pp": -1.1904761904761862,
+        "ci_low_pp": -4.761904761904762,
+        "ci_high_pp": 2.380952380952381,
+        "mcnemar_p": 0.5966417603731002,
+        "wins": 26,
+        "losses": 31,
+        "net_wins": -5
+      },
+      "arc_challenge": {
+        "delta_pp": -3.0000000000000027,
+        "ci_low_pp": -5.800000000000001,
+        "ci_high_pp": -0.2,
+        "mcnemar_p": 0.04438416098714913,
+        "wins": 17,
+        "losses": 32,
+        "net_wins": -15
+      },
+      "aime25": {
+        "delta_pp": 3.3333333333333326,
+        "ci_low_pp": -6.666666666666667,
+        "ci_high_pp": 13.333333333333334,
+        "mcnemar_p": 1.0,
+        "wins": 2,
+        "losses": 1,
+        "net_wins": 1
+      },
+      "combined": {
+        "delta_pp": -1.3066202090592394,
+        "ci_low_pp": -3.2229965156794425,
+        "ci_high_pp": 0.5226480836236934,
+        "mcnemar_p": 0.20664710898493868,
+        "wins": 54,
+        "losses": 69,
+        "net_wins": -15
+      }
+    },
+    "gemma4e4b_ood_dapo_standalone_vs_gemma4e4b_ood_cispo_bayesplug": {
+      "gpqa_diamond": {
+        "delta_pp": -5.555555555555555,
+        "ci_low_pp": -10.1010101010101,
+        "ci_high_pp": -1.0101010101010102,
+        "mcnemar_p": 0.026603698730468788,
+        "wins": 5,
+        "losses": 16,
+        "net_wins": -11
+      },
+      "mmlu_pro": {
+        "delta_pp": -3.3333333333333326,
+        "ci_low_pp": -7.142857142857142,
+        "ci_high_pp": 0.4761904761904762,
+        "mcnemar_p": 0.11425430684992426,
+        "wins": 27,
+        "losses": 41,
+        "net_wins": -14
+      },
+      "arc_challenge": {
+        "delta_pp": -4.200000000000004,
+        "ci_low_pp": -7.000000000000001,
+        "ci_high_pp": -1.4000000000000001,
+        "mcnemar_p": 0.0038016544097487,
+        "wins": 14,
+        "losses": 35,
+        "net_wins": -21
+      },
+      "aime25": {
+        "delta_pp": 6.666666666666668,
+        "ci_low_pp": 0.0,
+        "ci_high_pp": 16.666666666666664,
+        "mcnemar_p": 0.5,
+        "wins": 2,
+        "losses": 0,
+        "net_wins": 2
+      },
+      "combined": {
+        "delta_pp": -3.83275261324042,
+        "ci_low_pp": -5.83623693379791,
+        "ci_high_pp": -1.8292682926829267,
+        "mcnemar_p": 0.00025073220531064884,
+        "wins": 48,
+        "losses": 92,
+        "net_wins": -44
+      }
+    },
+    "gemma4e4b_ood_cispo_standalone_vs_gemma4e4b_ood_base": {
+      "gpqa_diamond": {
+        "delta_pp": 2.525252525252525,
+        "ci_low_pp": -1.0101010101010102,
+        "ci_high_pp": 6.0606060606060606,
+        "mcnemar_p": 0.2668457031250002,
+        "wins": 9,
+        "losses": 4,
+        "net_wins": 5
+      },
+      "mmlu_pro": {
+        "delta_pp": 2.1428571428571463,
+        "ci_low_pp": -0.9523809523809524,
+        "ci_high_pp": 5.238095238095238,
+        "mcnemar_p": 0.23269319190831084,
+        "wins": 27,
+        "losses": 18,
+        "net_wins": 9
+      },
+      "arc_challenge": {
+        "delta_pp": -0.20000000000000018,
+        "ci_low_pp": -2.6,
+        "ci_high_pp": 2.1999999999999997,
+        "mcnemar_p": 1.0,
+        "wins": 19,
+        "losses": 20,
+        "net_wins": -1
+      },
+      "aime25": {
+        "delta_pp": 0.0,
+        "ci_low_pp": 0.0,
+        "ci_high_pp": 0.0,
+        "mcnemar_p": 1.0,
+        "wins": 0,
+        "losses": 0,
+        "net_wins": 0
+      },
+      "combined": {
+        "delta_pp": 1.1324041811846652,
+        "ci_low_pp": -0.5226480836236934,
+        "ci_high_pp": 2.7874564459930316,
+        "mcnemar_p": 0.22287765458337847,
+        "wins": 55,
+        "losses": 42,
+        "net_wins": 13
+      }
+    },
+    "gemma4e4b_ood_cispo_standalone_vs_gemma4e4b_ood_dapo_standalone": {
+      "gpqa_diamond": {
+        "delta_pp": 2.0202020202020208,
+        "ci_low_pp": -2.0202020202020203,
+        "ci_high_pp": 6.0606060606060606,
+        "mcnemar_p": 0.480682373046875,
+        "wins": 11,
+        "losses": 7,
+        "net_wins": 4
+      },
+      "mmlu_pro": {
+        "delta_pp": 1.6666666666666663,
+        "ci_low_pp": -1.4285714285714286,
+        "ci_high_pp": 4.761904761904762,
+        "mcnemar_p": 0.37129803447101073,
+        "wins": 26,
+        "losses": 19,
+        "net_wins": 7
+      },
+      "arc_challenge": {
+        "delta_pp": 1.6000000000000014,
+        "ci_low_pp": -1.2,
+        "ci_high_pp": 4.2,
+        "mcnemar_p": 0.3019956131896552,
+        "wins": 27,
+        "losses": 19,
+        "net_wins": 8
+      },
+      "aime25": {
+        "delta_pp": -3.3333333333333326,
+        "ci_low_pp": -10.0,
+        "ci_high_pp": 0.0,
+        "mcnemar_p": 1.0,
+        "wins": 0,
+        "losses": 1,
+        "net_wins": -1
+      },
+      "combined": {
+        "delta_pp": 1.5679442508710784,
+        "ci_low_pp": -0.2613240418118467,
+        "ci_high_pp": 3.3101045296167246,
+        "mcnemar_p": 0.10461305811126463,
+        "wins": 64,
+        "losses": 46,
+        "net_wins": 18
+      }
+    },
+    "gemma4e4b_ood_cispo_standalone_vs_gemma4e4b_ood_duet": {
+      "gpqa_diamond": {
+        "delta_pp": 5.050505050505051,
+        "ci_low_pp": 1.0101010101010102,
+        "ci_high_pp": 9.090909090909092,
+        "mcnemar_p": 0.021270751953125028,
+        "wins": 13,
+        "losses": 3,
+        "net_wins": 10
+      },
+      "mmlu_pro": {
+        "delta_pp": 1.428571428571429,
+        "ci_low_pp": -1.9047619047619049,
+        "ci_high_pp": 4.761904761904762,
+        "mcnemar_p": 0.48845566937990537,
+        "wins": 29,
+        "losses": 23,
+        "net_wins": 6
+      },
+      "arc_challenge": {
+        "delta_pp": 0.8000000000000007,
+        "ci_low_pp": -1.6,
+        "ci_high_pp": 3.2,
+        "mcnemar_p": 0.6271025701571481,
+        "wins": 21,
+        "losses": 17,
+        "net_wins": 4
+      },
+      "aime25": {
+        "delta_pp": -3.3333333333333326,
+        "ci_low_pp": -10.0,
+        "ci_high_pp": 0.0,
+        "mcnemar_p": 1.0,
+        "wins": 0,
+        "losses": 1,
+        "net_wins": -1
+      },
+      "combined": {
+        "delta_pp": 1.6550522648083543,
+        "ci_low_pp": -0.17421602787456447,
+        "ci_high_pp": 3.484320557491289,
+        "mcnemar_p": 0.08135304820596223,
+        "wins": 63,
+        "losses": 44,
+        "net_wins": 19
+      }
+    },
+    "gemma4e4b_ood_cispo_standalone_vs_gemma4e4b_ood_dapo_bayesplug": {
+      "gpqa_diamond": {
+        "delta_pp": 4.04040404040404,
+        "ci_low_pp": 0.0,
+        "ci_high_pp": 8.585858585858585,
+        "mcnemar_p": 0.09625244140625017,
+        "wins": 13,
+        "losses": 5,
+        "net_wins": 8
+      },
+      "mmlu_pro": {
+        "delta_pp": 0.47619047619048005,
+        "ci_low_pp": -3.3333333333333335,
+        "ci_high_pp": 4.285714285714286,
+        "mcnemar_p": 0.9021585000967094,
+        "wins": 34,
+        "losses": 32,
+        "net_wins": 2
+      },
+      "arc_challenge": {
+        "delta_pp": -1.4000000000000012,
+        "ci_low_pp": -4.0,
+        "ci_high_pp": 1.2,
+        "mcnemar_p": 0.3603776529357702,
+        "wins": 18,
+        "losses": 25,
+        "net_wins": -7
+      },
+      "aime25": {
+        "delta_pp": 0.0,
+        "ci_low_pp": -10.0,
+        "ci_high_pp": 10.0,
+        "mcnemar_p": 1.0,
+        "wins": 1,
+        "losses": 1,
+        "net_wins": 0
+      },
+      "combined": {
+        "delta_pp": 0.261324041811839,
+        "ci_low_pp": -1.7421602787456445,
+        "ci_high_pp": 2.177700348432056,
+        "mcnemar_p": 0.8603106786164507,
+        "wins": 66,
+        "losses": 63,
+        "net_wins": 3
+      }
+    },
+    "gemma4e4b_ood_cispo_standalone_vs_gemma4e4b_ood_cispo_bayesplug": {
+      "gpqa_diamond": {
+        "delta_pp": -3.5353535353535346,
+        "ci_low_pp": -7.575757575757576,
+        "ci_high_pp": 0.0,
+        "mcnemar_p": 0.11846923828124994,
+        "wins": 4,
+        "losses": 11,
+        "net_wins": -7
+      },
+      "mmlu_pro": {
+        "delta_pp": -1.6666666666666663,
+        "ci_low_pp": -5.952380952380952,
+        "ci_high_pp": 2.380952380952381,
+        "mcnemar_p": 0.494382273695505,
+        "wins": 35,
+        "losses": 42,
+        "net_wins": -7
+      },
+      "arc_challenge": {
+        "delta_pp": -2.6000000000000023,
+        "ci_low_pp": -5.0,
+        "ci_high_pp": -0.2,
+        "mcnemar_p": 0.04703102743951627,
+        "wins": 12,
+        "losses": 25,
+        "net_wins": -13
+      },
+      "aime25": {
+        "delta_pp": 3.3333333333333353,
+        "ci_low_pp": 0.0,
+        "ci_high_pp": 10.0,
+        "mcnemar_p": 1.0,
+        "wins": 1,
+        "losses": 0,
+        "net_wins": 1
+      },
+      "combined": {
+        "delta_pp": -2.2648083623693416,
+        "ci_low_pp": -4.2682926829268295,
+        "ci_high_pp": -0.34843205574912894,
+        "mcnemar_p": 0.027944840955289617,
+        "wins": 52,
+        "losses": 78,
+        "net_wins": -26
+      }
+    },
+    "gemma4e4b_ood_duet_vs_gemma4e4b_ood_base": {
+      "gpqa_diamond": {
+        "delta_pp": -2.5252525252525264,
+        "ci_low_pp": -5.555555555555555,
+        "ci_high_pp": 0.5050505050505051,
+        "mcnemar_p": 0.17968749999999956,
+        "wins": 2,
+        "losses": 7,
+        "net_wins": -5
+      },
+      "mmlu_pro": {
+        "delta_pp": 0.7142857142857173,
+        "ci_low_pp": -2.142857142857143,
+        "ci_high_pp": 3.8095238095238098,
+        "mcnemar_p": 0.755228657504626,
+        "wins": 22,
+        "losses": 19,
+        "net_wins": 3
+      },
+      "arc_challenge": {
+        "delta_pp": -1.0000000000000009,
+        "ci_low_pp": -3.2,
+        "ci_high_pp": 1.2,
+        "mcnemar_p": 0.4731296598911272,
+        "wins": 13,
+        "losses": 18,
+        "net_wins": -5
+      },
+      "aime25": {
+        "delta_pp": 3.3333333333333326,
+        "ci_low_pp": 0.0,
+        "ci_high_pp": 10.0,
+        "mcnemar_p": 1.0,
+        "wins": 1,
+        "losses": 0,
+        "net_wins": 1
+      },
+      "combined": {
+        "delta_pp": -0.5226480836236891,
+        "ci_low_pp": -2.003484320557491,
+        "ci_high_pp": 1.0452961672473868,
+        "mcnemar_p": 0.5811144541766168,
+        "wins": 38,
+        "losses": 44,
+        "net_wins": -6
+      }
+    },
+    "gemma4e4b_ood_duet_vs_gemma4e4b_ood_dapo_standalone": {
+      "gpqa_diamond": {
+        "delta_pp": -3.0303030303030303,
+        "ci_low_pp": -6.0606060606060606,
+        "ci_high_pp": 0.0,
+        "mcnemar_p": 0.10937499999999986,
+        "wins": 2,
+        "losses": 8,
+        "net_wins": -6
+      },
+      "mmlu_pro": {
+        "delta_pp": 0.23809523809523725,
+        "ci_low_pp": -2.619047619047619,
+        "ci_high_pp": 3.0952380952380953,
+        "mcnemar_p": 1.0,
+        "wins": 20,
+        "losses": 19,
+        "net_wins": 1
+      },
+      "arc_challenge": {
+        "delta_pp": 0.8000000000000007,
+        "ci_low_pp": -1.2,
+        "ci_high_pp": 2.8000000000000003,
+        "mcnemar_p": 0.5715881884098083,
+        "wins": 16,
+        "losses": 12,
+        "net_wins": 4
+      },
+      "aime25": {
+        "delta_pp": 0.0,
+        "ci_low_pp": -10.0,
+        "ci_high_pp": 10.0,
+        "mcnemar_p": 1.0,
+        "wins": 1,
+        "losses": 1,
+        "net_wins": 0
+      },
+      "combined": {
+        "delta_pp": -0.08710801393727596,
+        "ci_low_pp": -1.5679442508710801,
+        "ci_high_pp": 1.3937282229965158,
+        "mcnemar_p": 0.9999999999999903,
+        "wins": 39,
+        "losses": 40,
+        "net_wins": -1
+      }
+    },
+    "gemma4e4b_ood_duet_vs_gemma4e4b_ood_cispo_standalone": {
+      "gpqa_diamond": {
+        "delta_pp": -5.050505050505051,
+        "ci_low_pp": -9.090909090909092,
+        "ci_high_pp": -1.0101010101010102,
+        "mcnemar_p": 0.021270751953125028,
+        "wins": 3,
+        "losses": 13,
+        "net_wins": -10
+      },
+      "mmlu_pro": {
+        "delta_pp": -1.428571428571429,
+        "ci_low_pp": -4.761904761904762,
+        "ci_high_pp": 1.9047619047619049,
+        "mcnemar_p": 0.48845566937990537,
+        "wins": 23,
+        "losses": 29,
+        "net_wins": -6
+      },
+      "arc_challenge": {
+        "delta_pp": -0.8000000000000007,
+        "ci_low_pp": -3.2,
+        "ci_high_pp": 1.6,
+        "mcnemar_p": 0.6271025701571481,
+        "wins": 17,
+        "losses": 21,
+        "net_wins": -4
+      },
+      "aime25": {
+        "delta_pp": 3.3333333333333326,
+        "ci_low_pp": 0.0,
+        "ci_high_pp": 10.0,
+        "mcnemar_p": 1.0,
+        "wins": 1,
+        "losses": 0,
+        "net_wins": 1
+      },
+      "combined": {
+        "delta_pp": -1.6550522648083543,
+        "ci_low_pp": -3.484320557491289,
+        "ci_high_pp": 0.17421602787456447,
+        "mcnemar_p": 0.08135304820596223,
+        "wins": 44,
+        "losses": 63,
+        "net_wins": -19
+      }
+    },
+    "gemma4e4b_ood_duet_vs_gemma4e4b_ood_dapo_bayesplug": {
+      "gpqa_diamond": {
+        "delta_pp": -1.010101010101011,
+        "ci_low_pp": -4.040404040404041,
+        "ci_high_pp": 2.0202020202020203,
+        "mcnemar_p": 0.7539062499999991,
+        "wins": 4,
+        "losses": 6,
+        "net_wins": -2
+      },
+      "mmlu_pro": {
+        "delta_pp": -0.952380952380949,
+        "ci_low_pp": -4.523809523809524,
+        "ci_high_pp": 2.619047619047619,
+        "mcnemar_p": 0.6940040940761205,
+        "wins": 27,
+        "losses": 31,
+        "net_wins": -4
+      },
+      "arc_challenge": {
+        "delta_pp": -2.200000000000002,
+        "ci_low_pp": -4.8,
+        "ci_high_pp": 0.2,
+        "mcnemar_p": 0.1172752059574102,
+        "wins": 15,
+        "losses": 26,
+        "net_wins": -11
+      },
+      "aime25": {
+        "delta_pp": 3.3333333333333326,
+        "ci_low_pp": -6.666666666666667,
+        "ci_high_pp": 16.666666666666664,
+        "mcnemar_p": 1.0,
+        "wins": 2,
+        "losses": 1,
+        "net_wins": 1
+      },
+      "combined": {
+        "delta_pp": -1.3937282229965153,
+        "ci_low_pp": -3.2229965156794425,
+        "ci_high_pp": 0.4355400696864111,
+        "mcnemar_p": 0.15606630199377475,
+        "wins": 48,
+        "losses": 64,
+        "net_wins": -16
+      }
+    },
+    "gemma4e4b_ood_duet_vs_gemma4e4b_ood_cispo_bayesplug": {
+      "gpqa_diamond": {
+        "delta_pp": -8.585858585858585,
+        "ci_low_pp": -13.636363636363635,
+        "ci_high_pp": -4.040404040404041,
+        "mcnemar_p": 0.0009105205535888622,
+        "wins": 4,
+        "losses": 21,
+        "net_wins": -17
+      },
+      "mmlu_pro": {
+        "delta_pp": -3.0952380952380953,
+        "ci_low_pp": -6.904761904761905,
+        "ci_high_pp": 0.7142857142857143,
+        "mcnemar_p": 0.14207137942637021,
+        "wins": 27,
+        "losses": 40,
+        "net_wins": -13
+      },
+      "arc_challenge": {
+        "delta_pp": -3.400000000000003,
+        "ci_low_pp": -6.0,
+        "ci_high_pp": -1.0,
+        "mcnemar_p": 0.009475304279476442,
+        "wins": 11,
+        "losses": 28,
+        "net_wins": -17
+      },
+      "aime25": {
+        "delta_pp": 6.666666666666668,
+        "ci_low_pp": 0.0,
+        "ci_high_pp": 16.666666666666664,
+        "mcnemar_p": 0.5,
+        "wins": 2,
+        "losses": 0,
+        "net_wins": 2
+      },
+      "combined": {
+        "delta_pp": -3.919860627177696,
+        "ci_low_pp": -5.83623693379791,
+        "ci_high_pp": -2.003484320557491,
+        "mcnemar_p": 0.00011857946685525745,
+        "wins": 44,
+        "losses": 89,
+        "net_wins": -45
+      }
+    },
+    "gemma4e4b_ood_dapo_bayesplug_vs_gemma4e4b_ood_base": {
+      "gpqa_diamond": {
+        "delta_pp": -1.5151515151515151,
+        "ci_low_pp": -5.555555555555555,
+        "ci_high_pp": 2.0202020202020203,
+        "mcnemar_p": 0.6072387695312511,
+        "wins": 6,
+        "losses": 9,
+        "net_wins": -3
+      },
+      "mmlu_pro": {
+        "delta_pp": 1.6666666666666663,
+        "ci_low_pp": -1.9047619047619049,
+        "ci_high_pp": 5.238095238095238,
+        "mcnemar_p": 0.4426260049464723,
+        "wins": 34,
+        "losses": 27,
+        "net_wins": 7
+      },
+      "arc_challenge": {
+        "delta_pp": 1.200000000000001,
+        "ci_low_pp": -1.2,
+        "ci_high_pp": 3.5999999999999996,
+        "mcnemar_p": 0.4050322461407623,
+        "wins": 21,
+        "losses": 15,
+        "net_wins": 6
+      },
+      "aime25": {
+        "delta_pp": 0.0,
+        "ci_low_pp": -10.0,
+        "ci_high_pp": 10.0,
+        "mcnemar_p": 1.0,
+        "wins": 1,
+        "losses": 1,
+        "net_wins": 0
+      },
+      "combined": {
+        "delta_pp": 0.8710801393728262,
+        "ci_low_pp": -0.8710801393728222,
+        "ci_high_pp": 2.7003484320557494,
+        "mcnemar_p": 0.39937318688053847,
+        "wins": 62,
+        "losses": 52,
+        "net_wins": 10
+      }
+    },
+    "gemma4e4b_ood_dapo_bayesplug_vs_gemma4e4b_ood_dapo_standalone": {
+      "gpqa_diamond": {
+        "delta_pp": -2.0202020202020194,
+        "ci_low_pp": -5.568181818181807,
+        "ci_high_pp": 1.5151515151515151,
+        "mcnemar_p": 0.4239501953125012,
+        "wins": 5,
+        "losses": 9,
+        "net_wins": -4
+      },
+      "mmlu_pro": {
+        "delta_pp": 1.1904761904761862,
+        "ci_low_pp": -2.380952380952381,
+        "ci_high_pp": 4.761904761904762,
+        "mcnemar_p": 0.5966417603731002,
+        "wins": 31,
+        "losses": 26,
+        "net_wins": 5
+      },
+      "arc_challenge": {
+        "delta_pp": 3.0000000000000027,
+        "ci_low_pp": 0.2,
+        "ci_high_pp": 5.800000000000001,
+        "mcnemar_p": 0.04438416098714913,
+        "wins": 32,
+        "losses": 17,
+        "net_wins": 15
+      },
+      "aime25": {
+        "delta_pp": -3.3333333333333326,
+        "ci_low_pp": -13.333333333333334,
+        "ci_high_pp": 6.666666666666667,
+        "mcnemar_p": 1.0,
+        "wins": 1,
+        "losses": 2,
+        "net_wins": -1
+      },
+      "combined": {
+        "delta_pp": 1.3066202090592394,
+        "ci_low_pp": -0.5226480836236934,
+        "ci_high_pp": 3.2229965156794425,
+        "mcnemar_p": 0.20664710898493868,
+        "wins": 69,
+        "losses": 54,
+        "net_wins": 15
+      }
+    },
+    "gemma4e4b_ood_dapo_bayesplug_vs_gemma4e4b_ood_cispo_standalone": {
+      "gpqa_diamond": {
+        "delta_pp": -4.04040404040404,
+        "ci_low_pp": -8.585858585858585,
+        "ci_high_pp": 0.0,
+        "mcnemar_p": 0.09625244140625017,
+        "wins": 5,
+        "losses": 13,
+        "net_wins": -8
+      },
+      "mmlu_pro": {
+        "delta_pp": -0.47619047619048005,
+        "ci_low_pp": -4.285714285714286,
+        "ci_high_pp": 3.3333333333333335,
+        "mcnemar_p": 0.9021585000967094,
+        "wins": 32,
+        "losses": 34,
+        "net_wins": -2
+      },
+      "arc_challenge": {
+        "delta_pp": 1.4000000000000012,
+        "ci_low_pp": -1.2,
+        "ci_high_pp": 4.0,
+        "mcnemar_p": 0.3603776529357702,
+        "wins": 25,
+        "losses": 18,
+        "net_wins": 7
+      },
+      "aime25": {
+        "delta_pp": 0.0,
+        "ci_low_pp": -10.0,
+        "ci_high_pp": 10.0,
+        "mcnemar_p": 1.0,
+        "wins": 1,
+        "losses": 1,
+        "net_wins": 0
+      },
+      "combined": {
+        "delta_pp": -0.261324041811839,
+        "ci_low_pp": -2.177700348432056,
+        "ci_high_pp": 1.7421602787456445,
+        "mcnemar_p": 0.8603106786164507,
+        "wins": 63,
+        "losses": 66,
+        "net_wins": -3
+      }
+    },
+    "gemma4e4b_ood_dapo_bayesplug_vs_gemma4e4b_ood_duet": {
+      "gpqa_diamond": {
+        "delta_pp": 1.010101010101011,
+        "ci_low_pp": -2.0202020202020203,
+        "ci_high_pp": 4.040404040404041,
+        "mcnemar_p": 0.7539062499999991,
+        "wins": 6,
+        "losses": 4,
+        "net_wins": 2
+      },
+      "mmlu_pro": {
+        "delta_pp": 0.952380952380949,
+        "ci_low_pp": -2.619047619047619,
+        "ci_high_pp": 4.523809523809524,
+        "mcnemar_p": 0.6940040940761205,
+        "wins": 31,
+        "losses": 27,
+        "net_wins": 4
+      },
+      "arc_challenge": {
+        "delta_pp": 2.200000000000002,
+        "ci_low_pp": -0.2,
+        "ci_high_pp": 4.8,
+        "mcnemar_p": 0.1172752059574102,
+        "wins": 26,
+        "losses": 15,
+        "net_wins": 11
+      },
+      "aime25": {
+        "delta_pp": -3.3333333333333326,
+        "ci_low_pp": -16.666666666666664,
+        "ci_high_pp": 6.666666666666667,
+        "mcnemar_p": 1.0,
+        "wins": 1,
+        "losses": 2,
+        "net_wins": -1
+      },
+      "combined": {
+        "delta_pp": 1.3937282229965153,
+        "ci_low_pp": -0.4355400696864111,
+        "ci_high_pp": 3.2229965156794425,
+        "mcnemar_p": 0.15606630199377475,
+        "wins": 64,
+        "losses": 48,
+        "net_wins": 16
+      }
+    },
+    "gemma4e4b_ood_dapo_bayesplug_vs_gemma4e4b_ood_cispo_bayesplug": {
+      "gpqa_diamond": {
+        "delta_pp": -7.575757575757574,
+        "ci_low_pp": -12.121212121212121,
+        "ci_high_pp": -3.0303030303030303,
+        "mcnemar_p": 0.002599477767944351,
+        "wins": 4,
+        "losses": 19,
+        "net_wins": -15
+      },
+      "mmlu_pro": {
+        "delta_pp": -2.1428571428571463,
+        "ci_low_pp": -5.952380952380952,
+        "ci_high_pp": 1.6666666666666667,
+        "mcnemar_p": 0.32843206269717906,
+        "wins": 29,
+        "losses": 38,
+        "net_wins": -9
+      },
+      "arc_challenge": {
+        "delta_pp": -1.200000000000001,
+        "ci_low_pp": -3.5999999999999996,
+        "ci_high_pp": 1.0,
+        "mcnemar_p": 0.39152830513194326,
+        "wins": 14,
+        "losses": 20,
+        "net_wins": -6
+      },
+      "aime25": {
+        "delta_pp": 3.3333333333333353,
+        "ci_low_pp": -6.666666666666667,
+        "ci_high_pp": 16.666666666666664,
+        "mcnemar_p": 1.0,
+        "wins": 2,
+        "losses": 1,
+        "net_wins": 1
+      },
+      "combined": {
+        "delta_pp": -2.5261324041811806,
+        "ci_low_pp": -4.442508710801394,
+        "ci_high_pp": -0.6097560975609756,
+        "mcnemar_p": 0.0126606845204774,
+        "wins": 49,
+        "losses": 78,
+        "net_wins": -29
+      }
+    },
+    "gemma4e4b_ood_cispo_bayesplug_vs_gemma4e4b_ood_base": {
+      "gpqa_diamond": {
+        "delta_pp": 6.06060606060606,
+        "ci_low_pp": 1.5151515151515151,
+        "ci_high_pp": 10.606060606060606,
+        "mcnemar_p": 0.022655844688415597,
+        "wins": 18,
+        "losses": 6,
+        "net_wins": 12
+      },
+      "mmlu_pro": {
+        "delta_pp": 3.809523809523813,
+        "ci_low_pp": 0.0,
+        "ci_high_pp": 7.6190476190476195,
+        "mcnemar_p": 0.05994118956700144,
+        "wins": 40,
+        "losses": 24,
+        "net_wins": 16
+      },
+      "arc_challenge": {
+        "delta_pp": 2.400000000000002,
+        "ci_low_pp": 0.2,
+        "ci_high_pp": 4.6,
+        "mcnemar_p": 0.05010245973244256,
+        "wins": 22,
+        "losses": 10,
+        "net_wins": 12
+      },
+      "aime25": {
+        "delta_pp": -3.3333333333333353,
+        "ci_low_pp": -10.0,
+        "ci_high_pp": 0.0,
+        "mcnemar_p": 1.0,
+        "wins": 0,
+        "losses": 1,
+        "net_wins": -1
+      },
+      "combined": {
+        "delta_pp": 3.397212543554007,
+        "ci_low_pp": 1.5679442508710801,
+        "ci_high_pp": 5.313588850174216,
+        "mcnemar_p": 0.0004985619576974448,
+        "wins": 80,
+        "losses": 41,
+        "net_wins": 39
+      }
+    },
+    "gemma4e4b_ood_cispo_bayesplug_vs_gemma4e4b_ood_dapo_standalone": {
+      "gpqa_diamond": {
+        "delta_pp": 5.555555555555555,
+        "ci_low_pp": 1.0101010101010102,
+        "ci_high_pp": 10.1010101010101,
+        "mcnemar_p": 0.026603698730468788,
+        "wins": 16,
+        "losses": 5,
+        "net_wins": 11
+      },
+      "mmlu_pro": {
+        "delta_pp": 3.3333333333333326,
+        "ci_low_pp": -0.4761904761904762,
+        "ci_high_pp": 7.142857142857142,
+        "mcnemar_p": 0.11425430684992426,
+        "wins": 41,
+        "losses": 27,
+        "net_wins": 14
+      },
+      "arc_challenge": {
+        "delta_pp": 4.200000000000004,
+        "ci_low_pp": 1.4000000000000001,
+        "ci_high_pp": 7.000000000000001,
+        "mcnemar_p": 0.0038016544097487,
+        "wins": 35,
+        "losses": 14,
+        "net_wins": 21
+      },
+      "aime25": {
+        "delta_pp": -6.666666666666668,
+        "ci_low_pp": -16.666666666666664,
+        "ci_high_pp": 0.0,
+        "mcnemar_p": 0.5,
+        "wins": 0,
+        "losses": 2,
+        "net_wins": -2
+      },
+      "combined": {
+        "delta_pp": 3.83275261324042,
+        "ci_low_pp": 1.8292682926829267,
+        "ci_high_pp": 5.83623693379791,
+        "mcnemar_p": 0.00025073220531064884,
+        "wins": 92,
+        "losses": 48,
+        "net_wins": 44
+      }
+    },
+    "gemma4e4b_ood_cispo_bayesplug_vs_gemma4e4b_ood_cispo_standalone": {
+      "gpqa_diamond": {
+        "delta_pp": 3.5353535353535346,
+        "ci_low_pp": 0.0,
+        "ci_high_pp": 7.575757575757576,
+        "mcnemar_p": 0.11846923828124994,
+        "wins": 11,
+        "losses": 4,
+        "net_wins": 7
+      },
+      "mmlu_pro": {
+        "delta_pp": 1.6666666666666663,
+        "ci_low_pp": -2.380952380952381,
+        "ci_high_pp": 5.952380952380952,
+        "mcnemar_p": 0.494382273695505,
+        "wins": 42,
+        "losses": 35,
+        "net_wins": 7
+      },
+      "arc_challenge": {
+        "delta_pp": 2.6000000000000023,
+        "ci_low_pp": 0.2,
+        "ci_high_pp": 5.0,
+        "mcnemar_p": 0.04703102743951627,
+        "wins": 25,
+        "losses": 12,
+        "net_wins": 13
+      },
+      "aime25": {
+        "delta_pp": -3.3333333333333353,
+        "ci_low_pp": -10.0,
+        "ci_high_pp": 0.0,
+        "mcnemar_p": 1.0,
+        "wins": 0,
+        "losses": 1,
+        "net_wins": -1
+      },
+      "combined": {
+        "delta_pp": 2.2648083623693416,
+        "ci_low_pp": 0.34843205574912894,
+        "ci_high_pp": 4.2682926829268295,
+        "mcnemar_p": 0.027944840955289617,
+        "wins": 78,
+        "losses": 52,
+        "net_wins": 26
+      }
+    },
+    "gemma4e4b_ood_cispo_bayesplug_vs_gemma4e4b_ood_duet": {
+      "gpqa_diamond": {
+        "delta_pp": 8.585858585858585,
+        "ci_low_pp": 4.040404040404041,
+        "ci_high_pp": 13.636363636363635,
+        "mcnemar_p": 0.0009105205535888622,
+        "wins": 21,
+        "losses": 4,
+        "net_wins": 17
+      },
+      "mmlu_pro": {
+        "delta_pp": 3.0952380952380953,
+        "ci_low_pp": -0.7142857142857143,
+        "ci_high_pp": 6.904761904761905,
+        "mcnemar_p": 0.14207137942637021,
+        "wins": 40,
+        "losses": 27,
+        "net_wins": 13
+      },
+      "arc_challenge": {
+        "delta_pp": 3.400000000000003,
+        "ci_low_pp": 1.0,
+        "ci_high_pp": 6.0,
+        "mcnemar_p": 0.009475304279476442,
+        "wins": 28,
+        "losses": 11,
+        "net_wins": 17
+      },
+      "aime25": {
+        "delta_pp": -6.666666666666668,
+        "ci_low_pp": -16.666666666666664,
+        "ci_high_pp": 0.0,
+        "mcnemar_p": 0.5,
+        "wins": 0,
+        "losses": 2,
+        "net_wins": -2
+      },
+      "combined": {
+        "delta_pp": 3.919860627177696,
+        "ci_low_pp": 2.003484320557491,
+        "ci_high_pp": 5.83623693379791,
+        "mcnemar_p": 0.00011857946685525745,
+        "wins": 89,
+        "losses": 44,
+        "net_wins": 45
+      }
+    },
+    "gemma4e4b_ood_cispo_bayesplug_vs_gemma4e4b_ood_dapo_bayesplug": {
+      "gpqa_diamond": {
+        "delta_pp": 7.575757575757574,
+        "ci_low_pp": 3.0303030303030303,
+        "ci_high_pp": 12.121212121212121,
+        "mcnemar_p": 0.002599477767944351,
+        "wins": 19,
+        "losses": 4,
+        "net_wins": 15
+      },
+      "mmlu_pro": {
+        "delta_pp": 2.1428571428571463,
+        "ci_low_pp": -1.6666666666666667,
+        "ci_high_pp": 5.952380952380952,
+        "mcnemar_p": 0.32843206269717906,
+        "wins": 38,
+        "losses": 29,
+        "net_wins": 9
+      },
+      "arc_challenge": {
+        "delta_pp": 1.200000000000001,
+        "ci_low_pp": -1.0,
+        "ci_high_pp": 3.5999999999999996,
+        "mcnemar_p": 0.39152830513194326,
+        "wins": 20,
+        "losses": 14,
+        "net_wins": 6
+      },
+      "aime25": {
+        "delta_pp": -3.3333333333333353,
+        "ci_low_pp": -16.666666666666664,
+        "ci_high_pp": 6.666666666666667,
+        "mcnemar_p": 1.0,
+        "wins": 1,
+        "losses": 2,
+        "net_wins": -1
+      },
+      "combined": {
+        "delta_pp": 2.5261324041811806,
+        "ci_low_pp": 0.6097560975609756,
+        "ci_high_pp": 4.442508710801394,
+        "mcnemar_p": 0.0126606845204774,
+        "wins": 78,
+        "losses": 49,
+        "net_wins": 29
+      }
+    }
+  },
+  "arms": {
+    "gemma4e4b_ood_base": {
+      "gpqa_diamond": {
+        "n": 198,
+        "correct": 16,
+        "accuracy": 0.08080808080808081,
+        "mean_tokens": 506.6111111111111
+      },
+      "mmlu_pro": {
+        "n": 420,
+        "correct": 166,
+        "accuracy": 0.3952380952380952,
+        "mean_tokens": 466.58809523809526
+      },
+      "arc_challenge": {
+        "n": 500,
+        "correct": 439,
+        "accuracy": 0.878,
+        "mean_tokens": 295.526
+      },
+      "aime25": {
+        "n": 30,
+        "correct": 6,
+        "accuracy": 0.2,
+        "mean_tokens": 1998.7333333333333
+      },
+      "combined": {
+        "n": 1148,
+        "correct": 627,
+        "accuracy": 0.5461672473867596,
+        "mean_tokens": 439.0252613240418
+      }
+    },
+    "gemma4e4b_ood_dapo_standalone": {
+      "gpqa_diamond": {
+        "n": 198,
+        "correct": 17,
+        "accuracy": 0.08585858585858586,
+        "mean_tokens": 506.050505050505
+      },
+      "mmlu_pro": {
+        "n": 420,
+        "correct": 168,
+        "accuracy": 0.4,
+        "mean_tokens": 468.0095238095238
+      },
+      "arc_challenge": {
+        "n": 500,
+        "correct": 430,
+        "accuracy": 0.86,
+        "mean_tokens": 303.168
+      },
+      "aime25": {
+        "n": 30,
+        "correct": 7,
+        "accuracy": 0.23333333333333334,
+        "mean_tokens": 2048.0
+      },
+      "combined": {
+        "n": 1148,
+        "correct": 622,
+        "accuracy": 0.5418118466898955,
+        "mean_tokens": 444.0644599303136
+      }
+    },
+    "gemma4e4b_ood_cispo_standalone": {
+      "gpqa_diamond": {
+        "n": 198,
+        "correct": 21,
+        "accuracy": 0.10606060606060606,
+        "mean_tokens": 503.45959595959596
+      },
+      "mmlu_pro": {
+        "n": 420,
+        "correct": 175,
+        "accuracy": 0.4166666666666667,
+        "mean_tokens": 457.68333333333334
+      },
+      "arc_challenge": {
+        "n": 500,
+        "correct": 438,
+        "accuracy": 0.876,
+        "mean_tokens": 280.568
+      },
+      "aime25": {
+        "n": 30,
+        "correct": 6,
+        "accuracy": 0.2,
+        "mean_tokens": 1944.7666666666667
+      },
+      "combined": {
+        "n": 1148,
+        "correct": 640,
+        "accuracy": 0.5574912891986062,
+        "mean_tokens": 427.2987804878049
+      }
+    },
+    "gemma4e4b_ood_duet": {
+      "gpqa_diamond": {
+        "n": 198,
+        "correct": 11,
+        "accuracy": 0.05555555555555555,
+        "mean_tokens": 506.74242424242425
+      },
+      "mmlu_pro": {
+        "n": 420,
+        "correct": 169,
+        "accuracy": 0.4023809523809524,
+        "mean_tokens": 459.5261904761905
+      },
+      "arc_challenge": {
+        "n": 500,
+        "correct": 434,
+        "accuracy": 0.868,
+        "mean_tokens": 292.382
+      },
+      "aime25": {
+        "n": 30,
+        "correct": 7,
+        "accuracy": 0.23333333333333334,
+        "mean_tokens": 1943.3333333333333
+      },
+      "combined": {
+        "n": 1148,
+        "correct": 621,
+        "accuracy": 0.5409407665505227,
+        "mean_tokens": 433.647212543554
+      }
+    },
+    "gemma4e4b_ood_dapo_bayesplug": {
+      "gpqa_diamond": {
+        "n": 198,
+        "correct": 13,
+        "accuracy": 0.06565656565656566,
+        "mean_tokens": 505.989898989899
+      },
+      "mmlu_pro": {
+        "n": 420,
+        "correct": 173,
+        "accuracy": 0.4119047619047619,
+        "mean_tokens": 452.2
+      },
+      "arc_challenge": {
+        "n": 500,
+        "correct": 445,
+        "accuracy": 0.89,
+        "mean_tokens": 284.822
+      },
+      "aime25": {
+        "n": 30,
+        "correct": 6,
+        "accuracy": 0.2,
+        "mean_tokens": 1779.2333333333333
+      },
+      "combined": {
+        "n": 1148,
+        "correct": 637,
+        "accuracy": 0.5548780487804879,
+        "mean_tokens": 423.2560975609756
+      }
+    },
+    "gemma4e4b_ood_cispo_bayesplug": {
+      "gpqa_diamond": {
+        "n": 198,
+        "correct": 28,
+        "accuracy": 0.1414141414141414,
+        "mean_tokens": 500.04545454545456
+      },
+      "mmlu_pro": {
+        "n": 420,
+        "correct": 182,
+        "accuracy": 0.43333333333333335,
+        "mean_tokens": 420.2
+      },
+      "arc_challenge": {
+        "n": 500,
+        "correct": 451,
+        "accuracy": 0.902,
+        "mean_tokens": 234.868
+      },
+      "aime25": {
+        "n": 30,
+        "correct": 5,
+        "accuracy": 0.16666666666666666,
+        "mean_tokens": 1675.7666666666667
+      },
+      "combined": {
+        "n": 1148,
+        "correct": 666,
+        "accuracy": 0.5801393728222997,
+        "mean_tokens": 386.06271777003485
+      }
+    }
+  },
+  "paired_stats": {
+    "gemma4e4b_ood_base_vs_gemma4e4b_ood_dapo_standalone": {
+      "gpqa_diamond": {
+        "delta_pp": -0.5050505050505041,
+        "ci_low_pp": -4.040404040404041,
+        "ci_high_pp": 3.0303030303030303,
+        "mcnemar_p": 0.9999999999999981,
+        "wins": 6,
+        "losses": 7,
+        "net_wins": -1
+      },
+      "mmlu_pro": {
+        "delta_pp": -0.47619047619048005,
+        "ci_low_pp": -3.0952380952380953,
+        "ci_high_pp": 2.142857142857143,
+        "mcnemar_p": 0.8555355519056267,
+        "wins": 14,
+        "losses": 16,
+        "net_wins": -2
+      },
+      "arc_challenge": {
+        "delta_pp": 1.8000000000000016,
+        "ci_low_pp": -0.4,
+        "ci_high_pp": 4.0,
+        "mcnemar_p": 0.14961278438568046,
+        "wins": 20,
+        "losses": 11,
+        "net_wins": 9
+      },
+      "aime25": {
+        "delta_pp": -3.3333333333333326,
+        "ci_low_pp": -10.0,
+        "ci_high_pp": 0.0,
+        "mcnemar_p": 1.0,
+        "wins": 0,
+        "losses": 1,
+        "net_wins": -1
+      },
+      "combined": {
+        "delta_pp": 0.4355400696864131,
+        "ci_low_pp": -1.0452961672473868,
+        "ci_high_pp": 1.9163763066202089,
+        "mcnemar_p": 0.6444639138942285,
+        "wins": 40,
+        "losses": 35,
+        "net_wins": 5
+      }
+    },
+    "gemma4e4b_ood_base_vs_gemma4e4b_ood_cispo_standalone": {
+      "gpqa_diamond": {
+        "delta_pp": -2.525252525252525,
+        "ci_low_pp": -6.0606060606060606,
+        "ci_high_pp": 1.0101010101010102,
+        "mcnemar_p": 0.2668457031250002,
+        "wins": 4,
+        "losses": 9,
+        "net_wins": -5
+      },
+      "mmlu_pro": {
+        "delta_pp": -2.1428571428571463,
+        "ci_low_pp": -5.238095238095238,
+        "ci_high_pp": 0.9523809523809524,
+        "mcnemar_p": 0.23269319190831084,
+        "wins": 18,
+        "losses": 27,
+        "net_wins": -9
+      },
+      "arc_challenge": {
+        "delta_pp": 0.20000000000000018,
+        "ci_low_pp": -2.1999999999999997,
+        "ci_high_pp": 2.6,
+        "mcnemar_p": 1.0,
+        "wins": 20,
+        "losses": 19,
+        "net_wins": 1
+      },
+      "aime25": {
+        "delta_pp": 0.0,
+        "ci_low_pp": 0.0,
+        "ci_high_pp": 0.0,
+        "mcnemar_p": 1.0,
+        "wins": 0,
+        "losses": 0,
+        "net_wins": 0
+      },
+      "combined": {
+        "delta_pp": -1.1324041811846652,
+        "ci_low_pp": -2.7874564459930316,
+        "ci_high_pp": 0.5226480836236934,
+        "mcnemar_p": 0.22287765458337847,
+        "wins": 42,
+        "losses": 55,
+        "net_wins": -13
+      }
+    },
+    "gemma4e4b_ood_base_vs_gemma4e4b_ood_duet": {
+      "gpqa_diamond": {
+        "delta_pp": 2.5252525252525264,
+        "ci_low_pp": -0.5050505050505051,
+        "ci_high_pp": 5.555555555555555,
+        "mcnemar_p": 0.17968749999999956,
+        "wins": 7,
+        "losses": 2,
+        "net_wins": 5
+      },
+      "mmlu_pro": {
+        "delta_pp": -0.7142857142857173,
+        "ci_low_pp": -3.8095238095238098,
+        "ci_high_pp": 2.142857142857143,
+        "mcnemar_p": 0.755228657504626,
+        "wins": 19,
+        "losses": 22,
+        "net_wins": -3
+      },
+      "arc_challenge": {
+        "delta_pp": 1.0000000000000009,
+        "ci_low_pp": -1.2,
+        "ci_high_pp": 3.2,
+        "mcnemar_p": 0.4731296598911272,
+        "wins": 18,
+        "losses": 13,
+        "net_wins": 5
+      },
+      "aime25": {
+        "delta_pp": -3.3333333333333326,
+        "ci_low_pp": -10.0,
+        "ci_high_pp": 0.0,
+        "mcnemar_p": 1.0,
+        "wins": 0,
+        "losses": 1,
+        "net_wins": -1
+      },
+      "combined": {
+        "delta_pp": 0.5226480836236891,
+        "ci_low_pp": -1.0452961672473868,
+        "ci_high_pp": 2.003484320557491,
+        "mcnemar_p": 0.5811144541766168,
+        "wins": 44,
+        "losses": 38,
+        "net_wins": 6
+      }
+    },
+    "gemma4e4b_ood_base_vs_gemma4e4b_ood_dapo_bayesplug": {
+      "gpqa_diamond": {
+        "delta_pp": 1.5151515151515151,
+        "ci_low_pp": -2.0202020202020203,
+        "ci_high_pp": 5.555555555555555,
+        "mcnemar_p": 0.6072387695312511,
+        "wins": 9,
+        "losses": 6,
+        "net_wins": 3
+      },
+      "mmlu_pro": {
+        "delta_pp": -1.6666666666666663,
+        "ci_low_pp": -5.238095238095238,
+        "ci_high_pp": 1.9047619047619049,
+        "mcnemar_p": 0.4426260049464723,
+        "wins": 27,
+        "losses": 34,
+        "net_wins": -7
+      },
+      "arc_challenge": {
+        "delta_pp": -1.200000000000001,
+        "ci_low_pp": -3.5999999999999996,
+        "ci_high_pp": 1.2,
+        "mcnemar_p": 0.4050322461407623,
+        "wins": 15,
+        "losses": 21,
+        "net_wins": -6
+      },
+      "aime25": {
+        "delta_pp": 0.0,
+        "ci_low_pp": -10.0,
+        "ci_high_pp": 10.0,
+        "mcnemar_p": 1.0,
+        "wins": 1,
+        "losses": 1,
+        "net_wins": 0
+      },
+      "combined": {
+        "delta_pp": -0.8710801393728262,
+        "ci_low_pp": -2.7003484320557494,
+        "ci_high_pp": 0.8710801393728222,
+        "mcnemar_p": 0.39937318688053847,
+        "wins": 52,
+        "losses": 62,
+        "net_wins": -10
+      }
+    },
+    "gemma4e4b_ood_base_vs_gemma4e4b_ood_cispo_bayesplug": {
+      "gpqa_diamond": {
+        "delta_pp": -6.06060606060606,
+        "ci_low_pp": -10.606060606060606,
+        "ci_high_pp": -1.5151515151515151,
+        "mcnemar_p": 0.022655844688415597,
+        "wins": 6,
+        "losses": 18,
+        "net_wins": -12
+      },
+      "mmlu_pro": {
+        "delta_pp": -3.809523809523813,
+        "ci_low_pp": -7.6190476190476195,
+        "ci_high_pp": 0.0,
+        "mcnemar_p": 0.05994118956700144,
+        "wins": 24,
+        "losses": 40,
+        "net_wins": -16
+      },
+      "arc_challenge": {
+        "delta_pp": -2.400000000000002,
+        "ci_low_pp": -4.6,
+        "ci_high_pp": -0.2,
+        "mcnemar_p": 0.05010245973244256,
+        "wins": 10,
+        "losses": 22,
+        "net_wins": -12
+      },
+      "aime25": {
+        "delta_pp": 3.3333333333333353,
+        "ci_low_pp": 0.0,
+        "ci_high_pp": 10.0,
+        "mcnemar_p": 1.0,
+        "wins": 1,
+        "losses": 0,
+        "net_wins": 1
+      },
+      "combined": {
+        "delta_pp": -3.397212543554007,
+        "ci_low_pp": -5.313588850174216,
+        "ci_high_pp": -1.5679442508710801,
+        "mcnemar_p": 0.0004985619576974448,
+        "wins": 41,
+        "losses": 80,
+        "net_wins": -39
+      }
+    },
+    "gemma4e4b_ood_dapo_standalone_vs_gemma4e4b_ood_base": {
+      "gpqa_diamond": {
+        "delta_pp": 0.5050505050505041,
+        "ci_low_pp": -3.0303030303030303,
+        "ci_high_pp": 4.040404040404041,
+        "mcnemar_p": 0.9999999999999981,
+        "wins": 7,
+        "losses": 6,
+        "net_wins": 1
+      },
+      "mmlu_pro": {
+        "delta_pp": 0.47619047619048005,
+        "ci_low_pp": -2.142857142857143,
+        "ci_high_pp": 3.0952380952380953,
+        "mcnemar_p": 0.8555355519056267,
+        "wins": 16,
+        "losses": 14,
+        "net_wins": 2
+      },
+      "arc_challenge": {
+        "delta_pp": -1.8000000000000016,
+        "ci_low_pp": -4.0,
+        "ci_high_pp": 0.4,
+        "mcnemar_p": 0.14961278438568046,
+        "wins": 11,
+        "losses": 20,
+        "net_wins": -9
+      },
+      "aime25": {
+        "delta_pp": 3.3333333333333326,
+        "ci_low_pp": 0.0,
+        "ci_high_pp": 10.0,
+        "mcnemar_p": 1.0,
+        "wins": 1,
+        "losses": 0,
+        "net_wins": 1
+      },
+      "combined": {
+        "delta_pp": -0.4355400696864131,
+        "ci_low_pp": -1.9163763066202089,
+        "ci_high_pp": 1.0452961672473868,
+        "mcnemar_p": 0.6444639138942285,
+        "wins": 35,
+        "losses": 40,
+        "net_wins": -5
+      }
+    },
+    "gemma4e4b_ood_dapo_standalone_vs_gemma4e4b_ood_cispo_standalone": {
+      "gpqa_diamond": {
+        "delta_pp": -2.0202020202020208,
+        "ci_low_pp": -6.0606060606060606,
+        "ci_high_pp": 2.0202020202020203,
+        "mcnemar_p": 0.480682373046875,
+        "wins": 7,
+        "losses": 11,
+        "net_wins": -4
+      },
+      "mmlu_pro": {
+        "delta_pp": -1.6666666666666663,
+        "ci_low_pp": -4.761904761904762,
+        "ci_high_pp": 1.4285714285714286,
+        "mcnemar_p": 0.37129803447101073,
+        "wins": 19,
+        "losses": 26,
+        "net_wins": -7
+      },
+      "arc_challenge": {
+        "delta_pp": -1.6000000000000014,
+        "ci_low_pp": -4.2,
+        "ci_high_pp": 1.2,
+        "mcnemar_p": 0.3019956131896552,
+        "wins": 19,
+        "losses": 27,
+        "net_wins": -8
+      },
+      "aime25": {
+        "delta_pp": 3.3333333333333326,
+        "ci_low_pp": 0.0,
+        "ci_high_pp": 10.0,
+        "mcnemar_p": 1.0,
+        "wins": 1,
+        "losses": 0,
+        "net_wins": 1
+      },
+      "combined": {
+        "delta_pp": -1.5679442508710784,
+        "ci_low_pp": -3.3101045296167246,
+        "ci_high_pp": 0.2613240418118467,
+        "mcnemar_p": 0.10461305811126463,
+        "wins": 46,
+        "losses": 64,
+        "net_wins": -18
+      }
+    },
+    "gemma4e4b_ood_dapo_standalone_vs_gemma4e4b_ood_duet": {
+      "gpqa_diamond": {
+        "delta_pp": 3.0303030303030303,
+        "ci_low_pp": 0.0,
+        "ci_high_pp": 6.0606060606060606,
+        "mcnemar_p": 0.10937499999999986,
+        "wins": 8,
+        "losses": 2,
+        "net_wins": 6
+      },
+      "mmlu_pro": {
+        "delta_pp": -0.23809523809523725,
+        "ci_low_pp": -3.0952380952380953,
+        "ci_high_pp": 2.619047619047619,
+        "mcnemar_p": 1.0,
+        "wins": 19,
+        "losses": 20,
+        "net_wins": -1
+      },
+      "arc_challenge": {
+        "delta_pp": -0.8000000000000007,
+        "ci_low_pp": -2.8000000000000003,
+        "ci_high_pp": 1.2,
+        "mcnemar_p": 0.5715881884098083,
+        "wins": 12,
+        "losses": 16,
+        "net_wins": -4
+      },
+      "aime25": {
+        "delta_pp": 0.0,
+        "ci_low_pp": -10.0,
+        "ci_high_pp": 10.0,
+        "mcnemar_p": 1.0,
+        "wins": 1,
+        "losses": 1,
+        "net_wins": 0
+      },
+      "combined": {
+        "delta_pp": 0.08710801393727596,
+        "ci_low_pp": -1.3937282229965158,
+        "ci_high_pp": 1.5679442508710801,
+        "mcnemar_p": 0.9999999999999903,
+        "wins": 40,
+        "losses": 39,
+        "net_wins": 1
+      }
+    },
+    "gemma4e4b_ood_dapo_standalone_vs_gemma4e4b_ood_dapo_bayesplug": {
+      "gpqa_diamond": {
+        "delta_pp": 2.0202020202020194,
+        "ci_low_pp": -1.5151515151515151,
+        "ci_high_pp": 5.5681818181816345,
+        "mcnemar_p": 0.4239501953125012,
+        "wins": 9,
+        "losses": 5,
+        "net_wins": 4
+      },
+      "mmlu_pro": {
+        "delta_pp": -1.1904761904761862,
+        "ci_low_pp": -4.761904761904762,
+        "ci_high_pp": 2.380952380952381,
+        "mcnemar_p": 0.5966417603731002,
+        "wins": 26,
+        "losses": 31,
+        "net_wins": -5
+      },
+      "arc_challenge": {
+        "delta_pp": -3.0000000000000027,
+        "ci_low_pp": -5.800000000000001,
+        "ci_high_pp": -0.2,
+        "mcnemar_p": 0.04438416098714913,
+        "wins": 17,
+        "losses": 32,
+        "net_wins": -15
+      },
+      "aime25": {
+        "delta_pp": 3.3333333333333326,
+        "ci_low_pp": -6.666666666666667,
+        "ci_high_pp": 13.333333333333334,
+        "mcnemar_p": 1.0,
+        "wins": 2,
+        "losses": 1,
+        "net_wins": 1
+      },
+      "combined": {
+        "delta_pp": -1.3066202090592394,
+        "ci_low_pp": -3.2229965156794425,
+        "ci_high_pp": 0.5226480836236934,
+        "mcnemar_p": 0.20664710898493868,
+        "wins": 54,
+        "losses": 69,
+        "net_wins": -15
+      }
+    },
+    "gemma4e4b_ood_dapo_standalone_vs_gemma4e4b_ood_cispo_bayesplug": {
+      "gpqa_diamond": {
+        "delta_pp": -5.555555555555555,
+        "ci_low_pp": -10.1010101010101,
+        "ci_high_pp": -1.0101010101010102,
+        "mcnemar_p": 0.026603698730468788,
+        "wins": 5,
+        "losses": 16,
+        "net_wins": -11
+      },
+      "mmlu_pro": {
+        "delta_pp": -3.3333333333333326,
+        "ci_low_pp": -7.142857142857142,
+        "ci_high_pp": 0.4761904761904762,
+        "mcnemar_p": 0.11425430684992426,
+        "wins": 27,
+        "losses": 41,
+        "net_wins": -14
+      },
+      "arc_challenge": {
+        "delta_pp": -4.200000000000004,
+        "ci_low_pp": -7.000000000000001,
+        "ci_high_pp": -1.4000000000000001,
+        "mcnemar_p": 0.0038016544097487,
+        "wins": 14,
+        "losses": 35,
+        "net_wins": -21
+      },
+      "aime25": {
+        "delta_pp": 6.666666666666668,
+        "ci_low_pp": 0.0,
+        "ci_high_pp": 16.666666666666664,
+        "mcnemar_p": 0.5,
+        "wins": 2,
+        "losses": 0,
+        "net_wins": 2
+      },
+      "combined": {
+        "delta_pp": -3.83275261324042,
+        "ci_low_pp": -5.83623693379791,
+        "ci_high_pp": -1.8292682926829267,
+        "mcnemar_p": 0.00025073220531064884,
+        "wins": 48,
+        "losses": 92,
+        "net_wins": -44
+      }
+    },
+    "gemma4e4b_ood_cispo_standalone_vs_gemma4e4b_ood_base": {
+      "gpqa_diamond": {
+        "delta_pp": 2.525252525252525,
+        "ci_low_pp": -1.0101010101010102,
+        "ci_high_pp": 6.0606060606060606,
+        "mcnemar_p": 0.2668457031250002,
+        "wins": 9,
+        "losses": 4,
+        "net_wins": 5
+      },
+      "mmlu_pro": {
+        "delta_pp": 2.1428571428571463,
+        "ci_low_pp": -0.9523809523809524,
+        "ci_high_pp": 5.238095238095238,
+        "mcnemar_p": 0.23269319190831084,
+        "wins": 27,
+        "losses": 18,
+        "net_wins": 9
+      },
+      "arc_challenge": {
+        "delta_pp": -0.20000000000000018,
+        "ci_low_pp": -2.6,
+        "ci_high_pp": 2.1999999999999997,
+        "mcnemar_p": 1.0,
+        "wins": 19,
+        "losses": 20,
+        "net_wins": -1
+      },
+      "aime25": {
+        "delta_pp": 0.0,
+        "ci_low_pp": 0.0,
+        "ci_high_pp": 0.0,
+        "mcnemar_p": 1.0,
+        "wins": 0,
+        "losses": 0,
+        "net_wins": 0
+      },
+      "combined": {
+        "delta_pp": 1.1324041811846652,
+        "ci_low_pp": -0.5226480836236934,
+        "ci_high_pp": 2.7874564459930316,
+        "mcnemar_p": 0.22287765458337847,
+        "wins": 55,
+        "losses": 42,
+        "net_wins": 13
+      }
+    },
+    "gemma4e4b_ood_cispo_standalone_vs_gemma4e4b_ood_dapo_standalone": {
+      "gpqa_diamond": {
+        "delta_pp": 2.0202020202020208,
+        "ci_low_pp": -2.0202020202020203,
+        "ci_high_pp": 6.0606060606060606,
+        "mcnemar_p": 0.480682373046875,
+        "wins": 11,
+        "losses": 7,
+        "net_wins": 4
+      },
+      "mmlu_pro": {
+        "delta_pp": 1.6666666666666663,
+        "ci_low_pp": -1.4285714285714286,
+        "ci_high_pp": 4.761904761904762,
+        "mcnemar_p": 0.37129803447101073,
+        "wins": 26,
+        "losses": 19,
+        "net_wins": 7
+      },
+      "arc_challenge": {
+        "delta_pp": 1.6000000000000014,
+        "ci_low_pp": -1.2,
+        "ci_high_pp": 4.2,
+        "mcnemar_p": 0.3019956131896552,
+        "wins": 27,
+        "losses": 19,
+        "net_wins": 8
+      },
+      "aime25": {
+        "delta_pp": -3.3333333333333326,
+        "ci_low_pp": -10.0,
+        "ci_high_pp": 0.0,
+        "mcnemar_p": 1.0,
+        "wins": 0,
+        "losses": 1,
+        "net_wins": -1
+      },
+      "combined": {
+        "delta_pp": 1.5679442508710784,
+        "ci_low_pp": -0.2613240418118467,
+        "ci_high_pp": 3.3101045296167246,
+        "mcnemar_p": 0.10461305811126463,
+        "wins": 64,
+        "losses": 46,
+        "net_wins": 18
+      }
+    },
+    "gemma4e4b_ood_cispo_standalone_vs_gemma4e4b_ood_duet": {
+      "gpqa_diamond": {
+        "delta_pp": 5.050505050505051,
+        "ci_low_pp": 1.0101010101010102,
+        "ci_high_pp": 9.090909090909092,
+        "mcnemar_p": 0.021270751953125028,
+        "wins": 13,
+        "losses": 3,
+        "net_wins": 10
+      },
+      "mmlu_pro": {
+        "delta_pp": 1.428571428571429,
+        "ci_low_pp": -1.9047619047619049,
+        "ci_high_pp": 4.761904761904762,
+        "mcnemar_p": 0.48845566937990537,
+        "wins": 29,
+        "losses": 23,
+        "net_wins": 6
+      },
+      "arc_challenge": {
+        "delta_pp": 0.8000000000000007,
+        "ci_low_pp": -1.6,
+        "ci_high_pp": 3.2,
+        "mcnemar_p": 0.6271025701571481,
+        "wins": 21,
+        "losses": 17,
+        "net_wins": 4
+      },
+      "aime25": {
+        "delta_pp": -3.3333333333333326,
+        "ci_low_pp": -10.0,
+        "ci_high_pp": 0.0,
+        "mcnemar_p": 1.0,
+        "wins": 0,
+        "losses": 1,
+        "net_wins": -1
+      },
+      "combined": {
+        "delta_pp": 1.6550522648083543,
+        "ci_low_pp": -0.17421602787456447,
+        "ci_high_pp": 3.484320557491289,
+        "mcnemar_p": 0.08135304820596223,
+        "wins": 63,
+        "losses": 44,
+        "net_wins": 19
+      }
+    },
+    "gemma4e4b_ood_cispo_standalone_vs_gemma4e4b_ood_dapo_bayesplug": {
+      "gpqa_diamond": {
+        "delta_pp": 4.04040404040404,
+        "ci_low_pp": 0.0,
+        "ci_high_pp": 8.585858585858585,
+        "mcnemar_p": 0.09625244140625017,
+        "wins": 13,
+        "losses": 5,
+        "net_wins": 8
+      },
+      "mmlu_pro": {
+        "delta_pp": 0.47619047619048005,
+        "ci_low_pp": -3.3333333333333335,
+        "ci_high_pp": 4.285714285714286,
+        "mcnemar_p": 0.9021585000967094,
+        "wins": 34,
+        "losses": 32,
+        "net_wins": 2
+      },
+      "arc_challenge": {
+        "delta_pp": -1.4000000000000012,
+        "ci_low_pp": -4.0,
+        "ci_high_pp": 1.2,
+        "mcnemar_p": 0.3603776529357702,
+        "wins": 18,
+        "losses": 25,
+        "net_wins": -7
+      },
+      "aime25": {
+        "delta_pp": 0.0,
+        "ci_low_pp": -10.0,
+        "ci_high_pp": 10.0,
+        "mcnemar_p": 1.0,
+        "wins": 1,
+        "losses": 1,
+        "net_wins": 0
+      },
+      "combined": {
+        "delta_pp": 0.261324041811839,
+        "ci_low_pp": -1.7421602787456445,
+        "ci_high_pp": 2.177700348432056,
+        "mcnemar_p": 0.8603106786164507,
+        "wins": 66,
+        "losses": 63,
+        "net_wins": 3
+      }
+    },
+    "gemma4e4b_ood_cispo_standalone_vs_gemma4e4b_ood_cispo_bayesplug": {
+      "gpqa_diamond": {
+        "delta_pp": -3.5353535353535346,
+        "ci_low_pp": -7.575757575757576,
+        "ci_high_pp": 0.0,
+        "mcnemar_p": 0.11846923828124994,
+        "wins": 4,
+        "losses": 11,
+        "net_wins": -7
+      },
+      "mmlu_pro": {
+        "delta_pp": -1.6666666666666663,
+        "ci_low_pp": -5.952380952380952,
+        "ci_high_pp": 2.380952380952381,
+        "mcnemar_p": 0.494382273695505,
+        "wins": 35,
+        "losses": 42,
+        "net_wins": -7
+      },
+      "arc_challenge": {
+        "delta_pp": -2.6000000000000023,
+        "ci_low_pp": -5.0,
+        "ci_high_pp": -0.2,
+        "mcnemar_p": 0.04703102743951627,
+        "wins": 12,
+        "losses": 25,
+        "net_wins": -13
+      },
+      "aime25": {
+        "delta_pp": 3.3333333333333353,
+        "ci_low_pp": 0.0,
+        "ci_high_pp": 10.0,
+        "mcnemar_p": 1.0,
+        "wins": 1,
+        "losses": 0,
+        "net_wins": 1
+      },
+      "combined": {
+        "delta_pp": -2.2648083623693416,
+        "ci_low_pp": -4.2682926829268295,
+        "ci_high_pp": -0.34843205574912894,
+        "mcnemar_p": 0.027944840955289617,
+        "wins": 52,
+        "losses": 78,
+        "net_wins": -26
+      }
+    },
+    "gemma4e4b_ood_duet_vs_gemma4e4b_ood_base": {
+      "gpqa_diamond": {
+        "delta_pp": -2.5252525252525264,
+        "ci_low_pp": -5.555555555555555,
+        "ci_high_pp": 0.5050505050505051,
+        "mcnemar_p": 0.17968749999999956,
+        "wins": 2,
+        "losses": 7,
+        "net_wins": -5
+      },
+      "mmlu_pro": {
+        "delta_pp": 0.7142857142857173,
+        "ci_low_pp": -2.142857142857143,
+        "ci_high_pp": 3.8095238095238098,
+        "mcnemar_p": 0.755228657504626,
+        "wins": 22,
+        "losses": 19,
+        "net_wins": 3
+      },
+      "arc_challenge": {
+        "delta_pp": -1.0000000000000009,
+        "ci_low_pp": -3.2,
+        "ci_high_pp": 1.2,
+        "mcnemar_p": 0.4731296598911272,
+        "wins": 13,
+        "losses": 18,
+        "net_wins": -5
+      },
+      "aime25": {
+        "delta_pp": 3.3333333333333326,
+        "ci_low_pp": 0.0,
+        "ci_high_pp": 10.0,
+        "mcnemar_p": 1.0,
+        "wins": 1,
+        "losses": 0,
+        "net_wins": 1
+      },
+      "combined": {
+        "delta_pp": -0.5226480836236891,
+        "ci_low_pp": -2.003484320557491,
+        "ci_high_pp": 1.0452961672473868,
+        "mcnemar_p": 0.5811144541766168,
+        "wins": 38,
+        "losses": 44,
+        "net_wins": -6
+      }
+    },
+    "gemma4e4b_ood_duet_vs_gemma4e4b_ood_dapo_standalone": {
+      "gpqa_diamond": {
+        "delta_pp": -3.0303030303030303,
+        "ci_low_pp": -6.0606060606060606,
+        "ci_high_pp": 0.0,
+        "mcnemar_p": 0.10937499999999986,
+        "wins": 2,
+        "losses": 8,
+        "net_wins": -6
+      },
+      "mmlu_pro": {
+        "delta_pp": 0.23809523809523725,
+        "ci_low_pp": -2.619047619047619,
+        "ci_high_pp": 3.0952380952380953,
+        "mcnemar_p": 1.0,
+        "wins": 20,
+        "losses": 19,
+        "net_wins": 1
+      },
+      "arc_challenge": {
+        "delta_pp": 0.8000000000000007,
+        "ci_low_pp": -1.2,
+        "ci_high_pp": 2.8000000000000003,
+        "mcnemar_p": 0.5715881884098083,
+        "wins": 16,
+        "losses": 12,
+        "net_wins": 4
+      },
+      "aime25": {
+        "delta_pp": 0.0,
+        "ci_low_pp": -10.0,
+        "ci_high_pp": 10.0,
+        "mcnemar_p": 1.0,
+        "wins": 1,
+        "losses": 1,
+        "net_wins": 0
+      },
+      "combined": {
+        "delta_pp": -0.08710801393727596,
+        "ci_low_pp": -1.5679442508710801,
+        "ci_high_pp": 1.3937282229965158,
+        "mcnemar_p": 0.9999999999999903,
+        "wins": 39,
+        "losses": 40,
+        "net_wins": -1
+      }
+    },
+    "gemma4e4b_ood_duet_vs_gemma4e4b_ood_cispo_standalone": {
+      "gpqa_diamond": {
+        "delta_pp": -5.050505050505051,
+        "ci_low_pp": -9.090909090909092,
+        "ci_high_pp": -1.0101010101010102,
+        "mcnemar_p": 0.021270751953125028,
+        "wins": 3,
+        "losses": 13,
+        "net_wins": -10
+      },
+      "mmlu_pro": {
+        "delta_pp": -1.428571428571429,
+        "ci_low_pp": -4.761904761904762,
+        "ci_high_pp": 1.9047619047619049,
+        "mcnemar_p": 0.48845566937990537,
+        "wins": 23,
+        "losses": 29,
+        "net_wins": -6
+      },
+      "arc_challenge": {
+        "delta_pp": -0.8000000000000007,
+        "ci_low_pp": -3.2,
+        "ci_high_pp": 1.6,
+        "mcnemar_p": 0.6271025701571481,
+        "wins": 17,
+        "losses": 21,
+        "net_wins": -4
+      },
+      "aime25": {
+        "delta_pp": 3.3333333333333326,
+        "ci_low_pp": 0.0,
+        "ci_high_pp": 10.0,
+        "mcnemar_p": 1.0,
+        "wins": 1,
+        "losses": 0,
+        "net_wins": 1
+      },
+      "combined": {
+        "delta_pp": -1.6550522648083543,
+        "ci_low_pp": -3.484320557491289,
+        "ci_high_pp": 0.17421602787456447,
+        "mcnemar_p": 0.08135304820596223,
+        "wins": 44,
+        "losses": 63,
+        "net_wins": -19
+      }
+    },
+    "gemma4e4b_ood_duet_vs_gemma4e4b_ood_dapo_bayesplug": {
+      "gpqa_diamond": {
+        "delta_pp": -1.010101010101011,
+        "ci_low_pp": -4.040404040404041,
+        "ci_high_pp": 2.0202020202020203,
+        "mcnemar_p": 0.7539062499999991,
+        "wins": 4,
+        "losses": 6,
+        "net_wins": -2
+      },
+      "mmlu_pro": {
+        "delta_pp": -0.952380952380949,
+        "ci_low_pp": -4.523809523809524,
+        "ci_high_pp": 2.619047619047619,
+        "mcnemar_p": 0.6940040940761205,
+        "wins": 27,
+        "losses": 31,
+        "net_wins": -4
+      },
+      "arc_challenge": {
+        "delta_pp": -2.200000000000002,
+        "ci_low_pp": -4.8,
+        "ci_high_pp": 0.2,
+        "mcnemar_p": 0.1172752059574102,
+        "wins": 15,
+        "losses": 26,
+        "net_wins": -11
+      },
+      "aime25": {
+        "delta_pp": 3.3333333333333326,
+        "ci_low_pp": -6.666666666666667,
+        "ci_high_pp": 16.666666666666664,
+        "mcnemar_p": 1.0,
+        "wins": 2,
+        "losses": 1,
+        "net_wins": 1
+      },
+      "combined": {
+        "delta_pp": -1.3937282229965153,
+        "ci_low_pp": -3.2229965156794425,
+        "ci_high_pp": 0.4355400696864111,
+        "mcnemar_p": 0.15606630199377475,
+        "wins": 48,
+        "losses": 64,
+        "net_wins": -16
+      }
+    },
+    "gemma4e4b_ood_duet_vs_gemma4e4b_ood_cispo_bayesplug": {
+      "gpqa_diamond": {
+        "delta_pp": -8.585858585858585,
+        "ci_low_pp": -13.636363636363635,
+        "ci_high_pp": -4.040404040404041,
+        "mcnemar_p": 0.0009105205535888622,
+        "wins": 4,
+        "losses": 21,
+        "net_wins": -17
+      },
+      "mmlu_pro": {
+        "delta_pp": -3.0952380952380953,
+        "ci_low_pp": -6.904761904761905,
+        "ci_high_pp": 0.7142857142857143,
+        "mcnemar_p": 0.14207137942637021,
+        "wins": 27,
+        "losses": 40,
+        "net_wins": -13
+      },
+      "arc_challenge": {
+        "delta_pp": -3.400000000000003,
+        "ci_low_pp": -6.0,
+        "ci_high_pp": -1.0,
+        "mcnemar_p": 0.009475304279476442,
+        "wins": 11,
+        "losses": 28,
+        "net_wins": -17
+      },
+      "aime25": {
+        "delta_pp": 6.666666666666668,
+        "ci_low_pp": 0.0,
+        "ci_high_pp": 16.666666666666664,
+        "mcnemar_p": 0.5,
+        "wins": 2,
+        "losses": 0,
+        "net_wins": 2
+      },
+      "combined": {
+        "delta_pp": -3.919860627177696,
+        "ci_low_pp": -5.83623693379791,
+        "ci_high_pp": -2.003484320557491,
+        "mcnemar_p": 0.00011857946685525745,
+        "wins": 44,
+        "losses": 89,
+        "net_wins": -45
+      }
+    },
+    "gemma4e4b_ood_dapo_bayesplug_vs_gemma4e4b_ood_base": {
+      "gpqa_diamond": {
+        "delta_pp": -1.5151515151515151,
+        "ci_low_pp": -5.555555555555555,
+        "ci_high_pp": 2.0202020202020203,
+        "mcnemar_p": 0.6072387695312511,
+        "wins": 6,
+        "losses": 9,
+        "net_wins": -3
+      },
+      "mmlu_pro": {
+        "delta_pp": 1.6666666666666663,
+        "ci_low_pp": -1.9047619047619049,
+        "ci_high_pp": 5.238095238095238,
+        "mcnemar_p": 0.4426260049464723,
+        "wins": 34,
+        "losses": 27,
+        "net_wins": 7
+      },
+      "arc_challenge": {
+        "delta_pp": 1.200000000000001,
+        "ci_low_pp": -1.2,
+        "ci_high_pp": 3.5999999999999996,
+        "mcnemar_p": 0.4050322461407623,
+        "wins": 21,
+        "losses": 15,
+        "net_wins": 6
+      },
+      "aime25": {
+        "delta_pp": 0.0,
+        "ci_low_pp": -10.0,
+        "ci_high_pp": 10.0,
+        "mcnemar_p": 1.0,
+        "wins": 1,
+        "losses": 1,
+        "net_wins": 0
+      },
+      "combined": {
+        "delta_pp": 0.8710801393728262,
+        "ci_low_pp": -0.8710801393728222,
+        "ci_high_pp": 2.7003484320557494,
+        "mcnemar_p": 0.39937318688053847,
+        "wins": 62,
+        "losses": 52,
+        "net_wins": 10
+      }
+    },
+    "gemma4e4b_ood_dapo_bayesplug_vs_gemma4e4b_ood_dapo_standalone": {
+      "gpqa_diamond": {
+        "delta_pp": -2.0202020202020194,
+        "ci_low_pp": -5.568181818181807,
+        "ci_high_pp": 1.5151515151515151,
+        "mcnemar_p": 0.4239501953125012,
+        "wins": 5,
+        "losses": 9,
+        "net_wins": -4
+      },
+      "mmlu_pro": {
+        "delta_pp": 1.1904761904761862,
+        "ci_low_pp": -2.380952380952381,
+        "ci_high_pp": 4.761904761904762,
+        "mcnemar_p": 0.5966417603731002,
+        "wins": 31,
+        "losses": 26,
+        "net_wins": 5
+      },
+      "arc_challenge": {
+        "delta_pp": 3.0000000000000027,
+        "ci_low_pp": 0.2,
+        "ci_high_pp": 5.800000000000001,
+        "mcnemar_p": 0.04438416098714913,
+        "wins": 32,
+        "losses": 17,
+        "net_wins": 15
+      },
+      "aime25": {
+        "delta_pp": -3.3333333333333326,
+        "ci_low_pp": -13.333333333333334,
+        "ci_high_pp": 6.666666666666667,
+        "mcnemar_p": 1.0,
+        "wins": 1,
+        "losses": 2,
+        "net_wins": -1
+      },
+      "combined": {
+        "delta_pp": 1.3066202090592394,
+        "ci_low_pp": -0.5226480836236934,
+        "ci_high_pp": 3.2229965156794425,
+        "mcnemar_p": 0.20664710898493868,
+        "wins": 69,
+        "losses": 54,
+        "net_wins": 15
+      }
+    },
+    "gemma4e4b_ood_dapo_bayesplug_vs_gemma4e4b_ood_cispo_standalone": {
+      "gpqa_diamond": {
+        "delta_pp": -4.04040404040404,
+        "ci_low_pp": -8.585858585858585,
+        "ci_high_pp": 0.0,
+        "mcnemar_p": 0.09625244140625017,
+        "wins": 5,
+        "losses": 13,
+        "net_wins": -8
+      },
+      "mmlu_pro": {
+        "delta_pp": -0.47619047619048005,
+        "ci_low_pp": -4.285714285714286,
+        "ci_high_pp": 3.3333333333333335,
+        "mcnemar_p": 0.9021585000967094,
+        "wins": 32,
+        "losses": 34,
+        "net_wins": -2
+      },
+      "arc_challenge": {
+        "delta_pp": 1.4000000000000012,
+        "ci_low_pp": -1.2,
+        "ci_high_pp": 4.0,
+        "mcnemar_p": 0.3603776529357702,
+        "wins": 25,
+        "losses": 18,
+        "net_wins": 7
+      },
+      "aime25": {
+        "delta_pp": 0.0,
+        "ci_low_pp": -10.0,
+        "ci_high_pp": 10.0,
+        "mcnemar_p": 1.0,
+        "wins": 1,
+        "losses": 1,
+        "net_wins": 0
+      },
+      "combined": {
+        "delta_pp": -0.261324041811839,
+        "ci_low_pp": -2.177700348432056,
+        "ci_high_pp": 1.7421602787456445,
+        "mcnemar_p": 0.8603106786164507,
+        "wins": 63,
+        "losses": 66,
+        "net_wins": -3
+      }
+    },
+    "gemma4e4b_ood_dapo_bayesplug_vs_gemma4e4b_ood_duet": {
+      "gpqa_diamond": {
+        "delta_pp": 1.010101010101011,
+        "ci_low_pp": -2.0202020202020203,
+        "ci_high_pp": 4.040404040404041,
+        "mcnemar_p": 0.7539062499999991,
+        "wins": 6,
+        "losses": 4,
+        "net_wins": 2
+      },
+      "mmlu_pro": {
+        "delta_pp": 0.952380952380949,
+        "ci_low_pp": -2.619047619047619,
+        "ci_high_pp": 4.523809523809524,
+        "mcnemar_p": 0.6940040940761205,
+        "wins": 31,
+        "losses": 27,
+        "net_wins": 4
+      },
+      "arc_challenge": {
+        "delta_pp": 2.200000000000002,
+        "ci_low_pp": -0.2,
+        "ci_high_pp": 4.8,
+        "mcnemar_p": 0.1172752059574102,
+        "wins": 26,
+        "losses": 15,
+        "net_wins": 11
+      },
+      "aime25": {
+        "delta_pp": -3.3333333333333326,
+        "ci_low_pp": -16.666666666666664,
+        "ci_high_pp": 6.666666666666667,
+        "mcnemar_p": 1.0,
+        "wins": 1,
+        "losses": 2,
+        "net_wins": -1
+      },
+      "combined": {
+        "delta_pp": 1.3937282229965153,
+        "ci_low_pp": -0.4355400696864111,
+        "ci_high_pp": 3.2229965156794425,
+        "mcnemar_p": 0.15606630199377475,
+        "wins": 64,
+        "losses": 48,
+        "net_wins": 16
+      }
+    },
+    "gemma4e4b_ood_dapo_bayesplug_vs_gemma4e4b_ood_cispo_bayesplug": {
+      "gpqa_diamond": {
+        "delta_pp": -7.575757575757574,
+        "ci_low_pp": -12.121212121212121,
+        "ci_high_pp": -3.0303030303030303,
+        "mcnemar_p": 0.002599477767944351,
+        "wins": 4,
+        "losses": 19,
+        "net_wins": -15
+      },
+      "mmlu_pro": {
+        "delta_pp": -2.1428571428571463,
+        "ci_low_pp": -5.952380952380952,
+        "ci_high_pp": 1.6666666666666667,
+        "mcnemar_p": 0.32843206269717906,
+        "wins": 29,
+        "losses": 38,
+        "net_wins": -9
+      },
+      "arc_challenge": {
+        "delta_pp": -1.200000000000001,
+        "ci_low_pp": -3.5999999999999996,
+        "ci_high_pp": 1.0,
+        "mcnemar_p": 0.39152830513194326,
+        "wins": 14,
+        "losses": 20,
+        "net_wins": -6
+      },
+      "aime25": {
+        "delta_pp": 3.3333333333333353,
+        "ci_low_pp": -6.666666666666667,
+        "ci_high_pp": 16.666666666666664,
+        "mcnemar_p": 1.0,
+        "wins": 2,
+        "losses": 1,
+        "net_wins": 1
+      },
+      "combined": {
+        "delta_pp": -2.5261324041811806,
+        "ci_low_pp": -4.442508710801394,
+        "ci_high_pp": -0.6097560975609756,
+        "mcnemar_p": 0.0126606845204774,
+        "wins": 49,
+        "losses": 78,
+        "net_wins": -29
+      }
+    },
+    "gemma4e4b_ood_cispo_bayesplug_vs_gemma4e4b_ood_base": {
+      "gpqa_diamond": {
+        "delta_pp": 6.06060606060606,
+        "ci_low_pp": 1.5151515151515151,
+        "ci_high_pp": 10.606060606060606,
+        "mcnemar_p": 0.022655844688415597,
+        "wins": 18,
+        "losses": 6,
+        "net_wins": 12
+      },
+      "mmlu_pro": {
+        "delta_pp": 3.809523809523813,
+        "ci_low_pp": 0.0,
+        "ci_high_pp": 7.6190476190476195,
+        "mcnemar_p": 0.05994118956700144,
+        "wins": 40,
+        "losses": 24,
+        "net_wins": 16
+      },
+      "arc_challenge": {
+        "delta_pp": 2.400000000000002,
+        "ci_low_pp": 0.2,
+        "ci_high_pp": 4.6,
+        "mcnemar_p": 0.05010245973244256,
+        "wins": 22,
+        "losses": 10,
+        "net_wins": 12
+      },
+      "aime25": {
+        "delta_pp": -3.3333333333333353,
+        "ci_low_pp": -10.0,
+        "ci_high_pp": 0.0,
+        "mcnemar_p": 1.0,
+        "wins": 0,
+        "losses": 1,
+        "net_wins": -1
+      },
+      "combined": {
+        "delta_pp": 3.397212543554007,
+        "ci_low_pp": 1.5679442508710801,
+        "ci_high_pp": 5.313588850174216,
+        "mcnemar_p": 0.0004985619576974448,
+        "wins": 80,
+        "losses": 41,
+        "net_wins": 39
+      }
+    },
+    "gemma4e4b_ood_cispo_bayesplug_vs_gemma4e4b_ood_dapo_standalone": {
+      "gpqa_diamond": {
+        "delta_pp": 5.555555555555555,
+        "ci_low_pp": 1.0101010101010102,
+        "ci_high_pp": 10.1010101010101,
+        "mcnemar_p": 0.026603698730468788,
+        "wins": 16,
+        "losses": 5,
+        "net_wins": 11
+      },
+      "mmlu_pro": {
+        "delta_pp": 3.3333333333333326,
+        "ci_low_pp": -0.4761904761904762,
+        "ci_high_pp": 7.142857142857142,
+        "mcnemar_p": 0.11425430684992426,
+        "wins": 41,
+        "losses": 27,
+        "net_wins": 14
+      },
+      "arc_challenge": {
+        "delta_pp": 4.200000000000004,
+        "ci_low_pp": 1.4000000000000001,
+        "ci_high_pp": 7.000000000000001,
+        "mcnemar_p": 0.0038016544097487,
+        "wins": 35,
+        "losses": 14,
+        "net_wins": 21
+      },
+      "aime25": {
+        "delta_pp": -6.666666666666668,
+        "ci_low_pp": -16.666666666666664,
+        "ci_high_pp": 0.0,
+        "mcnemar_p": 0.5,
+        "wins": 0,
+        "losses": 2,
+        "net_wins": -2
+      },
+      "combined": {
+        "delta_pp": 3.83275261324042,
+        "ci_low_pp": 1.8292682926829267,
+        "ci_high_pp": 5.83623693379791,
+        "mcnemar_p": 0.00025073220531064884,
+        "wins": 92,
+        "losses": 48,
+        "net_wins": 44
+      }
+    },
+    "gemma4e4b_ood_cispo_bayesplug_vs_gemma4e4b_ood_cispo_standalone": {
+      "gpqa_diamond": {
+        "delta_pp": 3.5353535353535346,
+        "ci_low_pp": 0.0,
+        "ci_high_pp": 7.575757575757576,
+        "mcnemar_p": 0.11846923828124994,
+        "wins": 11,
+        "losses": 4,
+        "net_wins": 7
+      },
+      "mmlu_pro": {
+        "delta_pp": 1.6666666666666663,
+        "ci_low_pp": -2.380952380952381,
+        "ci_high_pp": 5.952380952380952,
+        "mcnemar_p": 0.494382273695505,
+        "wins": 42,
+        "losses": 35,
+        "net_wins": 7
+      },
+      "arc_challenge": {
+        "delta_pp": 2.6000000000000023,
+        "ci_low_pp": 0.2,
+        "ci_high_pp": 5.0,
+        "mcnemar_p": 0.04703102743951627,
+        "wins": 25,
+        "losses": 12,
+        "net_wins": 13
+      },
+      "aime25": {
+        "delta_pp": -3.3333333333333353,
+        "ci_low_pp": -10.0,
+        "ci_high_pp": 0.0,
+        "mcnemar_p": 1.0,
+        "wins": 0,
+        "losses": 1,
+        "net_wins": -1
+      },
+      "combined": {
+        "delta_pp": 2.2648083623693416,
+        "ci_low_pp": 0.34843205574912894,
+        "ci_high_pp": 4.2682926829268295,
+        "mcnemar_p": 0.027944840955289617,
+        "wins": 78,
+        "losses": 52,
+        "net_wins": 26
+      }
+    },
+    "gemma4e4b_ood_cispo_bayesplug_vs_gemma4e4b_ood_duet": {
+      "gpqa_diamond": {
+        "delta_pp": 8.585858585858585,
+        "ci_low_pp": 4.040404040404041,
+        "ci_high_pp": 13.636363636363635,
+        "mcnemar_p": 0.0009105205535888622,
+        "wins": 21,
+        "losses": 4,
+        "net_wins": 17
+      },
+      "mmlu_pro": {
+        "delta_pp": 3.0952380952380953,
+        "ci_low_pp": -0.7142857142857143,
+        "ci_high_pp": 6.904761904761905,
+        "mcnemar_p": 0.14207137942637021,
+        "wins": 40,
+        "losses": 27,
+        "net_wins": 13
+      },
+      "arc_challenge": {
+        "delta_pp": 3.400000000000003,
+        "ci_low_pp": 1.0,
+        "ci_high_pp": 6.0,
+        "mcnemar_p": 0.009475304279476442,
+        "wins": 28,
+        "losses": 11,
+        "net_wins": 17
+      },
+      "aime25": {
+        "delta_pp": -6.666666666666668,
+        "ci_low_pp": -16.666666666666664,
+        "ci_high_pp": 0.0,
+        "mcnemar_p": 0.5,
+        "wins": 0,
+        "losses": 2,
+        "net_wins": -2
+      },
+      "combined": {
+        "delta_pp": 3.919860627177696,
+        "ci_low_pp": 2.003484320557491,
+        "ci_high_pp": 5.83623693379791,
+        "mcnemar_p": 0.00011857946685525745,
+        "wins": 89,
+        "losses": 44,
+        "net_wins": 45
+      }
+    },
+    "gemma4e4b_ood_cispo_bayesplug_vs_gemma4e4b_ood_dapo_bayesplug": {
+      "gpqa_diamond": {
+        "delta_pp": 7.575757575757574,
+        "ci_low_pp": 3.0303030303030303,
+        "ci_high_pp": 12.121212121212121,
+        "mcnemar_p": 0.002599477767944351,
+        "wins": 19,
+        "losses": 4,
+        "net_wins": 15
+      },
+      "mmlu_pro": {
+        "delta_pp": 2.1428571428571463,
+        "ci_low_pp": -1.6666666666666667,
+        "ci_high_pp": 5.952380952380952,
+        "mcnemar_p": 0.32843206269717906,
+        "wins": 38,
+        "losses": 29,
+        "net_wins": 9
+      },
+      "arc_challenge": {
+        "delta_pp": 1.200000000000001,
+        "ci_low_pp": -1.0,
+        "ci_high_pp": 3.5999999999999996,
+        "mcnemar_p": 0.39152830513194326,
+        "wins": 20,
+        "losses": 14,
+        "net_wins": 6
+      },
+      "aime25": {
+        "delta_pp": -3.3333333333333353,
+        "ci_low_pp": -16.666666666666664,
+        "ci_high_pp": 6.666666666666667,
+        "mcnemar_p": 1.0,
+        "wins": 1,
+        "losses": 2,
+        "net_wins": -1
+      },
+      "combined": {
+        "delta_pp": 2.5261324041811806,
+        "ci_low_pp": 0.6097560975609756,
+        "ci_high_pp": 4.442508710801394,
+        "mcnemar_p": 0.0126606845204774,
+        "wins": 78,
+        "losses": 49,
+        "net_wins": 29
+      }
+    }
+  }
+}

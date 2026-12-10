@@ -1,0 +1,43 @@
+{
+  "model": "Qwen/Qwen3-32B",
+  "suite": "ood",
+  "arms": {
+    "qwen32b_ood_cispo_standalone": {
+      "gpqa_diamond": {
+        "n": 198,
+        "correct": 43,
+        "accuracy": 0.21717171717171718,
+        "mean_tokens": 469.56060606060606,
+        "wall_seconds": 335.831257378999
+      },
+      "mmlu_pro": {
+        "n": 420,
+        "correct": 257,
+        "accuracy": 0.611904761904762,
+        "mean_tokens": 271.81666666666666,
+        "wall_seconds": 643.1347202770012
+      },
+      "arc_challenge": {
+        "n": 500,
+        "correct": 481,
+        "accuracy": 0.962,
+        "mean_tokens": 120.888,
+        "wall_seconds": 347.6716975340023
+      },
+      "aime25": {
+        "n": 30,
+        "correct": 7,
+        "accuracy": 0.23333333333333334,
+        "mean_tokens": 1494.4,
+        "wall_seconds": 306.73101386099734
+      },
+      "combined": {
+        "n": 1148,
+        "correct": 788,
+        "accuracy": 0.686411149825784,
+        "mean_tokens": 272.13588850174216
+      }
+    }
+  },
+  "paired_stats": {}
+}

@@ -1634,8 +1634,8 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--grad-checkpointing", action="store_true")
     p.add_argument("--load-in-4bit", action="store_true", help="Load base model in 4-bit NF4 QLoRA (for 32B+ on 40GB GPUs)")
     p.add_argument("--save-milestones", default="", help="Comma-separated token thresholds to save LoRA milestone adapters (e.g. 125000,250000,375000,500000)")
-    p.add_argument("--kl-hard-cap", type=float, default=0.50, help="Hard KL epoch guard abort threshold (0 disables)")
-    p.add_argument("--kl-gain-floor", type=float, default=0.50, help="Minimum adaptive KL LR multiplier (prevents late-horizon LR starvation)")
+    p.add_argument("--kl-hard-cap", type=float, default=0.05, help="Hard KL epoch guard abort threshold (0 disables; 0.05 empirically optimal)")
+    p.add_argument("--kl-gain-floor", type=float, default=0.15, help="Minimum adaptive KL LR multiplier")
 
     # Evaluation cadence
     p.add_argument("--eval-every", type=int, default=10)

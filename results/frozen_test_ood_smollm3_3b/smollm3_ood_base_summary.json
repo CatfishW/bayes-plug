@@ -1,0 +1,43 @@
+{
+  "model": "HuggingFaceTB/SmolLM3-3B",
+  "suite": "ood",
+  "arms": {
+    "smollm3_ood_base": {
+      "gpqa_diamond": {
+        "n": 198,
+        "correct": 31,
+        "accuracy": 0.15656565656565657,
+        "mean_tokens": 441.42424242424244,
+        "wall_seconds": 206.49160662300164
+      },
+      "mmlu_pro": {
+        "n": 420,
+        "correct": 143,
+        "accuracy": 0.3404761904761905,
+        "mean_tokens": 265.27142857142854,
+        "wall_seconds": 409.6762094980004
+      },
+      "arc_challenge": {
+        "n": 500,
+        "correct": 377,
+        "accuracy": 0.754,
+        "mean_tokens": 161.402,
+        "wall_seconds": 330.08399958899827
+      },
+      "aime25": {
+        "n": 30,
+        "correct": 3,
+        "accuracy": 0.1,
+        "mean_tokens": 990.4,
+        "wall_seconds": 180.79053237299922
+      },
+      "combined": {
+        "n": 1148,
+        "correct": 554,
+        "accuracy": 0.48257839721254353,
+        "mean_tokens": 269.3632404181185
+      }
+    }
+  },
+  "paired_stats": {}
+}

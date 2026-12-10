@@ -1,0 +1,29 @@
+{
+  "model": "Qwen/Qwen3-4B",
+  "suite": "code",
+  "arms": {
+    "qwen4b_code_dapo_bayesplug": {
+      "mbpp_test": {
+        "n": 257,
+        "correct": 190,
+        "accuracy": 0.7392996108949417,
+        "mean_tokens": 62.68482490272373,
+        "wall_seconds": 111.75810477999994
+      },
+      "humaneval": {
+        "n": 164,
+        "correct": 130,
+        "accuracy": 0.7926829268292683,
+        "mean_tokens": 137.22560975609755,
+        "wall_seconds": 94.89360039199983
+      },
+      "combined": {
+        "n": 421,
+        "correct": 320,
+        "accuracy": 0.7600950118764845,
+        "mean_tokens": 91.72209026128266
+      }
+    }
+  },
+  "paired_stats": {}
+}

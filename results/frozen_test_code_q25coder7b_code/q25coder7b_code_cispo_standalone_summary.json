@@ -1,0 +1,29 @@
+{
+  "model": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "suite": "code",
+  "arms": {
+    "q25coder7b_code_cispo_standalone": {
+      "mbpp_test": {
+        "n": 257,
+        "correct": 208,
+        "accuracy": 0.8093385214007782,
+        "mean_tokens": 88.23346303501945,
+        "wall_seconds": 96.0011580749997
+      },
+      "humaneval": {
+        "n": 164,
+        "correct": 142,
+        "accuracy": 0.8658536585365854,
+        "mean_tokens": 109.8109756097561,
+        "wall_seconds": 69.75022648400045
+      },
+      "combined": {
+        "n": 421,
+        "correct": 350,
+        "accuracy": 0.831353919239905,
+        "mean_tokens": 96.63895486935867
+      }
+    }
+  },
+  "paired_stats": {}
+}

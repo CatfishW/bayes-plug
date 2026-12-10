@@ -1,0 +1,29 @@
+{
+  "model": "Qwen/Qwen3-4B",
+  "suite": "code",
+  "arms": {
+    "qwen4b_code_cispo_standalone": {
+      "mbpp_test": {
+        "n": 257,
+        "correct": 180,
+        "accuracy": 0.7003891050583657,
+        "mean_tokens": 96.63035019455253,
+        "wall_seconds": 134.00512434699885
+      },
+      "humaneval": {
+        "n": 164,
+        "correct": 131,
+        "accuracy": 0.7987804878048781,
+        "mean_tokens": 156.0548780487805,
+        "wall_seconds": 95.35180570100056
+      },
+      "combined": {
+        "n": 421,
+        "correct": 311,
+        "accuracy": 0.7387173396674585,
+        "mean_tokens": 119.7790973871734
+      }
+    }
+  },
+  "paired_stats": {}
+}

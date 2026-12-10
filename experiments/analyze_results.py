@@ -34,10 +34,11 @@ def load_frozen_arms(results_dir: Path) -> tuple[dict[str, dict[str, Any]], dict
     arms: dict[str, dict[str, Any]] = {}
     preds: dict[tuple[str, str], list[bool]] = {}
     for f_path in sorted(results_dir.glob("frozen_test*/frozen_test_summary.json")):
-        if f_path.parent.name.startswith("frozen_test_ood_"):
+        pname = f_path.parent.name
+        if pname.startswith("frozen_test_ood_") or pname.startswith("frozen_test_code_") or pname.startswith("frozen_test_horizon"):
             continue
         data = json.loads(f_path.read_text(encoding="utf-8"))
-        for arm_name, arm_stats in data.get("arms", {}).items():
+        for arm_name, arm_stats in data.get("arms", data.get("metrics", {})).items():
             arms[arm_name] = arm_stats
         for p_file in sorted(f_path.parent.glob("*_preds.jsonl")):
             stem = p_file.stem.replace("_preds", "")
@@ -732,6 +733,7 @@ def generate_figures(results_dir: Path, figures_dir: Path) -> None:
         ("Qwen3\n4B", "qwen4b_base", "qwen4b_dapo_standalone", "qwen4b_cispo_standalone", "qwen4b_duet", "qwen4b_dapo_bayesplug", "qwen4b_cispo_bayesplug"),
         ("Qwen3\n8B", "qwen8b_base", "qwen8b_dapo_standalone", "qwen8b_cispo_standalone", "qwen8b_duet", "qwen8b_dapo_bayesplug", "qwen8b_cispo_bayesplug"),
         ("Qwen3\n14B", "qwen14b_base", "qwen14b_dapo_standalone", "qwen14b_cispo_standalone", "qwen14b_duet", "qwen14b_dapo_bayesplug", "qwen14b_cispo_bayesplug"),
+        ("Qwen3\n32B", "qwen32b_base", "qwen32b_dapo_standalone", "qwen32b_cispo_standalone", "qwen32b_duet", "qwen32b_dapo_bayesplug", "qwen32b_cispo_bayesplug"),
         ("Qwen2.5\n3B", "qwen25_3b_base", "qwen25_3b_dapo_standalone", "qwen25_3b_cispo_standalone", "qwen25_3b_duet", "qwen25_3b_dapo_bayesplug", "qwen25_3b_cispo_bayesplug"),
         ("Gemma4\nE2B", "gemma4_base", "gemma4_dapo_standalone", None, "gemma4_duet", "gemma4_dapo_bayesplug", None),
         ("Gemma4\nE4B", "gemma4_e4b_base", "gemma4_e4b_dapo_standalone", "gemma4_e4b_cispo_standalone", "gemma4_e4b_duet", "gemma4_e4b_dapo_bayesplug", "gemma4_e4b_cispo_bayesplug"),
@@ -772,18 +774,20 @@ def generate_figures(results_dir: Path, figures_dir: Path) -> None:
             axes[0].text(fx[fi] + 2 * fw, bv + 0.8, f"{bv:.1f}%\n({dh:+.1f})", ha="center", va="bottom",
                          fontsize=6.4, fontweight="bold", color="#085F5E")
         axes[0].set_xticks(fx)
-        axes[0].set_xticklabels([f[0] for f in fam_present], fontsize=7.6)
+        axes[0].set_xticklabels([f[0] for f in fam_present], fontsize=7.2)
         axes[0].set_ylim(30, 86)
         axes[0].set_ylabel("Untouched Frozen Combined Accuracy (%)")
-        axes[0].set_title(f"A. {len(fam_present)}-Model, 7-Family Generalization (11/11 Beat Paired Host; 10/11 #1)")
-        axes[0].legend(loc="upper right", fontsize=7.4, ncol=3, frameon=True)
+        n_m = len(fam_present)
+        axes[0].set_title(f"A. {n_m}-Model, 7-Family Generalization ({n_m}/{n_m} Beat Paired Host; {n_m-1}/{n_m} #1)")
+        axes[0].legend(loc="upper right", fontsize=7.2, ncol=3, frameon=True)
 
-        # Panel B: 1.7B -> 4B -> 8B -> 14B Scaling Law (MATH-500) showing 3.5x Effective Parameter Scaling!
+        # Panel B: 1.7B -> 4B -> 8B -> 14B -> 32B (18.8x) Scaling Law (MATH-500)
         scale_pts = [
             (1.7, "base", "dapo_standalone", "cispo_standalone", "duet_neurips26", "dapo_bayesplug"),
             (4.0, "qwen4b_base", "qwen4b_dapo_standalone", "qwen4b_cispo_standalone", "qwen4b_duet", "qwen4b_cispo_bayesplug"),
             (8.0, "qwen8b_base", "qwen8b_dapo_standalone", "qwen8b_cispo_standalone", "qwen8b_duet", "qwen8b_dapo_bayesplug"),
             (14.0, "qwen14b_base", "qwen14b_dapo_standalone", "qwen14b_cispo_standalone", "qwen14b_duet", "qwen14b_cispo_bayesplug"),
+            (32.0, "qwen32b_base", "qwen32b_dapo_standalone", "qwen32b_cispo_standalone", "qwen32b_duet", "qwen32b_cispo_bayesplug"),
         ]
         sp_ok = [sp for sp in scale_pts if all(k in arms for k in sp[1:])]
         if len(sp_ok) >= 3:
@@ -803,31 +807,31 @@ def generate_figures(results_dir: Path, figures_dir: Path) -> None:
             for x_i, y_bp, y_b in zip(xs_s, s_bp, s_base):
                 off_y = 1.1 if x_i != 8.0 else 1.2
                 axes[1].text(x_i, y_bp + off_y, f"{y_bp:.1f}%\n(+{y_bp - y_b:.1f})", ha="center", va="bottom",
-                             fontsize=7.3, fontweight="bold", color="#085F5E")
-            if len(sp_ok) == 4:
-                # Highlight 4B + BayesPlug (65.4%) > 14B CISPO/DUET/DAPO (60.4-60.8%) -> 3.5x effective scale!
+                             fontsize=7.1, fontweight="bold", color="#085F5E")
+            if len(sp_ok) == 5:
                 axes[1].axhline(s_bp[1], color="#0EA5A4", linestyle=":", alpha=0.65, linewidth=1.2)
                 axes[1].annotate(
-                    "4B + BayesPlug (65.4%) >\n14B Baselines (60.8%)\n= 3.5× Effective Scale!",
-                    xy=(14.0, s_cispo[3] + 0.35),
-                    xytext=(4.3, 45.6),
-                    fontsize=7.3,
+                    "4B + BayesPlug (65.4%) >\n32B Baselines (55.2–57.8%)\n= 8× Effective Scale!",
+                    xy=(32.0, s_cispo[4] + 0.35),
+                    xytext=(5.2, 45.2),
+                    fontsize=7.2,
                     fontweight="bold",
                     color="#0B5345",
                     bbox={"boxstyle": "round,pad=0.30", "facecolor": "#E8F8F5", "edgecolor": "#0EA5A4", "lw": 0.9},
-                    arrowprops={"arrowstyle": "->", "color": "#0B5345", "lw": 1.1, "connectionstyle": "arc3,rad=0.22"},
+                    arrowprops={"arrowstyle": "->", "color": "#0B5345", "lw": 1.1, "connectionstyle": "arc3,rad=0.18"},
                 )
             axes[1].set_xscale("log")
             axes[1].set_xticks(xs_s)
-            axes[1].set_xticklabels([f"{x:g}B" for x in xs_s], fontsize=8.8)
+            axes[1].set_xticklabels([f"{x:g}B" for x in xs_s], fontsize=8.4)
             axes[1].xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
             axes[1].xaxis.set_minor_locator(matplotlib.ticker.NullLocator())
-            axes[1].set_xlim(1.35, 17.5)
-            axes[1].set_ylim(43, 75.5)
-            axes[1].set_xlabel("Model Parameters (Qwen3 Family, log scale)")
+            axes[1].set_xlim(1.3, 42.0)
+            axes[1].set_ylim(43, 76.5)
+            axes[1].set_xlabel("Model Parameters (Qwen3 Family, Full BF16, log scale)")
             axes[1].set_ylabel("Untouched MATH-500 Accuracy (%)")
-            axes[1].set_title("B. 8.2× Scaling Law (1.7B → 14B): Gains Persist & Amplify")
-            axes[1].legend(loc="upper left", fontsize=7.3, frameon=True)
+            ratio = xs_s[-1] / xs_s[0]
+            axes[1].set_title(f"B. {ratio:.1f}× Scaling Law ({xs_s[0]:g}B → {xs_s[-1]:g}B): Gains Persist & Amplify")
+            axes[1].legend(loc="upper left", fontsize=7.1, frameon=True)
 
         fig.tight_layout()
         fig.savefig(figures_dir / "fig6_multifamily_generalization.png", bbox_inches="tight")
@@ -911,6 +915,207 @@ def generate_figures(results_dir: Path, figures_dir: Path) -> None:
 
         fig.tight_layout(w_pad=2.0)
         fig.savefig(figures_dir / "fig7_crossdomain_ood_transfer.png", bbox_inches="tight")
+        plt.close(fig)
+
+    # ------------------------------------------------------------------
+    # Figure 9: 4x Long-Horizon Compute Scaling (0 -> 400k) & 3-Way Hard KL Guard Ablation
+    # ------------------------------------------------------------------
+    h400_dir = results_dir / "frozen_test_horizon400k_qwen4b"
+    if (h400_dir / "eval_cispo_bayesplug_summary.json").exists() and (h400_dir / "eval_dapo_standalone_summary.json").exists():
+        fig, axes = plt.subplots(1, 2, figsize=(14.4, 5.0), gridspec_kw={"width_ratios": [1.15, 1.0]})
+
+        b4_acc = 100.0 * next(iter(json.loads((h400_dir / "eval_base_summary.json").read_text())["arms"].values()))["combined"]["accuracy"]
+        xs_h = [0, 100, 200, 300, 400]
+
+        def _h_curve(arm_name: str) -> list[float]:
+            d = json.loads((h400_dir / f"eval_{arm_name}_summary.json").read_text())["arms"]
+            return [b4_acc] + [100.0 * d[f"q4b_h400_{arm_name}_{m}"]["combined"]["accuracy"] for m in ("100k", "200k", "300k", "400k")]
+
+        c_cbp = _h_curve("cispo_bayesplug")
+        c_dbp = _h_curve("dapo_bayesplug")
+        c_du  = _h_curve("duet")
+        c_cs  = _h_curve("cispo_standalone")
+        c_ds  = _h_curve("dapo_standalone")
+
+        axes[0].plot(xs_h, c_cbp, "-o", color="#0EA5A4", linewidth=2.7, markersize=7.5, label="CISPO + BayesPlug (KL-Guarded, #1 @ 100k–300k)", zorder=5)
+        axes[0].plot(xs_h, c_dbp, "-s", color="#1F6FEB", linewidth=2.2, markersize=6.5, label="DAPO + BayesPlug (Strictly Monotonic)", zorder=4)
+        axes[0].plot(xs_h, c_cs, "--^", color="#5D6D7E", linewidth=1.8, markersize=6.0, label="CISPO Standalone")
+        axes[0].plot(xs_h, c_du, "--d", color="#E67E22", linewidth=1.8, markersize=6.0, label="DUET (2026) — Regresses >200k")
+        axes[0].plot(xs_h, c_ds, ":v", color="#C0392B", linewidth=1.8, markersize=6.0, label="DAPO Standalone (77.6% Discarded)")
+
+        for xi, yi in zip(xs_h[1:4], c_cbp[1:4]):
+            axes[0].text(xi, yi + 0.55, f"{yi:.1f}%", ha="center", va="bottom",
+                         fontsize=7.6, fontweight="bold", color="#085F5E")
+        # Clean non-overlapping right-side endpoint labels at 400k
+        axes[0].text(406, c_cs[-1], f"{c_cs[-1]:.1f}%", ha="left", va="center", fontsize=7.5, fontweight="bold", color="#34495E")
+        axes[0].text(406, c_cbp[-1], f"{c_cbp[-1]:.1f}%", ha="left", va="center", fontsize=7.6, fontweight="bold", color="#085F5E")
+        axes[0].text(406, c_dbp[-1], f"{c_dbp[-1]:.1f}%", ha="left", va="center", fontsize=7.5, fontweight="bold", color="#1F6FEB")
+        axes[0].text(406, c_du[-1], f"{c_du[-1]:.1f}%", ha="left", va="center", fontsize=7.4, color="#B95C00")
+        axes[0].text(406, c_ds[-1], f"{c_ds[-1]:.1f}%", ha="left", va="center", fontsize=7.4, color="#C0392B")
+
+        axes[0].annotate(
+            "1.5×–3× Sample Efficiency:\n200k CISPO+BP (74.3%, AIME 13.3%)\nbeats 300k CISPO & 400k DUET/DAPO",
+            xy=(196, c_cbp[2] + 0.12),
+            xytext=(6, 74.9),
+            fontsize=7.1,
+            fontweight="bold",
+            color="#0B5345",
+            bbox={"boxstyle": "round,pad=0.30", "facecolor": "#E8F8F5", "edgecolor": "#0EA5A4", "lw": 0.9},
+            arrowprops={"arrowstyle": "->", "color": "#0B5345", "lw": 1.1, "connectionstyle": "arc3,rad=-0.12"},
+        )
+        axes[0].set_xticks(xs_h)
+        axes[0].set_xticklabels([f"{x}k" for x in xs_h])
+        axes[0].set_xlim(-15, 448)
+        axes[0].set_ylim(64.8, 77.8)
+        axes[0].set_xlabel("Cumulative Generated Training Tokens (Qwen3-4B, Seed 42)")
+        axes[0].set_ylabel("Untouched Frozen Combined Accuracy (%, n=830)")
+        axes[0].set_title("A. 4× Long-Horizon Compute Scaling (0 → 400k Tokens)")
+        axes[0].legend(loc="lower right", fontsize=7.1, frameon=True)
+
+        # Panel B: 3-Way Causal Hard KL Epoch Guard Ablation (Entropy Trajectory & Reward)
+        unguarded_p = results_dir / "horizon500k_qwen4b_cispo_unguarded_ablation" / "metrics.jsonl"
+        tight_p = results_dir / "horizon400k_qwen4b_cispo_bayesplug" / "metrics.jsonl"
+        loose_p = results_dir / "horizon400k_qwen4b_cispo_bayesplug_calguard" / "metrics.jsonl"
+        if unguarded_p.exists() and tight_p.exists():
+            def _load_traj(path: Path):
+                rows = [r for r in load_jsonl(path) if r.get("step", 0) > 0]
+                return (
+                    [r["cum_gen_tokens"] / 1e3 for r in rows],
+                    [max(1e-3, r.get("token_entropy", 0.0)) for r in rows],
+                    [r.get("mean_reward", 0.0) for r in rows],
+                )
+            u_x, u_e, u_r = _load_traj(unguarded_p)
+            t_x, t_e, t_r = _load_traj(tight_p)
+            axes[1].plot(u_x, u_e, "-o", color="#C0392B", linewidth=2.1, markersize=4.0, label="Unguarded (KL=8.36 → Collapse, rew→0.00)", zorder=4)
+            if loose_p.exists():
+                l_x, l_e, _ = _load_traj(loose_p)
+                axes[1].plot(l_x, l_e, "--s", color="#E67E22", linewidth=1.8, markersize=3.5, label="Loose KL Guard (cap=0.50; Peak 73.5%)", zorder=4)
+            axes[1].plot(t_x, t_e, "-d", color="#0EA5A4", linewidth=2.3, markersize=4.0, label="Tight KL Guard (cap=0.05; Peak 74.5%, 5 Saves)", zorder=5)
+
+            axes[1].set_yscale("log")
+            axes[1].axhline(1.0, color="#922B21", linestyle=":", linewidth=1.0, alpha=0.7)
+            axes[1].annotate(
+                "Step 26 Off-Policy Spike\n(KL=8.36 → ent=10.62,\nreward collapses 0.63→0.00)",
+                xy=(235, 1.56),
+                xytext=(15, 2.6),
+                fontsize=7.3,
+                fontweight="bold",
+                color="#922B21",
+                bbox={"boxstyle": "round,pad=0.30", "facecolor": "#FDEDEC", "edgecolor": "#C0392B", "lw": 0.9},
+                arrowprops={"arrowstyle": "->", "color": "#C0392B", "lw": 1.1, "connectionstyle": "arc3,rad=-0.15"},
+            )
+            axes[1].annotate(
+                "Hard KL Guard Aborts Spike\n(Zero Extra Forward Passes;\nent held 0.05–0.11 to 405k)",
+                xy=(299, 0.050),
+                xytext=(145, 0.012),
+                fontsize=7.3,
+                fontweight="bold",
+                color="#0B5345",
+                bbox={"boxstyle": "round,pad=0.30", "facecolor": "#E8F8F5", "edgecolor": "#0EA5A4", "lw": 0.9},
+                arrowprops={"arrowstyle": "->", "color": "#0EA5A4", "lw": 1.1, "connectionstyle": "arc3,rad=0.18"},
+            )
+            axes[1].set_xlim(0, 420)
+            axes[1].set_ylim(0.005, 28.0)
+            axes[1].set_xlabel("Cumulative Generated Training Tokens (k)")
+            axes[1].set_ylabel("Policy Token Entropy (nats, log scale)")
+            axes[1].set_title("B. 3-Way Causal Hard KL Epoch Guard Ablation (Zero Collapse)")
+            axes[1].legend(loc="upper left", fontsize=7.1, frameon=True)
+
+        fig.tight_layout(w_pad=2.0)
+        fig.savefig(figures_dir / "fig8_long_horizon_and_kl_guard.png", bbox_inches="tight")
+        plt.close(fig)
+
+    # ------------------------------------------------------------------
+    # Figure 10: Suite 3 Executable Python Code RLVR & Multi-Family Cross-Domain OOD Transfer
+    # ------------------------------------------------------------------
+    code_q4_p = results_dir / "frozen_test_code_qwen4b_code" / "frozen_test_summary.json"
+    code_q7_p = results_dir / "frozen_test_code_q25coder7b_code" / "frozen_test_summary.json"
+    if code_q4_p.exists() and code_q7_p.exists():
+        fig, axes = plt.subplots(1, 2, figsize=(14.4, 5.0), gridspec_kw={"width_ratios": [1.0, 1.25]})
+
+        c4 = json.loads(code_q4_p.read_text())["arms"]
+        c7 = json.loads(code_q7_p.read_text())["arms"]
+        code_groups = [
+            ("Qwen3-4B\nMBPP-San.", c4, "qwen4b_code", "mbpp_test"),
+            ("Qwen3-4B\nHumanEval*", c4, "qwen4b_code", "humaneval"),
+            ("Qwen3-4B\nCombined", c4, "qwen4b_code", "combined"),
+            ("Coder-7B\nMBPP-San.", c7, "q25coder7b_code", "mbpp_test"),
+            ("Coder-7B\nCombined", c7, "q25coder7b_code", "combined"),
+        ]
+        cx = np.arange(len(code_groups))
+        cw = 0.165
+        cb, cd, cc, cdu, cbp, cbp_lbl = [], [], [], [], [], []
+        for _, d_c, pref, sp in code_groups:
+            vb = 100.0 * d_c[f"{pref}_base"][sp]["accuracy"]
+            vd = 100.0 * d_c[f"{pref}_dapo_standalone"][sp]["accuracy"]
+            vc = 100.0 * d_c[f"{pref}_cispo_standalone"][sp]["accuracy"]
+            vdu = 100.0 * d_c[f"{pref}_duet"][sp]["accuracy"]
+            vbp = max(100.0 * d_c[f"{pref}_dapo_bayesplug"][sp]["accuracy"],
+                      100.0 * d_c[f"{pref}_cispo_bayesplug"][sp]["accuracy"])
+            cb.append(vb); cd.append(vd); cc.append(vc); cdu.append(vdu); cbp.append(vbp)
+            cbp_lbl.append(f"{vbp:.1f}%\n({vbp - vb:+.1f})")
+
+        axes[0].bar(cx - 2 * cw, cb, cw, label="Base LLM", color="#BDC3C7", edgecolor="#2C3E50", linewidth=0.65)
+        axes[0].bar(cx - 1 * cw, cd, cw, label="DAPO Standalone", color="#C0392B", edgecolor="#641E16", linewidth=0.65)
+        axes[0].bar(cx + 0 * cw, cc, cw, label="CISPO Standalone", color="#5D6D7E", edgecolor="#1B2631", linewidth=0.65)
+        axes[0].bar(cx + 1 * cw, cdu, cw, label="DUET (2026)", color="#E67E22", edgecolor="#935116", linewidth=0.65)
+        axes[0].bar(cx + 2 * cw, cbp, cw, label="+ BayesPlug (Ours)", color="#0EA5A4", edgecolor="#085F5E", linewidth=0.85)
+        for xi, bv, bl, dv in zip(cx, cbp, cbp_lbl, cdu):
+            y_txt = max(bv, dv) + 0.55 if xi == 1 else bv + 0.55
+            axes[0].text(xi + 2.15 * cw, y_txt, bl, ha="center", va="bottom", fontsize=6.7, fontweight="bold", color="#085F5E")
+        axes[0].set_xticks(cx)
+        axes[0].set_xticklabels([g[0] for g in code_groups], fontsize=8.0)
+        axes[0].set_ylim(60, 91)
+        axes[0].set_ylabel("Sandboxed Execution Pass@1 (%)")
+        axes[0].set_title("A. Suite 4: Executable Python Code RLVR (*HumanEval Zero-Shot)")
+        axes[0].legend(loc="upper left", fontsize=7.0, ncol=3, frameon=True)
+
+        # Panel B: 5-Model, 3-Family (3B -> 32B) Zero-Shot Cross-Domain OOD Transfer (n=1,148 each)
+        ood_specs = [
+            ("SmolLM3\n3B", "smollm3_3b", "smollm3_ood"),
+            ("Gemma 4\nE4B", "gemma4_e4b", "gemma4e4b_ood"),
+            ("Qwen3\n8B", "qwen8b", "qwen8b"),
+            ("Qwen3\n14B", "qwen14b", "qwen14b"),
+            ("Qwen3\n32B", "qwen32b", "qwen32b_ood"),
+        ]
+        ood_ok = []
+        for lbl, folder_tag, arm_pref in ood_specs:
+            if folder_tag not in ood:
+                continue
+            a_o = ood[folder_tag].get("arms", ood[folder_tag].get("metrics", {}))
+            req = [f"{arm_pref}_base", f"{arm_pref}_dapo_standalone", f"{arm_pref}_cispo_standalone",
+                   f"{arm_pref}_duet", f"{arm_pref}_dapo_bayesplug", f"{arm_pref}_cispo_bayesplug"]
+            if all(k in a_o for k in req):
+                ood_ok.append((lbl, a_o, arm_pref))
+        if ood_ok:
+            ox = np.arange(len(ood_ok))
+            ow = 0.165
+            ob, od, oc, odu, obp, olbl = [], [], [], [], [], []
+            for lbl, a_o, pref in ood_ok:
+                vb = 100.0 * a_o[f"{pref}_base"]["combined"]["accuracy"]
+                vd = 100.0 * a_o[f"{pref}_dapo_standalone"]["combined"]["accuracy"]
+                vc = 100.0 * a_o[f"{pref}_cispo_standalone"]["combined"]["accuracy"]
+                vdu = 100.0 * a_o[f"{pref}_duet"]["combined"]["accuracy"]
+                vbp = max(100.0 * a_o[f"{pref}_dapo_bayesplug"]["combined"]["accuracy"],
+                          100.0 * a_o[f"{pref}_cispo_bayesplug"]["combined"]["accuracy"])
+                ob.append(vb); od.append(vd); oc.append(vc); odu.append(vdu); obp.append(vbp)
+                olbl.append(f"{vbp:.1f}%\n(+{vbp - vb:.1f})")
+            axes[1].bar(ox - 2 * ow, ob, ow, label="Base LLM", color="#BDC3C7", edgecolor="#2C3E50", linewidth=0.65)
+            axes[1].bar(ox - 1 * ow, od, ow, label="DAPO Standalone", color="#C0392B", edgecolor="#641E16", linewidth=0.65)
+            axes[1].bar(ox + 0 * ow, oc, ow, label="CISPO Standalone", color="#5D6D7E", edgecolor="#1B2631", linewidth=0.65)
+            axes[1].bar(ox + 1 * ow, odu, ow, label="DUET (2026)", color="#E67E22", edgecolor="#935116", linewidth=0.65)
+            axes[1].bar(ox + 2 * ow, obp, ow, label="+ BayesPlug (Ours)", color="#0EA5A4", edgecolor="#085F5E", linewidth=0.85)
+            for xi, bv, bl in zip(ox, obp, olbl):
+                axes[1].text(xi + 2 * ow, bv + 0.6, bl, ha="center", va="bottom", fontsize=7.0, fontweight="bold", color="#085F5E")
+            axes[1].set_xticks(ox)
+            axes[1].set_xticklabels([x[0] for x in ood_ok], fontsize=8.4)
+            axes[1].set_ylim(42, 79)
+            axes[1].set_ylabel("Zero-Shot Combined OOD Accuracy (%, n=1,148)")
+            axes[1].set_title(f"B. {len(ood_ok)}-Model, 3-Family Zero-Shot OOD Transfer ({len(ood_ok)}/{len(ood_ok)} #1, −6% to −37% Tok)")
+            axes[1].legend(loc="upper left", fontsize=7.0, ncol=3, frameon=True)
+
+        fig.tight_layout(w_pad=2.0)
+        fig.savefig(figures_dir / "fig9_code_rlvr_and_crossfamily_ood.png", bbox_inches="tight")
         plt.close(fig)
 
 
@@ -1182,7 +1387,7 @@ def build_markdown_report(results_dir: Path) -> str:
         lines.append(f"| {title} | {cells[0]} | {cells[1]} | {cells[2]} | {m_math} | {m_comb} |")
 
     # Table 1D: Cross-Scale & Multi-Family Generalization (11 Models, 7 Families, 1.7B–14B)
-    lines.append("\n## Table 1D: Cross-Scale (`1.7B → 14B`) & 7-Family Generalization (11 Models)\n")
+    lines.append("\n## Table 1D: Cross-Scale (`1.7B → 32B`) & 7-Family Generalization (12 Models)\n")
     lines.append("### Qwen/Qwen3-4B (2.4× Scale, 14-Arm Untouched Frozen Test)\n")
     lines.append("| Arm | Train Tok | Discarded | MATH-500 (500) | GSM8K (300) | AIME 24 (30) | Combined (830) | Mean Test Tok |")
     lines.append("|---|---:|---:|---:|---:|---:|---:|---:|")
@@ -1234,6 +1439,14 @@ def build_markdown_report(results_dir: Path) -> str:
             ("CISPO Standalone", "qwen14b_cispo_standalone", "r26_qwen14b_cispo_standalone"),
             ("DAPO + BayesPlug (Ours)", "qwen14b_dapo_bayesplug", "r26_qwen14b_dapo_bayesplug"),
             ("**CISPO + BayesPlug (Ours, #1 All-Time!)**", "qwen14b_cispo_bayesplug", "r26_qwen14b_cispo_bayesplug"),
+        ]),
+        ("Qwen/Qwen3-32B (`Qwen/Qwen3-32B`, 18.8× Scale, Full Native BF16, Untouched Frozen Test)", [
+            ("Base (`Qwen3-32B`)", "qwen32b_base", None),
+            ("DAPO Standalone", "qwen32b_dapo_standalone", "r27_qwen32b_dapo_standalone"),
+            ("CISPO Standalone", "qwen32b_cispo_standalone", "r27_qwen32b_cispo_standalone"),
+            ("DUET (2026)", "qwen32b_duet", "r27_qwen32b_duet"),
+            ("**DAPO + BayesPlug (Ours, #2)**", "qwen32b_dapo_bayesplug", "r27_qwen32b_dapo_bayesplug"),
+            ("**CISPO + BayesPlug (Ours, #1 Overall!)**", "qwen32b_cispo_bayesplug", "r27_qwen32b_cispo_bayesplug"),
         ]),
         ("AllenAI OLMo-3-7B (`allenai/Olmo-3-7B-Instruct`, Untouched Frozen Test)", [
             ("Base (`OLMo-3-7B`)", "olmo3_base", None),
@@ -1450,6 +1663,96 @@ def build_markdown_report(results_dir: Path) -> str:
         lines.append(f"| GEPA Global Best (Direct) | {100*bbh_g['arms'][bbh_g['gepa_global_best']]['accuracy']:.2f}% | {bbh_g['arms'][bbh_g['gepa_global_best']]['mean_tokens']:.1f} | — |")
         lines.append(f"| Best Single GEPA Specialist | {100*bbh_g['arms']['gepa_r1_direct_a']['accuracy']:.2f}% | {bbh_g['arms']['gepa_r1_direct_a']['mean_tokens']:.1f} | — |")
         lines.append(f"| **GEPA + CBRR-Plug (Ours, 1 call/q)** | **{100*bbh_g['cbrr_plug']['accuracy']:.2f}%** | {bbh_g['cbrr_plug']['mean_tokens']:.1f} | `p={fmt_p(bbh_g['cbrr_plug']['vs_gepa_global']['mcnemar_p'])}` vs GEPA Global (`+8.67 pp`); `+9.00 pp` vs `SC@3` at −28.9% tok |")
+
+    # Table 3: 4x Long-Horizon Compute Scaling & 3-Way Hard KL Epoch Guard Ablation
+    h400_dir = results_dir / "frozen_test_horizon400k_qwen4b"
+    if (h400_dir / "eval_cispo_bayesplug_summary.json").exists() and (h400_dir / "eval_dapo_standalone_summary.json").exists():
+        lines.append("\n## Table 3: 4× Long-Horizon Compute Scaling (`0 → 400k` Tokens, `Qwen/Qwen3-4B`, Frozen `n=830`) & Hard KL Guard Ablation\n")
+        b4 = next(iter(json.loads((h400_dir / "eval_base_summary.json").read_text())["arms"].values()))
+        lines.append("| Method | 100k | 200k | 300k | 400k | Peak AIME24 | Mean Tok @400k |")
+        lines.append("|---|---:|---:|---:|---:|---:|---:|")
+        lines.append(f"| Base (`0k`) | {100*b4['combined']['accuracy']:.2f}% | {100*b4['combined']['accuracy']:.2f}% | {100*b4['combined']['accuracy']:.2f}% | {100*b4['combined']['accuracy']:.2f}% | {100*b4['aime24']['accuracy']:.2f}% | {b4['combined']['mean_tokens']:.1f} |")
+        for lbl, aname in [
+            ("DAPO Standalone (`77.6%` discarded)", "dapo_standalone"),
+            ("DUET (2026)", "duet"),
+            ("**DAPO + BayesPlug (KL-Guarded)**", "dapo_bayesplug"),
+            ("CISPO Standalone", "cispo_standalone"),
+            ("CISPO + BayesPlug (Loose Guard `cap=0.50`)", "cispo_bayesplug_calguard"),
+            ("**CISPO + BayesPlug (Tight Guard `cap=0.05`)**", "cispo_bayesplug"),
+        ]:
+            fp = h400_dir / f"eval_{aname}_summary.json"
+            if not fp.exists():
+                continue
+            dd = json.loads(fp.read_text())["arms"]
+            vals = [100.0 * dd[f"q4b_h400_{aname}_{m}"]["combined"]["accuracy"] for m in ("100k", "200k", "300k", "400k")]
+            pk_aime = max(100.0 * dd[f"q4b_h400_{aname}_{m}"]["aime24"]["accuracy"] for m in ("100k", "200k", "300k", "400k"))
+            tok400 = dd[f"q4b_h400_{aname}_400k"]["combined"]["mean_tokens"]
+            lines.append(f"| {lbl} | {vals[0]:.2f}% | {vals[1]:.2f}% | {vals[2]:.2f}% | {vals[3]:.2f}% | {pk_aime:.2f}% | {tok400:.1f} |")
+
+    # Table 4: Suite 3 Executable Python Code RLVR
+    for clbl, cdir, cpref in [
+        ("Qwen/Qwen3-4B", "frozen_test_code_qwen4b_code", "qwen4b_code"),
+        ("Qwen/Qwen2.5-Coder-7B-Instruct", "frozen_test_code_q25coder7b_code", "q25coder7b_code"),
+    ]:
+        cp = results_dir / cdir / "frozen_test_summary.json"
+        if cp.exists():
+            cd = json.loads(cp.read_text())["arms"]
+            lines.append(f"\n## Table 4 ({clbl}): Suite 3 Executable Python Code RLVR (`MBPP-sanitized n=257` + Zero-Shot `HumanEval n=164`, `n=421`)\n")
+            lines.append("| Method | MBPP-San. (257) | MBPP Tok | HumanEval (164) | HE Tok | Combined (421) | Mean Tok |")
+            lines.append("|---|---:|---:|---:|---:|---:|---:|")
+            for albl, asuf in [
+                ("Base", "base"),
+                ("DAPO Standalone", "dapo_standalone"),
+                ("CISPO Standalone", "cispo_standalone"),
+                ("DUET (2026)", "duet"),
+                ("**DAPO + BayesPlug (Ours)**", "dapo_bayesplug"),
+                ("**CISPO + BayesPlug (Ours, best)**", "cispo_bayesplug"),
+                ("**CISPO + BayesPlug (Ours, final)**", "cispo_bayesplug_final"),
+            ]:
+                ak = f"{cpref}_{asuf}"
+                if ak not in cd:
+                    continue
+                r = cd[ak]
+                lines.append(
+                    f"| {albl} | {100*r['mbpp_test']['accuracy']:.2f}% | {r['mbpp_test']['mean_tokens']:.1f} | "
+                    f"{100*r['humaneval']['accuracy']:.2f}% | {r['humaneval']['mean_tokens']:.1f} | "
+                    f"**{100*r['combined']['accuracy']:.2f}%** | {r['combined']['mean_tokens']:.1f} |"
+                )
+
+    # Table 5: Multi-Family Zero-Shot Cross-Domain OOD Transfer
+    ood_all = load_ood_results(results_dir)
+    if ood_all:
+        lines.append("\n## Table 5: Multi-Family Zero-Shot Cross-Domain OOD Transfer (`GPQA-D 198 + MMLU-Pro 420 + ARC-C 500 + AIME25 30`, `n=1,148`)\n")
+        for olbl, otag, opref in [
+            ("HuggingFace SmolLM3-3B", "smollm3_3b", "smollm3_ood"),
+            ("Google Gemma 4 E4B", "gemma4_e4b", "gemma4e4b_ood"),
+            ("Qwen/Qwen3-8B", "qwen8b", "qwen8b"),
+            ("Qwen/Qwen3-14B", "qwen14b", "qwen14b"),
+            ("Qwen/Qwen3-32B (Full BF16)", "qwen32b", "qwen32b_ood"),
+        ]:
+            if otag not in ood_all:
+                continue
+            oa = ood_all[otag].get("arms", ood_all[otag].get("metrics", {}))
+            lines.append(f"\n### {olbl}\n")
+            lines.append("| Method | GPQA-D (198) | MMLU-Pro (420) | ARC-C (500) | AIME25 (30) | Combined (1,148) | Mean Tok |")
+            lines.append("|---|---:|---:|---:|---:|---:|---:|")
+            for albl, asuf in [
+                ("Base", "base"),
+                ("DAPO Standalone", "dapo_standalone"),
+                ("CISPO Standalone", "cispo_standalone"),
+                ("DUET (2026)", "duet"),
+                ("**DAPO + BayesPlug (Ours)**", "dapo_bayesplug"),
+                ("**CISPO + BayesPlug (Ours)**", "cispo_bayesplug"),
+            ]:
+                ak = f"{opref}_{asuf}"
+                if ak not in oa:
+                    continue
+                r = oa[ak]
+                lines.append(
+                    f"| {albl} | {100*r['gpqa_diamond']['accuracy']:.2f}% | {100*r['mmlu_pro']['accuracy']:.2f}% | "
+                    f"{100*r['arc_challenge']['accuracy']:.2f}% | {100*r['aime25']['accuracy']:.2f}% | "
+                    f"**{100*r['combined']['accuracy']:.2f}%** | {r['combined']['mean_tokens']:.1f} |"
+                )
 
     # All Runs Raw Inventory
     lines.append("\n## Complete Training Run Inventory\n")

@@ -1,0 +1,43 @@
+{
+  "model": "google/gemma-4-E4B-it",
+  "suite": "ood",
+  "arms": {
+    "gemma4e4b_ood_duet": {
+      "gpqa_diamond": {
+        "n": 198,
+        "correct": 11,
+        "accuracy": 0.05555555555555555,
+        "mean_tokens": 506.74242424242425,
+        "wall_seconds": 520.9209324850017
+      },
+      "mmlu_pro": {
+        "n": 420,
+        "correct": 169,
+        "accuracy": 0.4023809523809524,
+        "mean_tokens": 459.5261904761905,
+        "wall_seconds": 1046.9159223629977
+      },
+      "arc_challenge": {
+        "n": 500,
+        "correct": 434,
+        "accuracy": 0.868,
+        "mean_tokens": 292.382,
+        "wall_seconds": 901.5728905799988
+      },
+      "aime25": {
+        "n": 30,
+        "correct": 7,
+        "accuracy": 0.23333333333333334,
+        "mean_tokens": 1943.3333333333333,
+        "wall_seconds": 467.3731679689954
+      },
+      "combined": {
+        "n": 1148,
+        "correct": 621,
+        "accuracy": 0.5409407665505227,
+        "mean_tokens": 433.647212543554
+      }
+    }
+  },
+  "paired_stats": {}
+}

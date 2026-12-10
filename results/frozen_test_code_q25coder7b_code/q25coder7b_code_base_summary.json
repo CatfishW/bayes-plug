@@ -1,0 +1,29 @@
+{
+  "model": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "suite": "code",
+  "arms": {
+    "q25coder7b_code_base": {
+      "mbpp_test": {
+        "n": 257,
+        "correct": 212,
+        "accuracy": 0.8249027237354085,
+        "mean_tokens": 100.15953307392996,
+        "wall_seconds": 122.84146643300119
+      },
+      "humaneval": {
+        "n": 164,
+        "correct": 138,
+        "accuracy": 0.8414634146341463,
+        "mean_tokens": 108.5548780487805,
+        "wall_seconds": 69.5321305940015
+      },
+      "combined": {
+        "n": 421,
+        "correct": 350,
+        "accuracy": 0.831353919239905,
+        "mean_tokens": 103.42992874109264
+      }
+    }
+  },
+  "paired_stats": {}
+}

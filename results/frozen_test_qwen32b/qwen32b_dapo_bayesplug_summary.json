@@ -1,0 +1,36 @@
+{
+  "model": "Qwen/Qwen3-32B",
+  "suite": "math",
+  "arms": {
+    "qwen32b_dapo_bayesplug": {
+      "math500": {
+        "n": 500,
+        "correct": 303,
+        "accuracy": 0.606,
+        "mean_tokens": 358.182,
+        "wall_seconds": 728.3988856010001
+      },
+      "gsm8k": {
+        "n": 300,
+        "correct": 281,
+        "accuracy": 0.9366666666666666,
+        "mean_tokens": 152.53666666666666,
+        "wall_seconds": 255.18704563199935
+      },
+      "aime24": {
+        "n": 30,
+        "correct": 1,
+        "accuracy": 0.03333333333333333,
+        "mean_tokens": 507.8,
+        "wall_seconds": 67.6814569979997
+      },
+      "combined": {
+        "n": 830,
+        "correct": 585,
+        "accuracy": 0.7048192771084337,
+        "mean_tokens": 289.26024096385544
+      }
+    }
+  },
+  "paired_stats": {}
+}

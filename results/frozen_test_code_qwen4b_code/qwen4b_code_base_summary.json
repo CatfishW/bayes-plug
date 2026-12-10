@@ -1,0 +1,29 @@
+{
+  "model": "Qwen/Qwen3-4B",
+  "suite": "code",
+  "arms": {
+    "qwen4b_code_base": {
+      "mbpp_test": {
+        "n": 257,
+        "correct": 175,
+        "accuracy": 0.6809338521400778,
+        "mean_tokens": 78.21789883268482,
+        "wall_seconds": 139.03845055800002
+      },
+      "humaneval": {
+        "n": 164,
+        "correct": 131,
+        "accuracy": 0.7987804878048781,
+        "mean_tokens": 155.859756097561,
+        "wall_seconds": 92.10319087900007
+      },
+      "combined": {
+        "n": 421,
+        "correct": 306,
+        "accuracy": 0.7268408551068883,
+        "mean_tokens": 108.46318289786224
+      }
+    }
+  },
+  "paired_stats": {}
+}

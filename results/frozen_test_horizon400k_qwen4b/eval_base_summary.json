@@ -1,0 +1,36 @@
+{
+  "model": "Qwen/Qwen3-4B",
+  "suite": "math",
+  "arms": {
+    "q4b_h500_base": {
+      "math500": {
+        "n": 500,
+        "correct": 263,
+        "accuracy": 0.526,
+        "mean_tokens": 390.236,
+        "wall_seconds": 385.207693604
+      },
+      "gsm8k": {
+        "n": 300,
+        "correct": 283,
+        "accuracy": 0.9433333333333334,
+        "mean_tokens": 221.05666666666667,
+        "wall_seconds": 196.85878998599992
+      },
+      "aime24": {
+        "n": 30,
+        "correct": 1,
+        "accuracy": 0.03333333333333333,
+        "mean_tokens": 510.53333333333336,
+        "wall_seconds": 34.87317753599996
+      },
+      "combined": {
+        "n": 830,
+        "correct": 547,
+        "accuracy": 0.6590361445783133,
+        "mean_tokens": 333.4349397590361
+      }
+    }
+  },
+  "paired_stats": {}
+}
