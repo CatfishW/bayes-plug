@@ -1356,6 +1356,23 @@ def run_experiment(args: argparse.Namespace) -> dict[str, Any]:
                     ep_loss += float(mb_loss.item())
                     kl_vals.append(mb_kl)
 
+                step_ep_kl = float(np.mean(kl_vals[-len(micro_packs):])) if micro_packs and kl_vals else 0.0
+                kl_abort_thresh = max(0.05, 20.0 * bp_cfg.kl_target) if bp_cfg.kl_target > 0.0 else 0.0
+                if (
+                    args.preset in ("bayes_plug", "duet_bayesplug")
+                    and kl_abort_thresh > 0.0
+                    and step_ep_kl > kl_abort_thresh
+                ):
+                    # Hard KL epoch guard: abort catastrophic off-policy step before it corrupts policy manifold
+                    optimizer.zero_grad(set_to_none=True)
+                    kl_gain = max(0.15, kl_gain * 0.5)
+                    print(
+                        f"  [KL-Guard @step {step} ep {ppo_ep}] Aborted step (kl={step_ep_kl:.4f} > {kl_abort_thresh:.4f}), "
+                        f"new kl_gain={kl_gain:.3f}",
+                        flush=True,
+                    )
+                    break
+
                 gn = torch.nn.utils.clip_grad_norm_(
                     [p for p in model.parameters() if p.requires_grad],
                     args.max_grad_norm,
@@ -1372,7 +1389,7 @@ def run_experiment(args: argparse.Namespace) -> dict[str, Any]:
             if last_kl < 0.5 * bp_cfg.kl_target:
                 kl_gain = min(bp_cfg.kl_gain_max, kl_gain * 1.25)
             elif last_kl > 2.0 * bp_cfg.kl_target:
-                kl_gain = max(bp_cfg.kl_gain_min, kl_gain * 0.65)
+                kl_gain = max(0.15, kl_gain * 0.65)
 
         # ------------------------------------------------------------------
         # STAGE D: Update Posterior Tracker, Dual Controller, and VFC AFTER Step!
