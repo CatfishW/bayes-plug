@@ -1280,6 +1280,7 @@ def run_experiment(args: argparse.Namespace) -> dict[str, Any]:
                 optimizer.zero_grad(set_to_none=True)
                 ep_loss = 0.0
                 ent_acc = []
+                ep_kl_vals: list[float] = []
                 for start in range(0, len(informative), args.train_microbatch):
                     mb = informative[start : start + args.train_microbatch]
                     pack = _pad_rollout_microbatch(mb, pad_id, device)
@@ -1355,8 +1356,9 @@ def run_experiment(args: argparse.Namespace) -> dict[str, Any]:
                     mb_loss.backward()
                     ep_loss += float(mb_loss.item())
                     kl_vals.append(mb_kl)
+                    ep_kl_vals.append(mb_kl)
 
-                step_ep_kl = float(np.mean(kl_vals[-len(micro_packs):])) if micro_packs and kl_vals else 0.0
+                step_ep_kl = float(np.mean(ep_kl_vals)) if ep_kl_vals else 0.0
                 kl_abort_thresh = max(0.05, 20.0 * bp_cfg.kl_target) if bp_cfg.kl_target > 0.0 else 0.0
                 if (
                     args.preset in ("bayes_plug", "duet_bayesplug")
