@@ -6,7 +6,7 @@ import argparse
 import json
 from pathlib import Path
 import sys
-from typing import Any
+from typing import Any, NamedTuple
 
 import numpy as np
 
@@ -59,6 +59,69 @@ def load_ood_results(results_dir: Path) -> dict[str, dict[str, Any]]:
         ood[tag] = json.loads(f_path.read_text(encoding="utf-8"))
         ood[tag]["_dir"] = str(f_path.parent)
     return ood
+
+
+# The main comparison uses default-rate runs. Llama's lower-LR ablation
+# and the extra Qwen seeds are reported separately, not as additional models.
+MATH_MODELS = [
+    ("Qwen3\n1.7B", ""), ("Qwen3\n4B", "qwen4b"), ("Qwen3\n8B", "qwen8b"),
+    ("Qwen3\n14B", "qwen14b"), ("Qwen3\n32B", "qwen32b"), ("Qwen2.5\n3B", "qwen25_3b"),
+    ("Gemma4\nE2B", "gemma4"), ("Gemma4\nE4B", "gemma4_e4b"),
+    ("Phi-4\n3.8B", "phi4"), ("Llama3.2\n3B", "llama32"),
+    ("OLMo-3\n7B", "olmo3"), ("SmolLM3\n3B", "smollm3"),
+]
+
+
+class CombinedScores(NamedTuple):
+    """Combined accuracies in percent for one model. Gemma E2B has no CISPO run."""
+    base: float
+    dapo: float
+    cispo: float
+    duet: float
+    dapo_bp: float
+    cispo_bp: float
+
+    @property
+    def pairs(self) -> list[tuple[float, float]]:
+        return [(bp, host) for bp, host in ((self.dapo_bp, self.dapo), (self.cispo_bp, self.cispo))
+                if np.isfinite(bp) and np.isfinite(host)]
+
+    @property
+    def best_pair(self) -> tuple[float, float]:
+        # Break a tie in combined accuracy by the larger paired gain.
+        return max(self.pairs, key=lambda pair: (pair[0], pair[0] - pair[1]))
+
+    @property
+    def rlvr_lead(self) -> bool:
+        return self.best_pair[0] > max(self.duet, *(host for _, host in self.pairs))
+
+    @property
+    def overall_lead(self) -> bool:
+        return self.rlvr_lead and self.best_pair[0] > self.base
+
+
+def math_comparisons(arms: dict[str, dict[str, Any]]) -> dict[str, CombinedScores]:
+    rows = {}
+    for label, prefix in MATH_MODELS:
+        stem = f"{prefix}_" if prefix else ""
+        suffixes = ["base", "dapo_standalone", "cispo_standalone", "duet" if prefix else "duet_neurips26",
+                    "dapo_bayesplug", "cispo_bayesplug"]
+        keys = [None if prefix == "gemma4" and name.startswith("cispo") else stem + name for name in suffixes]
+        if all(key in arms for key in keys if key is not None):
+            rows[label] = CombinedScores(*(100 * arms[key]["combined"]["accuracy"] if key else np.nan
+                                           for key in keys))
+    return rows
+
+
+def rank_summary(rows: list[CombinedScores]) -> str:
+    """Count strict wins and keep separate denominators for models and host pairs."""
+    pairs = [bp > host for row in rows for bp, host in row.pairs]
+    better = sum(any(bp > host for bp, host in row.pairs) for row in rows)
+    trained = sum(row.rlvr_lead for row in rows)
+    overall = sum(row.overall_lead for row in rows)
+    return (f"{sum(pairs)}/{len(pairs)} host pairs improved across {better}/{len(rows)} models. "
+            f"The best BayesPlug arm ranked first on {trained}/{len(rows)} among RLVR methods "
+            f"and {overall}/{len(rows)} including base models.")
 
 
 def get_combined_preds(preds: dict[tuple[str, str], list[bool]], arm: str) -> list[bool] | None:
@@ -581,7 +644,7 @@ def generate_figures(results_dir: Path, figures_dir: Path) -> None:
         ("Phi-4-mini: DUET (77.8% dead)", "r20_phi4_duet", "zero_grad"),
         ("Gemma 4 E4B: DAPO (rejected)", "r23_gemma4_e4b_dapo_standalone", "discarded"),
         ("Qwen3-14B: DAPO (rejected)", "r26_qwen14b_dapo_standalone", "discarded"),
-        ("BayesPlug (All 5 Hosts & 11 Models)", "r8_dapo_bayesplug_v8", "bayesplug"),
+        ("Qwen3-1.7B: DAPO + BayesPlug", "r8_dapo_bayesplug_v8", "zero_grad"),
     ]
     w_labels, w_zero, w_disc, w_active = [], [], [], []
     for lbl, rkey, mode in waste_specs:
@@ -593,41 +656,37 @@ def generate_figures(results_dir: Path, figures_dir: Path) -> None:
             disc_p = 100.0 * s["cum_discarded_tokens"] / max(1, s["cum_gen_tokens"])
             zg_p = 0.0
             act_p = 100.0 - disc_p
-        elif mode == "zero_grad":
+        else:
             disc_p = 0.0
             act_p = 100.0 * float(np.mean([m["nonzero_adv_frac"] for m in ms])) if ms else 0.0
             zg_p = 100.0 - act_p
-        else:
-            disc_p = 0.0
-            zg_p = 0.0
-            act_p = 100.0 * float(np.mean([m["nonzero_adv_frac"] for m in ms])) if ms else 100.0
         w_labels.append(lbl)
         w_zero.append(zg_p)
         w_disc.append(disc_p)
         w_active.append(act_p)
 
     wy = np.arange(len(w_labels))[::-1]
-    axes[0].barh(wy, w_active, color="#0EA5A4", edgecolor="#085F5E", linewidth=0.7, height=0.66, label="Active Non-Zero Gradient (%)")
-    axes[0].barh(wy, w_zero, left=w_active, color="#C0392B", edgecolor="#641E16", linewidth=0.7, height=0.66, label="Zero-Gradient Dead Rollouts (%)")
+    axes[0].barh(wy, w_active, color="#0EA5A4", edgecolor="#085F5E", linewidth=0.7, height=0.66, label="Active (%)")
+    axes[0].barh(wy, w_zero, left=w_active, color="#C0392B", edgecolor="#641E16", linewidth=0.7, height=0.66, label="Zero-advantage rollouts (%)")
     left2 = [a + z for a, z in zip(w_active, w_zero)]
-    axes[0].barh(wy, w_disc, left=left2, color="#E67E22", edgecolor="#935116", linewidth=0.7, height=0.66, label="Discarded Rejection Tokens (%)")
-    for y_i, a_v, z_v, d_v, lbl in zip(wy, w_active, w_zero, w_disc, w_labels):
-        if "BayesPlug" in lbl:
-            axes[0].text(50.0, y_i, "100.0% Active  (0% Waste, 0 Dead Steps)", ha="center", va="center",
+    axes[0].barh(wy, w_disc, left=left2, color="#E67E22", edgecolor="#935116", linewidth=0.7, height=0.66, label="Discarded tokens (%)")
+    for y_i, a_v, z_v, d_v in zip(wy, w_active, w_zero, w_disc):
+        if a_v > 90:
+            axes[0].text(a_v / 2, y_i, f"{a_v:.1f}% nonzero advantage", ha="center", va="center",
                          fontsize=8.1, fontweight="bold", color="#FFFFFF")
         else:
             waste_tot = z_v + d_v
-            tag = f"{waste_tot:.1f}% discarded" if d_v > 0 else f"{waste_tot:.1f}% zero-grad"
+            tag = f"{waste_tot:.1f}% discarded" if d_v > 0 else f"{waste_tot:.1f}% zero advantage"
             axes[0].text(a_v + waste_tot / 2.0, y_i, tag, ha="center", va="center",
                          fontsize=7.7, fontweight="bold", color="#FFFFFF")
     axes[0].set_yticks(wy)
     axes[0].set_yticklabels(w_labels, fontsize=8.3)
     axes[0].set_xlim(0, 100)
-    axes[0].set_xlabel("Share of Generated Training Compute (%)")
-    axes[0].set_title("A. Empirical Diagnostic: 75–97% Wasted RLVR Compute")
+    axes[0].set_xlabel("Share of rollouts or tokens (%)")
+    axes[0].set_title("A. Zero advantages and rejected tokens in selected runs")
     axes[0].legend(loc="lower left", bbox_to_anchor=(0.0, -0.25), ncol=2, fontsize=7.8, frameon=True)
 
-    # Panel B: Untouched Frozen-Test Accuracy Gains Across All 7 Model Families & 1.7B–14B Scales
+    # Panel B: Selected frozen-test accuracy gains
     gain_items = []
     if "gemma4_e4b_cispo_bayesplug" in arms and "gemma4_e4b_base" in arms:
         gain_items.append((
@@ -719,66 +778,43 @@ def generate_figures(results_dir: Path, figures_dir: Path) -> None:
     axes[1].set_yticklabels([it[0] for it in gain_items], fontsize=7.4)
     axes[1].set_xlim(0, 38.5)
     axes[1].set_xlabel("Untouched Frozen Test Accuracy Gain (percentage points)")
-    axes[1].set_title("B. Significant Frozen-Test Gains Across 7 Families (1.7B–14B)")
+    axes[1].set_title("B. Selected gains on held-out benchmarks")
 
     fig.tight_layout(w_pad=2.2)
     fig.savefig(figures_dir / "fig_motivation_waste.png", bbox_inches="tight")
     plt.close(fig)
 
     # ------------------------------------------------------------------
-    # Figure 7: 11-Model 7-Family Generalization & 1.7B–14B Scaling Law
-    # ------------------------------------------------------------------
-    fam_specs = [
-        ("Qwen3\n1.7B", "base", "dapo_standalone", "cispo_standalone", "duet_neurips26", "dapo_bayesplug", "cispo_bayesplug"),
-        ("Qwen3\n4B", "qwen4b_base", "qwen4b_dapo_standalone", "qwen4b_cispo_standalone", "qwen4b_duet", "qwen4b_dapo_bayesplug", "qwen4b_cispo_bayesplug"),
-        ("Qwen3\n8B", "qwen8b_base", "qwen8b_dapo_standalone", "qwen8b_cispo_standalone", "qwen8b_duet", "qwen8b_dapo_bayesplug", "qwen8b_cispo_bayesplug"),
-        ("Qwen3\n14B", "qwen14b_base", "qwen14b_dapo_standalone", "qwen14b_cispo_standalone", "qwen14b_duet", "qwen14b_dapo_bayesplug", "qwen14b_cispo_bayesplug"),
-        ("Qwen3\n32B", "qwen32b_base", "qwen32b_dapo_standalone", "qwen32b_cispo_standalone", "qwen32b_duet", "qwen32b_dapo_bayesplug", "qwen32b_cispo_bayesplug"),
-        ("Qwen2.5\n3B", "qwen25_3b_base", "qwen25_3b_dapo_standalone", "qwen25_3b_cispo_standalone", "qwen25_3b_duet", "qwen25_3b_dapo_bayesplug", "qwen25_3b_cispo_bayesplug"),
-        ("Gemma4\nE2B", "gemma4_base", "gemma4_dapo_standalone", None, "gemma4_duet", "gemma4_dapo_bayesplug", None),
-        ("Gemma4\nE4B", "gemma4_e4b_base", "gemma4_e4b_dapo_standalone", "gemma4_e4b_cispo_standalone", "gemma4_e4b_duet", "gemma4_e4b_dapo_bayesplug", "gemma4_e4b_cispo_bayesplug"),
-        ("Phi-4\n3.8B", "phi4_base", "phi4_dapo_standalone", "phi4_cispo_standalone", "phi4_duet", "phi4_dapo_bayesplug", "phi4_cispo_bayesplug"),
-        ("Llama3.2\n3B", "llama32_base", "llama32_dapo_standalone", "llama32_cispo_standalone", "llama32_duet", "llama32_dapo_bayesplug", "llama32_cispo_bp_lr2e5" if "llama32_cispo_bp_lr2e5" in arms else "llama32_cispo_bayesplug"),
-        ("OLMo-3\n7B", "olmo3_base", "olmo3_dapo_standalone", "olmo3_cispo_standalone", "olmo3_duet", "olmo3_dapo_bayesplug", "olmo3_cispo_bayesplug"),
-        ("SmolLM3\n3B", "smollm3_base", "smollm3_dapo_standalone", "smollm3_cispo_standalone", "smollm3_duet", "smollm3_dapo_bayesplug", "smollm3_cispo_bayesplug"),
-    ]
-    fam_present = [f for f in fam_specs if f[1] in arms and f[5] in arms]
-    if len(fam_present) >= 4:
+    # Cross-family generalization and Qwen3 scaling
+    families = math_comparisons(arms)
+    if len(families) >= 4:
         fig, axes = plt.subplots(1, 2, figsize=(14.4, 5.0), gridspec_kw={"width_ratios": [1.85, 1.0]})
-        fx = np.arange(len(fam_present))
+        rows = list(families.values())
+        fx = np.arange(len(rows))
         fw = 0.165
-        # Clean 5-bar grouping: Base, DAPO, CISPO, DUET, Best BayesPlug (Ours)
-        base_vals, dapo_vals, cispo_vals, duet_vals, bp_vals, bp_dh_vals = [], [], [], [], [], []
-        for fspec in fam_present:
-            base_vals.append(100.0 * arms[fspec[1]]["combined"]["accuracy"])
-            dapo_vals.append(100.0 * arms[fspec[2]]["combined"]["accuracy"] if fspec[2] and fspec[2] in arms else np.nan)
-            cispo_vals.append(100.0 * arms[fspec[3]]["combined"]["accuracy"] if fspec[3] and fspec[3] in arms else np.nan)
-            duet_vals.append(100.0 * arms[fspec[4]]["combined"]["accuracy"] if fspec[4] and fspec[4] in arms else np.nan)
-            cands = []
-            for tidx, host_idx in [(5, 2), (6, 3)]:
-                ak, hk = fspec[tidx], fspec[host_idx]
-                if ak and ak in arms and hk and hk in arms:
-                    v_bp = 100.0 * arms[ak]["combined"]["accuracy"]
-                    v_h = 100.0 * arms[hk]["combined"]["accuracy"]
-                    cands.append((v_bp, v_bp - v_h))
-            best_v, best_dh = max(cands, key=lambda t: (round(t[0], 3), t[1]))
-            bp_vals.append(best_v)
-            bp_dh_vals.append(best_dh)
+        base_vals = [row.base for row in rows]
+        dapo_vals = [row.dapo for row in rows]
+        cispo_vals = [row.cispo for row in rows]
+        duet_vals = [row.duet for row in rows]
+        bp_vals = [row.best_pair[0] for row in rows]
+        bp_dh_vals = [bp - host for bp, host in (row.best_pair for row in rows)]
 
         axes[0].bar(fx - 2 * fw, base_vals, fw, label="Base LLM", color="#BDC3C7", edgecolor="#2C3E50", linewidth=0.65)
         axes[0].bar(fx - 1 * fw, dapo_vals, fw, label="DAPO Standalone", color="#C0392B", edgecolor="#641E16", linewidth=0.65)
         axes[0].bar(fx + 0 * fw, cispo_vals, fw, label="CISPO Standalone", color="#5D6D7E", edgecolor="#1B2631", linewidth=0.65)
         axes[0].bar(fx + 1 * fw, duet_vals, fw, label="DUET (2026)", color="#E67E22", edgecolor="#935116", linewidth=0.65)
-        axes[0].bar(fx + 2 * fw, bp_vals, fw, label="+ BayesPlug (Ours)", color="#0EA5A4", edgecolor="#085F5E", linewidth=0.8)
+        axes[0].bar(fx + 2 * fw, bp_vals, fw, label="Best BayesPlug arm", color="#0EA5A4", edgecolor="#085F5E", linewidth=0.8)
         for fi, (bv, dh) in enumerate(zip(bp_vals, bp_dh_vals)):
             axes[0].text(fx[fi] + 2 * fw, bv + 0.8, f"{bv:.1f}%\n({dh:+.1f})", ha="center", va="bottom",
                          fontsize=6.4, fontweight="bold", color="#085F5E")
         axes[0].set_xticks(fx)
-        axes[0].set_xticklabels([f[0] for f in fam_present], fontsize=7.2)
+        axes[0].set_xticklabels(list(families), fontsize=7.2)
         axes[0].set_ylim(30, 86)
         axes[0].set_ylabel("Untouched Frozen Combined Accuracy (%)")
-        n_m = len(fam_present)
-        axes[0].set_title(f"A. {n_m}-Model, 7-Family Generalization ({n_m}/{n_m} Beat Paired Host; {n_m-1}/{n_m} #1)")
+        trained = sum(row.rlvr_lead for row in rows)
+        overall = sum(row.overall_lead for row in rows)
+        axes[0].set_title(f"A. Math accuracy · First among RLVR methods on {trained}/{len(rows)}, "
+                          f"first overall on {overall}/{len(rows)}")
         axes[0].legend(loc="upper right", fontsize=7.2, ncol=3, frameon=True)
 
         # Panel B: 1.7B -> 4B -> 8B -> 14B -> 32B (18.8x) Scaling Law (MATH-500)
@@ -808,11 +844,13 @@ def generate_figures(results_dir: Path, figures_dir: Path) -> None:
                 off_y = 1.1 if x_i != 8.0 else 1.2
                 axes[1].text(x_i, y_bp + off_y, f"{y_bp:.1f}%\n(+{y_bp - y_b:.1f})", ha="center", va="bottom",
                              fontsize=7.1, fontweight="bold", color="#085F5E")
-            if len(sp_ok) == 5:
+            best_large = max(s_base[-1], s_dapo[-1], s_cispo[-1], s_duet[-1])
+            if len(sp_ok) == 5 and s_bp[1] > best_large:
                 axes[1].axhline(s_bp[1], color="#0EA5A4", linestyle=":", alpha=0.65, linewidth=1.2)
                 axes[1].annotate(
-                    "4B + BayesPlug (65.4%) >\n32B Baselines (55.2–57.8%)\n= 8× Effective Scale!",
-                    xy=(32.0, s_cispo[4] + 0.35),
+                    f"4B + BayesPlug   {s_bp[1]:.1f}%\nBest 32B baseline   "
+                    f"{best_large:.1f}%",
+                    xy=(32.0, best_large + 0.35),
                     xytext=(5.2, 45.2),
                     fontsize=7.2,
                     fontweight="bold",
@@ -830,7 +868,7 @@ def generate_figures(results_dir: Path, figures_dir: Path) -> None:
             axes[1].set_xlabel("Model Parameters (Qwen3 Family, Full BF16, log scale)")
             axes[1].set_ylabel("Untouched MATH-500 Accuracy (%)")
             ratio = xs_s[-1] / xs_s[0]
-            axes[1].set_title(f"B. {ratio:.1f}× Scaling Law ({xs_s[0]:g}B → {xs_s[-1]:g}B): Gains Persist & Amplify")
+            axes[1].set_title(f"B. Qwen3 on MATH-500 ({xs_s[0]:g}B → {xs_s[-1]:g}B, {ratio:.1f}×)")
             axes[1].legend(loc="upper left", fontsize=7.1, frameon=True)
 
         fig.tight_layout()
@@ -1026,7 +1064,7 @@ def generate_figures(results_dir: Path, figures_dir: Path) -> None:
         plt.close(fig)
 
     # ------------------------------------------------------------------
-    # Figure 10: Suite 3 Executable Python Code RLVR & Multi-Family Cross-Domain OOD Transfer
+    # Figure 10: Suite 4 Executable Python Code RLVR & Multi-Family Cross-Domain OOD Transfer
     # ------------------------------------------------------------------
     code_q4_p = results_dir / "frozen_test_code_qwen4b_code" / "frozen_test_summary.json"
     code_q7_p = results_dir / "frozen_test_code_q25coder7b_code" / "frozen_test_summary.json"
@@ -1059,7 +1097,7 @@ def generate_figures(results_dir: Path, figures_dir: Path) -> None:
         axes[0].bar(cx - 1 * cw, cd, cw, label="DAPO Standalone", color="#C0392B", edgecolor="#641E16", linewidth=0.65)
         axes[0].bar(cx + 0 * cw, cc, cw, label="CISPO Standalone", color="#5D6D7E", edgecolor="#1B2631", linewidth=0.65)
         axes[0].bar(cx + 1 * cw, cdu, cw, label="DUET (2026)", color="#E67E22", edgecolor="#935116", linewidth=0.65)
-        axes[0].bar(cx + 2 * cw, cbp, cw, label="+ BayesPlug (Ours)", color="#0EA5A4", edgecolor="#085F5E", linewidth=0.85)
+        axes[0].bar(cx + 2 * cw, cbp, cw, label="Best BayesPlug arm", color="#0EA5A4", edgecolor="#085F5E", linewidth=0.85)
         for xi, bv, bl, dv in zip(cx, cbp, cbp_lbl, cdu):
             y_txt = max(bv, dv) + 0.55 if xi == 1 else bv + 0.55
             axes[0].text(xi + 2.15 * cw, y_txt, bl, ha="center", va="bottom", fontsize=6.7, fontweight="bold", color="#085F5E")
@@ -1099,19 +1137,21 @@ def generate_figures(results_dir: Path, figures_dir: Path) -> None:
                 vbp = max(100.0 * a_o[f"{pref}_dapo_bayesplug"]["combined"]["accuracy"],
                           100.0 * a_o[f"{pref}_cispo_bayesplug"]["combined"]["accuracy"])
                 ob.append(vb); od.append(vd); oc.append(vc); odu.append(vdu); obp.append(vbp)
-                olbl.append(f"{vbp:.1f}%\n(+{vbp - vb:.1f})")
+                olbl.append(f"{vbp:.1f}%\n({vbp - vb:+.1f})")
             axes[1].bar(ox - 2 * ow, ob, ow, label="Base LLM", color="#BDC3C7", edgecolor="#2C3E50", linewidth=0.65)
             axes[1].bar(ox - 1 * ow, od, ow, label="DAPO Standalone", color="#C0392B", edgecolor="#641E16", linewidth=0.65)
             axes[1].bar(ox + 0 * ow, oc, ow, label="CISPO Standalone", color="#5D6D7E", edgecolor="#1B2631", linewidth=0.65)
             axes[1].bar(ox + 1 * ow, odu, ow, label="DUET (2026)", color="#E67E22", edgecolor="#935116", linewidth=0.65)
-            axes[1].bar(ox + 2 * ow, obp, ow, label="+ BayesPlug (Ours)", color="#0EA5A4", edgecolor="#085F5E", linewidth=0.85)
+            axes[1].bar(ox + 2 * ow, obp, ow, label="Best BayesPlug arm", color="#0EA5A4", edgecolor="#085F5E", linewidth=0.85)
             for xi, bv, bl in zip(ox, obp, olbl):
                 axes[1].text(xi + 2 * ow, bv + 0.6, bl, ha="center", va="bottom", fontsize=7.0, fontweight="bold", color="#085F5E")
             axes[1].set_xticks(ox)
             axes[1].set_xticklabels([x[0] for x in ood_ok], fontsize=8.4)
             axes[1].set_ylim(42, 79)
             axes[1].set_ylabel("Zero-Shot Combined OOD Accuracy (%, n=1,148)")
-            axes[1].set_title(f"B. {len(ood_ok)}-Model, 3-Family Zero-Shot OOD Transfer ({len(ood_ok)}/{len(ood_ok)} #1, −6% to −37% Tok)")
+            leads = sum(bp > max(base, dapo, cispo, duet)
+                        for bp, base, dapo, cispo, duet in zip(obp, ob, od, oc, odu))
+            axes[1].set_title(f"B. Zero-shot OOD accuracy · First overall on {leads}/{len(ood_ok)} models")
             axes[1].legend(loc="upper left", fontsize=7.0, ncol=3, frameon=True)
 
         fig.tight_layout(w_pad=2.0)
@@ -1321,7 +1361,7 @@ def build_markdown_report(results_dir: Path) -> str:
             f"| {title} | `{suite}` | {mc['delta_pp']:+.2f} | [{ci['ci_low_pp']:+.2f}, {ci['ci_high_pp']:+.2f}] | {fmt_p(mc['mcnemar_p'])} |"
         )
 
-    # Append Suite 4 Diverse Cross-Domain OOD Exact Paired McNemar Rows
+    # Append Suite 3 Diverse Cross-Domain OOD Exact Paired McNemar Rows
     ood = load_ood_results(results_dir)
     ood_stat_specs = [
         ("qwen8b", "Qwen3-8B OOD: DAPO + BayesPlug vs Base", "qwen8b_dapo_bayesplug", "qwen8b_base", "gpqa_diamond"),
@@ -1386,8 +1426,14 @@ def build_markdown_report(results_dir: Path) -> str:
         m_comb = f"{np.mean(combs):.2f}% ± {np.std(combs):.2f}%" if combs else "—"
         lines.append(f"| {title} | {cells[0]} | {cells[1]} | {cells[2]} | {m_math} | {m_comb} |")
 
-    # Table 1D: Cross-Scale & Multi-Family Generalization (11 Models, 7 Families, 1.7B–14B)
+    # Table 1D: Cross-Scale & Multi-Family Generalization (12 Models, 7 Families, 1.7B–32B)
     lines.append("\n## Table 1D: Cross-Scale (`1.7B → 32B`) & 7-Family Generalization (12 Models)\n")
+    comparisons = math_comparisons(arms)
+    if comparisons:
+        lines.append(rank_summary(list(comparisons.values())) + "\n")
+        lines.append("Combined accuracy compares DAPO and CISPO with and without BayesPlug, "
+                     "plus DUET and Base. Gemma 4 E2B has only a DAPO pair. "
+                     "Llama uses the default learning rate. Ties do not count as wins.\n")
     lines.append("### Qwen/Qwen3-4B (2.4× Scale, 14-Arm Untouched Frozen Test)\n")
     lines.append("| Arm | Train Tok | Discarded | MATH-500 (500) | GSM8K (300) | AIME 24 (30) | Combined (830) | Mean Test Tok |")
     lines.append("|---|---:|---:|---:|---:|---:|---:|---:|")
@@ -1689,7 +1735,7 @@ def build_markdown_report(results_dir: Path) -> str:
             tok400 = dd[f"q4b_h400_{aname}_400k"]["combined"]["mean_tokens"]
             lines.append(f"| {lbl} | {vals[0]:.2f}% | {vals[1]:.2f}% | {vals[2]:.2f}% | {vals[3]:.2f}% | {pk_aime:.2f}% | {tok400:.1f} |")
 
-    # Table 4: Suite 3 Executable Python Code RLVR
+    # Table 4: Suite 4 Executable Python Code RLVR
     for clbl, cdir, cpref in [
         ("Qwen/Qwen3-4B", "frozen_test_code_qwen4b_code", "qwen4b_code"),
         ("Qwen/Qwen2.5-Coder-7B-Instruct", "frozen_test_code_q25coder7b_code", "q25coder7b_code"),
@@ -1697,7 +1743,7 @@ def build_markdown_report(results_dir: Path) -> str:
         cp = results_dir / cdir / "frozen_test_summary.json"
         if cp.exists():
             cd = json.loads(cp.read_text())["arms"]
-            lines.append(f"\n## Table 4 ({clbl}): Suite 3 Executable Python Code RLVR (`MBPP-sanitized n=257` + Zero-Shot `HumanEval n=164`, `n=421`)\n")
+            lines.append(f"\n## Table 4 ({clbl}): Suite 4 Executable Python Code RLVR (`MBPP-sanitized n=257` + Zero-Shot `HumanEval n=164`, `n=421`)\n")
             lines.append("| Method | MBPP-San. (257) | MBPP Tok | HumanEval (164) | HE Tok | Combined (421) | Mean Tok |")
             lines.append("|---|---:|---:|---:|---:|---:|---:|")
             for albl, asuf in [
@@ -1720,9 +1766,10 @@ def build_markdown_report(results_dir: Path) -> str:
                 )
 
     # Table 5: Multi-Family Zero-Shot Cross-Domain OOD Transfer
-    ood_all = load_ood_results(results_dir)
-    if ood_all:
-        lines.append("\n## Table 5: Multi-Family Zero-Shot Cross-Domain OOD Transfer (`GPQA-D 198 + MMLU-Pro 420 + ARC-C 500 + AIME25 30`, `n=1,148`)\n")
+    if ood:
+        lines.append("\n## Table 5: Suite 3 Multi-Family Zero-Shot Cross-Domain OOD Transfer (`GPQA-D 198 + MMLU-Pro 420 + ARC-C 500 + AIME25 30`, `n=1,148`)\n")
+        total_predictions = 0
+        ood_rows = []
         for olbl, otag, opref in [
             ("HuggingFace SmolLM3-3B", "smollm3_3b", "smollm3_ood"),
             ("Google Gemma 4 E4B", "gemma4_e4b", "gemma4e4b_ood"),
@@ -1730,9 +1777,9 @@ def build_markdown_report(results_dir: Path) -> str:
             ("Qwen/Qwen3-14B", "qwen14b", "qwen14b"),
             ("Qwen/Qwen3-32B (Full BF16)", "qwen32b", "qwen32b_ood"),
         ]:
-            if otag not in ood_all:
+            if otag not in ood:
                 continue
-            oa = ood_all[otag].get("arms", ood_all[otag].get("metrics", {}))
+            oa = ood[otag].get("arms", ood[otag].get("metrics", {}))
             lines.append(f"\n### {olbl}\n")
             lines.append("| Method | GPQA-D (198) | MMLU-Pro (420) | ARC-C (500) | AIME25 (30) | Combined (1,148) | Mean Tok |")
             lines.append("|---|---:|---:|---:|---:|---:|---:|")
@@ -1748,11 +1795,38 @@ def build_markdown_report(results_dir: Path) -> str:
                 if ak not in oa:
                     continue
                 r = oa[ak]
+                total_predictions += r["combined"]["n"]
                 lines.append(
                     f"| {albl} | {100*r['gpqa_diamond']['accuracy']:.2f}% | {100*r['mmlu_pro']['accuracy']:.2f}% | "
                     f"{100*r['arc_challenge']['accuracy']:.2f}% | {100*r['aime25']['accuracy']:.2f}% | "
                     f"**{100*r['combined']['accuracy']:.2f}%** | {r['combined']['mean_tokens']:.1f} |"
                 )
+
+            bp = [f"{opref}_{host}_bayesplug" for host in ("dapo", "cispo")]
+            baselines = [f"{opref}_{name}" for name in ("base", "dapo_standalone", "cispo_standalone", "duet")]
+            if not all(k in oa for k in bp + baselines):
+                continue
+            accuracy = {k: oa[k]["combined"]["accuracy"] for k in bp + baselines}
+            winner = max(bp, key=accuracy.__getitem__)
+            comparator = max(baselines, key=accuracy.__getitem__)
+            stats = ood[otag].get("paired_stats", {})
+            # SmolLM3's stored comparison keys use double underscores.
+            pair = stats.get(f"{winner}_vs_{comparator}") or stats.get(f"{winner}__vs__{comparator}")
+            p_value = fmt_p(pair["combined"]["mcnemar_p"]) if pair else "—"
+            bp_name = winner.removeprefix(opref + "_").split("_")[0].upper()
+            ref_name = comparator.removeprefix(opref + "_").split("_")[0].upper()
+            delta = 100 * (accuracy[winner] - accuracy[comparator])
+            ood_rows.append(f"| {olbl} | {bp_name} | {ref_name} | {delta:+.2f} | {p_value} |")
+
+        lines.append(f"\nThe displayed arms contain {total_predictions:,} predictions. "
+                     "Each arm for a model answers the same questions.\n")
+        if ood_rows:
+            lines.append("### Best BayesPlug arm versus strongest baseline by combined accuracy\n")
+            lines.append("Both arms are selected by observed accuracy. The two-sided exact McNemar "
+                         "p-values are exploratory and unadjusted for selection or multiple comparisons.\n")
+            lines.append("| Model | BayesPlug host | Baseline | Gain (pp) | Paired p |")
+            lines.append("|---|---|---|---:|---:|")
+            lines.extend(ood_rows)
 
     # All Runs Raw Inventory
     lines.append("\n## Complete Training Run Inventory\n")

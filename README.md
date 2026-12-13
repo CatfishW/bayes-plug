@@ -1,16 +1,16 @@
 # BayesPlug: Loss-Agnostic Multi-Scale Compute & Credit Allocation for RLVR and Prompt Evolution
 
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/PyTest-11%2F11_Passing-brightgreen.svg)](tests/)
+[![Tests](https://img.shields.io/badge/PyTest-15%2F15_Passing-brightgreen.svg)](tests/)
 [![TRL](https://img.shields.io/badge/TRL_1.19.0-Live_GPU_Verified-blue.svg)](results/trl_dropin_smoke/trl_smoke_report.json)
-[![Paper](https://img.shields.io/badge/Paper-Overleaf_39pp_0_Errors-47A141.svg)](https://www.overleaf.com/project/6b1742f2d2e5bceec3ca0662)
+[![Paper](https://img.shields.io/badge/Paper-PDF-1F6FEB.svg)](paper/main.pdf) [Overleaf project](https://www.overleaf.com/project/6b1742f2d2e5bceec3ca0662) · [LaTeX source archive](paper/bayesplug_overleaf.zip)
 
 ![Four-Scale Information-Waste Crisis & Frozen-Test Gains](figures/fig_motivation_waste.png)
 ![BayesPlug Multi-Scale Architecture](figures/fig0_method_architecture.png)
 
 **BayesPlug** is a lightweight, loss-agnostic plug-in layer for **Reinforcement Learning with Verifiable Rewards (RLVR)** (`huggingface/trl`, `volcengine/verl`) and **Reflective Prompt Evolution** (`gepa-ai/gepa`, `stanfordnlp/dspy`).
 
-Rather than replacing established RLVR losses or prompt optimizers, **BayesPlug** drops into existing community stacks—**GRPO**, **Dr. GRPO**, **DAPO**, **GSPO**, **CISPO**, and **GEPA**—at **zero extra LLM forward passes** and **<1 ms CPU overhead per step**, delivering consistent additive accuracy gains, zero discarded rollouts, zero dead optimizer steps, and large test-time token reductions under strictly matched compute budgets.
+BayesPlug allocates rollouts and assigns credit within existing training loops, including **GRPO**, **Dr. GRPO**, **DAPO**, **GSPO**, and **CISPO**. It adds no LLM forward passes. At inference time, its prompt router chooses among prompts evolved by **GEPA**.
 
 ---
 
@@ -19,9 +19,9 @@ Rather than replacing established RLVR losses or prompt optimizers, **BayesPlug*
 - **5-Host RLVR Plug-In Additivity (`Qwen/Qwen3-1.7B`, Matched 120k Training Tokens):** Adding BayesPlug improves **all five** independent community host losses (`GRPO`, `Dr. GRPO`, `DAPO`, `GSPO`, `CISPO`) on untouched frozen benchmarks (`MATH-500`, `GSM8K`, `AIME 2024`, $n=1{,}030$), raising `CISPO` to **#1 Overall Combined `65.15%`** (`+2.62 pp`, $p=0.026$; study-high `82.60%` `GSM8K`), raising `DAPO` to **#1 `MATH-500` `53.80%`** (`+5.00 pp`, $p=0.0080$), and eliminating `76.6–96.9%` zero-gradient / `76–93%` rejection waste (`100.0%` active gradient, `0` dead steps).
 - **Beats Six Top-Tier 2025–2026 RLVR SOTA Baselines Head-to-Head:** Under identical token budgets, `DAPO + BayesPlug` (`53.80%` `MATH-500`) significantly beats **80/20 Forking** (NeurIPS 2025, `+4.80 pp`, $p=0.0063$), **Clip-Cov** (2025, `+6.20 pp`, $p=0.0009$), **DUET** (2026, `+4.60 pp`, $p=0.0059$), **VIGOR** (2026, `+5.80 pp`, $p=0.0011$), **CISPO** (`+5.00 pp`, $p=0.0066$), **SPO** (ICLR 2026, `+7.20 pp`, $p=0.0001$), and **EBPO** (Meta 2026, `+8.00 pp`, $p=4.5\times 10^{-5}$). Simultaneously, `CISPO + BayesPlug` (`65.15%` Combined) significantly beats **Base, all 5 standalone hosts, and all 6 recent 2025–2026 methods** on the full $n=1{,}030$ frozen test suite ($p \le 0.026$ against all 12 comparators).
 - **Verified Across 3 Seeds, 13 Open-Source Models from 7 Distinct Families (`1.7B → 32B` Full Native BF16, `18.8×` Scale), 4 Evaluation Suites (10 Frozen Benchmarks), and `4×` Long-Horizon Scaling (156 Runs):**
-  - **12/12 Beat Paired Host & 11/12 Rank #1 Overall on Math:** Across all 12 math models (`Qwen3-1.7B/4B/8B/14B/32B`, `Qwen2.5-3B`, `Gemma 4 E2B/E4B`, `Phi-4-mini`, `Llama-3.2-3B`, `OLMo-3-7B`, `SmolLM3-3B`), BayesPlug improves over its paired standalone host on **12/12 models (100%)** and achieves **#1 overall Combined accuracy on 11/12 models**, with `CISPO + BayesPlug` winning `#1` on 7/12 models and `DAPO + BayesPlug` winning `#1` on 5/12 models.
+  - **Math accuracy across 12 models.** BayesPlug improved 9 of 12 DAPO comparisons and 10 of 11 CISPO comparisons. At least one host improved on every model. The higher-scoring BayesPlug variant ranked first on **11/12 among RLVR methods** and **10/12 including the base model**. Standalone DAPO led on Llama-3.2-3B (55.42% versus 54.34%). The base model led on Phi-4-mini (61.45% versus 61.08%). These are observed rankings, and the better host varies by model.
   - **18.8× Positive Scaling Law (`1.7B → 4B → 8B → 14B → 32B` Full Native BF16) & `8×` Effective Parameter Scaling:** Even at **`Qwen/Qwen3-32B`** in full native `bfloat16` (no quantization), standalone DAPO discards `81.9%` of tokens and drops below Base (`67.23%` vs `67.47%`), while CISPO (`2/9` dead steps) and DUET (`2/8` dead steps) stall at `68.31%` and `68.67%`. **BayesPlug sweeps `#1/#2` at 32B**: `DAPO + BayesPlug` hits **`70.48%`** (`+3.25 pp` vs DAPO $p=0.0024$, `+1.81 pp` vs DUET) and **`CISPO + BayesPlug`** reaches **`63.40%` `MATH-500` / `96.67%` `GSM8K` (`-30.1%` tok) / `73.25%` Combined** (`-11.8%` tok) — beating Base (`+5.78 pp`, $p=9.0\times 10^{-8}$), DAPO (`+6.02 pp`, $p=5.0\times 10^{-9}$), CISPO (`+4.94 pp`, $p=1.3\times 10^{-5}$), and DUET (`+4.58 pp`, $p=1.5\times 10^{-5}$)! Remarkably, **`Qwen3-4B` + `CISPO + BayesPlug` (`65.40%` `MATH-500`) exceeds unmodified `Qwen3-32B` (`56.60%`) and every standalone 32B baseline (`55.20–57.80%`) = `8×` effective parameter scaling!**
-  - **5-Model, 3-Family (`3B → 32B`) Zero-Shot Cross-Domain OOD Transfer (`5,740` Zero-Shot Evaluations):** Evaluating math-trained checkpoints zero-shot on `GPQA-Diamond`, 14-discipline `MMLU-Pro`, `ARC-Challenge`, and `AIME 2025 @ 2,048` ($n=1{,}148$/arm), **BayesPlug ranks `#1` Combined OOD on `5/5` models (`100%`) while slashing test tokens `-5.9%` to `-36.7%`**: `SmolLM3-3B` (`51.48%` #1, $p=0.0090$, `-16.0%` tok; `DAPO+BP` #1 GPQA `24.24%`), `Gemma 4 E4B` (`58.01%` #1, $+3.40$ pp vs Base $p=5.0\times 10^{-4}$, $+3.92$ pp vs DUET $p=1.2\times 10^{-4}$, `-12.1%` tok), `Qwen3-8B` (`67.68%` #1, $p\le 0.0010$, `-36.7%` tok), `Qwen3-14B` (`69.16%` #1, `-28.0%` tok), and `Qwen3-32B` (`DAPO+BP 69.43%` #1, `+2.61 pp` vs DUET $p=0.0006$; `CISPO+BP 69.34%` #2, `GPQA 27.27%` $p=0.043$, `-10.6%` tok).
+  - **Zero-shot transfer across five models and three families.** Six arms per model answered the same 1,148 questions from GPQA-Diamond, MMLU-Pro, ARC-Challenge, and AIME 2025. This gives 5,740 model–question pairs and **34,440 predictions**. A BayesPlug arm ranked first on **5/5 models** and used 5.9% to 36.7% fewer tokens than Base. Against the highest-scoring baseline, the margins were +0.26 pp on SmolLM3-3B, +2.26 on Gemma 4 E4B, +3.40 on Qwen3-8B, +2.26 on Qwen3-14B, and +0.78 on Qwen3-32B. The [paired comparisons](results/TABLES.md#best-bayesplug-arm-versus-strongest-baseline-by-combined-accuracy) are exploratory. Three of five had unadjusted p-values below 0.05.
   - **Suite 4 Executable Python Code RLVR (`MBPP` Sandboxed Unit Tests $\to$ Frozen `MBPP-sanitized` $n=257$ + Zero-Shot `HumanEval` $n=164$, $n=421$):** On **`Qwen3-4B`**, standalone DAPO discards `80.2%` of tokens and falls below Base (`71.73%` vs `72.68%`) while DUET (`10/25` dead) and CISPO (`7/25` dead) stall; **BayesPlug sweeps `#1/#2`** with `DAPO + BayesPlug` (`50.2k` tok = `-47.8%` vs DAPO) hitting **`73.93%` `MBPP-sanitized`** (`+5.84 pp` vs Base $p=0.0081$, `+5.06 pp` vs DAPO $p=0.0146$, `+5.06 pp` vs DUET $p=0.0192$) and **`76.01%` Combined** (`+3.33 pp` vs Base $p=0.0436$, `+4.28 pp` vs DAPO $p=0.0051$, `-15.5%` shorter code) and KL-guarded `CISPO + BayesPlug` (`38.8×` lower KL) ranking `#2` (`74.11%` best / `75.06%` final). On near-saturated **`Qwen2.5-Coder-7B-Instruct`**, `CISPO + BayesPlug` uses the fewest train tokens (`55.2k`, `-27.2%` vs DUET), preserves `82.49%` MBPP at `-19.6%` shorter length, lifts zero-shot HumanEval to `85.37%`, and reaches `83.61%` Combined (tied with DUET `83.85%` at $p=1.000$).
   - **4× Long-Horizon Compute Scaling (`0 → 400k` Tokens, `Qwen3-4B`) & 3-Way Hard KL Epoch Guard Ablation:** Unguarded `CISPO + BayesPlug` suffers a Step-26 (`225k`) `KL=8.36` collapse (`ent -> 10.62, rew -> 0.00`); our zero-extra-forward-pass **Tight Hard KL Epoch Guard (`tau_KL = 0.05`)** intercepts 5 spikes cleanly (`ent 0.05–0.11`), outperforming Loose Guard (`0.50`) by `+0.84–2.29 pp` and delivering **`1.5×–3×` sample efficiency** (`#1` at `100k` `72.41%`, `200k` `74.34%` / `AIME24 13.33%`, and `300k` `74.46%`; beats DUET $p \le 0.022$ at 3/4 milestones and DAPO $p \le 8.3\times 10^{-6}$ at all 4), while `DAPO + BayesPlug` climbs monotonically (`69.28% -> 72.53%`, $+2.89$–$4.10$ pp over DAPO at every milestone, $p \le 0.0116$).
   - **Long-CoT `AIME 2024 @ 2,048 Tokens` (`Qwen3-8B` & `Qwen3-14B`):** All `4/4` BayesPlug checkpoints rise to **`26.67%` (8/30, `+6.67 pp` vs Base `20.00%`)** with **zero regression** and the **shortest Olympiad chains at both scales** (`1,066.1t` = `-40.6%` on 8B `DAPO + BayesPlug`, `+10.00 pp` over DAPO; `1,346.1t` = `-22.5%` on 14B `CISPO + BayesPlug`, `+10.00 pp` over CISPO).
@@ -112,9 +112,9 @@ router_mod = CBRRModule.from_dspy_gepa_pool(
 
 ## Empirical Results
 
-All test splits (`MATH-500`, `GSM8K`, `AIME 2024`, `BBH` index $\ge 50$, `GPQA-Diamond`, 14-discipline `MMLU-Pro`, `ARC-Challenge`, `AIME 2025`, `MBPP-sanitized`, and zero-shot `HumanEval`) are **strictly frozen** and evaluated through one identical greedy evaluation harness (`experiments/eval_checkpoints.py`). Training budgets are strictly matched on **total generated tokens** (including all tokens generated and discarded by DAPO Dynamic Sampling). Full raw tables, all 156 runs (153 RLVR + 3 GEPA/CBRR), and paired McNemar summaries are logged in [`results/TABLES.md`](results/TABLES.md).
+We evaluate ten frozen benchmarks across math, BBH, zero-shot transfer, and Python code. Training totals include tokens discarded by DAPO dynamic sampling. Actual token counts vary by run. See the [results tables](results/TABLES.md) for the 153 RLVR runs, three GEPA/CBRR experiments, and paired McNemar tests.
 
-![12-Model 7-Family Generalization & 18.8x Scaling Law](figures/fig6_multifamily_generalization.png)
+![Combined math accuracy across 12 models and Qwen3 scaling from 1.7B to 32B](figures/fig6_multifamily_generalization.png)
 ![4x Long-Horizon Compute Scaling & 3-Way Hard KL Guard Ablation](figures/fig8_long_horizon_and_kl_guard.png)
 ![Suite 4 Executable Python Code RLVR & 5-Model 3-Family OOD Transfer](figures/fig9_code_rlvr_and_crossfamily_ood.png)
 
@@ -182,7 +182,7 @@ All test splits (`MATH-500`, `GSM8K`, `AIME 2024`, `BBH` index $\ge 50$, `GPQA-D
 
 ![3-Seed Confirmation and Qwen3-4B Scaling](figures/fig5_multiseed_and_scale.png)
 ![Compute Efficiency Curves and Gemma 4 Scaling Transfer](figures/fig3_compute_efficiency_and_gemma4.png)
-![11-Model 7-Family Generalization and 8.2x Positive Scaling Law](figures/fig6_multifamily_generalization.png)
+[Table 1D](results/TABLES.md) gives the full cross-family scores and paired host comparisons.
 
 #### Table 1C: Complete 3-Seed Confirmation (`Qwen/Qwen3-1.7B`, Matched ~120k Tok)
 
@@ -194,7 +194,9 @@ All test splits (`MATH-500`, `GSM8K`, `AIME 2024`, `BBH` index $\ge 50$, `GPQA-D
 | GSPO Standalone | 50.4 / 76.8 / 61.84% | 51.6 / 77.2 / 62.52% | 50.4 / 76.6 / 61.75% | 50.80% ± 0.57% | 62.04% ± 0.35% |
 | **GSPO + BayesPlug (strict v8)** | 51.0 / 80.2 / **63.79%** | 50.8 / 77.2 / 62.23% | 55.0 / 79.0 / **65.15%** | **52.27% ± 1.93%** (+1.47) | **63.72% ± 1.19%** (+1.68) |
 
-#### Table 1D: 11-Model, 7-Family Cross-Scale (`1.7B → 14B`) & Cross-Architecture Generalization — Untouched Frozen Test ($n=830$)
+#### Table 1D. Math accuracy on the 11 additional models ($n=830$ each)
+
+Together with Qwen3-1.7B in Table 1A ($n=1{,}030$), the evaluation covers 12 models across seven families from 1.7B to 32B.
 
 | Model & Arm | Train Tok | Discarded | `MATH-500` (500) | `GSM8K` (300) | `AIME 24` (30) | **Combined (830)** | Mean Len |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -210,6 +212,9 @@ All test splits (`MATH-500`, `GSM8K`, `AIME 2024`, `BBH` index $\ge 50$, `GPQA-D
 | **`Qwen3-8B` DAPO + BayesPlug (Ours, #1!)** | **86.9k** | **0.0%** | **66.40%** (`p≤4.3e-7`) | 91.67% (**123.4t**) | **6.67%** | **73.37%** (`p≤2.4e-5`) | **248.2t** |
 | `Qwen3-14B` Base / DAPO / DUET / CISPO | 0–107.7k | 0–74.9% | 56.60–60.80% | 92.33–93.67% | 0–3.33% | 67.47–70.60% | 299–314t |
 | **`Qwen3-14B` CISPO + BayesPlug (Ours, #1 All-Time!)** | **85.3k** | **0.0%** | **68.00%** (`p≤1.9e-6`) | 93.00% (**129.5t**) | **6.67%** | **74.82%** (`p≤0.0001`) | **246.8t** |
+| `Qwen3-32B` Base / DAPO / CISPO / DUET | 0–112.5k | 0–81.9% | 55.20–57.80% | 92.33–93.67% | 0–3.33% | 67.23–68.67% | 303–315t |
+| **`Qwen3-32B` DAPO + BayesPlug** | 96.8k | 0.0% | 60.60% | 93.67% | 3.33% | **70.48%** | 289.3t |
+| **`Qwen3-32B` CISPO + BayesPlug** | 93.9k | 0.0% | **63.40%** | **96.67%** | 3.33% | **73.25%** | **277.9t** |
 | `OLMo-3-7B` Base / DAPO / CISPO / DUET | 0–125.2k | 0–74.8% | 59.00–62.20% | 89.33–91.67% | 3.33% | 68.19–70.72% | 213–281t |
 | **`OLMo-3-7B` CISPO + BayesPlug (Ours, #1!)** | 79.5k | **0.0%** | **64.00%** (`p=0.013`) | 90.67% | **10.00%** | **71.69%** (`p=0.011`) | **199.6t** |
 | `SmolLM3-3B` Base / DAPO / CISPO / DUET | 0–117.4k | 0–71.5% | 56.20–60.00% | 82.00–86.67% | 0–6.67% | 64.82–66.99% | 258–296t |
@@ -255,7 +260,7 @@ All test splits (`MATH-500`, `GSM8K`, `AIME 2024`, `BBH` index $\ge 50$, `GPQA-D
 
 *Every standalone 2024–2026 RLVR baseline suffers severe KL spikes on heterogeneous short-completion `BBH` tasks (up to `244.62` on GSPO and `87.62` + `92.5%` discarded tokens on DAPO). `GSPO + BayesPlug` cuts peak KL by **235×** (`1.04`) while lifting unseen OOD by `+7.80 pp` ($p=1.8\times 10^{-8}$) and Combined by `+4.50 pp` ($p=6.3\times 10^{-8}$); `DAPO + BayesPlug` cuts peak KL by **77×** (`1.13`) and achieves the **#1 held-out unseen OOD accuracy overall (`36.00%`)**, statistically beating every standalone baseline ($p \le 0.036$).*
 
-#### Table 1F: Zero-Shot Cross-Domain Generalization (`GPQA-Diamond`, 14-Discipline `MMLU-Pro`, `ARC-Challenge`, `AIME 2025`, $n=1{,}148$)
+#### Table 1F: Zero-Shot Transfer on Qwen3-8B and Qwen3-14B (`GPQA-Diamond`, 14-Discipline `MMLU-Pro`, `ARC-Challenge`, `AIME 2025`, $n=1{,}148$)
 
 ![Zero-Shot Cross-Domain OOD Transfer Across PhD Science, 14 Disciplines, and AIME 2025](figures/fig7_crossdomain_ood_transfer.png)
 
@@ -339,21 +344,21 @@ bayes_plug/
 ├── verl.py             # Native volcengine/verl @register_adv_est adapter
 ├── cbrr.py             # Dirichlet-Multinomial risk-controlled router & escalator
 ├── dspy_router.py      # Native dspy.GEPA Pareto-frontier wrapper
-├── stats.py            # Exact paired McNemar & 10,000-sample bootstrap CIs
+├── stats.py            # Exact paired McNemar & 5,000-sample bootstrap CIs
 └── benchmarks/         # Deterministic Math, BBH, Python Code (MBPP/HumanEval), and OOD (GPQA/MMLU-Pro/ARC-C/AIME25) loaders & graders
 experiments/
 ├── rlvr_runner.py      # Strictly token-matched RLVR training harness
 ├── eval_checkpoints.py # Unified greedy frozen test evaluator with paired stats
 ├── gepa_cbrr_runner.py # Reflective GEPA evolution + CBRR-Plug & Bridge runner
 ├── verify_trl_dropin.py# Live GPU smoke test against upstream trl==1.19.0
-└── analyze_results.py  # Reproduces results/TABLES.md and all 9 figures in figures/
+└── analyze_results.py  # Builds the analysis tables and plots from local experiment artifacts
 docs/THEORY.md          # Complete proofs of Theorems 1–4
-tests/                  # Unit, adapter, and Monte Carlo theorem verification (11/11 pass)
+tests/                  # Adapter, theorem, and reporting tests
 ```
 
 ### Quickstart Commands
 ```bash
-# 1. Install & verify all 11 unit + Monte Carlo theorem tests
+# 1. Install and run the tests
 pip install -e ".[dev]"
 pytest -v
 
@@ -370,9 +375,11 @@ python experiments/eval_checkpoints.py \
   --model Qwen/Qwen3-1.7B --suite math --output-dir runs/frozen_eval \
   --checkpoints base=BASE dapo_ours=runs/dapo_bayesplug/best_adapter
 
-# 5. Regenerate all tables and 300-DPI publication figures from results/
+# 5. Rebuild the analysis with the original per-example prediction logs
 python experiments/analyze_results.py
 ```
+
+The repository includes the [frozen summaries and published tables](results/TABLES.md). Per-example `*_preds.jsonl` files stay local. The full 162-row paired analysis and the per-discipline plot require those logs. To check the math rankings and zero-shot comparisons from the committed summaries alone, run `python -m pytest tests/test_reporting.py`.
 
 ## License
 Apache 2.0 — see [LICENSE](LICENSE).

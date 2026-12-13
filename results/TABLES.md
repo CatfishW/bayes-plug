@@ -209,6 +209,10 @@
 
 ## Table 1D: Cross-Scale (`1.7B → 32B`) & 7-Family Generalization (12 Models)
 
+19/23 host pairs improved across 12/12 models. The best BayesPlug arm ranked first on 11/12 among RLVR methods and 10/12 including base models.
+
+Combined accuracy compares DAPO and CISPO with and without BayesPlug, plus DUET and Base. Gemma 4 E2B has only a DAPO pair. Llama uses the default learning rate. Ties do not count as wins.
+
 ### Qwen/Qwen3-4B (2.4× Scale, 14-Arm Untouched Frozen Test)
 
 | Arm | Train Tok | Discarded | MATH-500 (500) | GSM8K (300) | AIME 24 (30) | Combined (830) | Mean Test Tok |
@@ -437,7 +441,7 @@
 | CISPO + BayesPlug (Loose Guard `cap=0.50`) | 72.77% | 73.49% | 72.17% | 73.01% | 3.33% | 262.0 |
 | **CISPO + BayesPlug (Tight Guard `cap=0.05`)** | 72.41% | 74.34% | 74.46% | 74.22% | 13.33% | 236.2 |
 
-## Table 4 (Qwen/Qwen3-4B): Suite 3 Executable Python Code RLVR (`MBPP-sanitized n=257` + Zero-Shot `HumanEval n=164`, `n=421`)
+## Table 4 (Qwen/Qwen3-4B): Suite 4 Executable Python Code RLVR (`MBPP-sanitized n=257` + Zero-Shot `HumanEval n=164`, `n=421`)
 
 | Method | MBPP-San. (257) | MBPP Tok | HumanEval (164) | HE Tok | Combined (421) | Mean Tok |
 |---|---:|---:|---:|---:|---:|---:|
@@ -449,7 +453,7 @@
 | **CISPO + BayesPlug (Ours, best)** | 70.82% | 65.7 | 79.27% | 140.3 | **74.11%** | 94.8 |
 | **CISPO + BayesPlug (Ours, final)** | 73.54% | 56.6 | 77.44% | 134.3 | **75.06%** | 86.9 |
 
-## Table 4 (Qwen/Qwen2.5-Coder-7B-Instruct): Suite 3 Executable Python Code RLVR (`MBPP-sanitized n=257` + Zero-Shot `HumanEval n=164`, `n=421`)
+## Table 4 (Qwen/Qwen2.5-Coder-7B-Instruct): Suite 4 Executable Python Code RLVR (`MBPP-sanitized n=257` + Zero-Shot `HumanEval n=164`, `n=421`)
 
 | Method | MBPP-San. (257) | MBPP Tok | HumanEval (164) | HE Tok | Combined (421) | Mean Tok |
 |---|---:|---:|---:|---:|---:|---:|
@@ -460,7 +464,7 @@
 | **DAPO + BayesPlug (Ours)** | 79.38% | 115.0 | 84.15% | 116.6 | **81.24%** | 115.6 |
 | **CISPO + BayesPlug (Ours, best)** | 82.49% | 80.6 | 85.37% | 117.5 | **83.61%** | 95.0 |
 
-## Table 5: Multi-Family Zero-Shot Cross-Domain OOD Transfer (`GPQA-D 198 + MMLU-Pro 420 + ARC-C 500 + AIME25 30`, `n=1,148`)
+## Table 5: Suite 3 Multi-Family Zero-Shot Cross-Domain OOD Transfer (`GPQA-D 198 + MMLU-Pro 420 + ARC-C 500 + AIME25 30`, `n=1,148`)
 
 
 ### HuggingFace SmolLM3-3B
@@ -517,6 +521,20 @@
 | DUET (2026) | 18.18% | 58.57% | 95.40% | 26.67% | **66.81%** | 280.6 |
 | **DAPO + BayesPlug (Ours)** | 23.23% | 63.10% | 96.20% | 16.67% | **69.43%** | 264.6 |
 | **CISPO + BayesPlug (Ours)** | 27.27% | 61.43% | 95.60% | 20.00% | **69.34%** | 251.5 |
+
+The displayed arms contain 34,440 predictions. Each arm for a model answers the same questions.
+
+### Best BayesPlug arm versus strongest baseline by combined accuracy
+
+Both arms are selected by observed accuracy. The two-sided exact McNemar p-values are exploratory and unadjusted for selection or multiple comparisons.
+
+| Model | BayesPlug host | Baseline | Gain (pp) | Paired p |
+|---|---|---|---:|---:|
+| HuggingFace SmolLM3-3B | CISPO | DUET | +0.26 | 0.884 |
+| Google Gemma 4 E4B | CISPO | CISPO | +2.26 | 0.028 |
+| Qwen/Qwen3-8B | DAPO | CISPO | +3.40 | 0.0010 |
+| Qwen/Qwen3-14B | CISPO | DAPO | +2.26 | 0.014 |
+| Qwen/Qwen3-32B (Full BF16) | DAPO | CISPO | +0.78 | 0.356 |
 
 ## Complete Training Run Inventory
 
